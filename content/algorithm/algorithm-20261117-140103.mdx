@@ -5,6 +5,133 @@ summary: "점수 배열을 받아 각 선수의 순위를 금메달, 은메달, 
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "findRelativeRank",
+      "cases": [
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            "Gold Medal",
+            "Silver Medal",
+            "Bronze Medal",
+            "4",
+            "5"
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              10,
+              3,
+              8,
+              9,
+              4
+            ]
+          ],
+          "expected": [
+            "Gold Medal",
+            "5",
+            "Bronze Medal",
+            "Silver Medal",
+            "4"
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            "Gold Medal"
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            "Silver Medal",
+            "Gold Medal"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "findRelativeRank",
+      "cases": [
+        {
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            "Gold Medal",
+            "Silver Medal",
+            "Bronze Medal",
+            "4",
+            "5"
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              10,
+              3,
+              8,
+              9,
+              4
+            ]
+          ],
+          "expected": [
+            "Gold Medal",
+            "5",
+            "Bronze Medal",
+            "Silver Medal",
+            "4"
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            "Gold Medal"
+          ]
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 score 배열이 주어지며, 모든 점수는 서로 다릅니다. 순위는 점수 내림차순으로 결정되며, 1등은 금메달, 2등은 은메달, 3등은 동메달, 4등 이후는 숫자 문자열로 표시됩니다. 각 원래 인덱스에 해당하는 순위를 담은 배열을 반환해야 합니다.
