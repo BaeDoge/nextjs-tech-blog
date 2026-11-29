@@ -5,6 +5,168 @@ summary: "정렬된 배열에서 중복 원소를 제거하고 고유한 원소�
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.removeDuplicates",
+      "cases": [
+        {
+          "args": [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          "expected": 2,
+          "expected_args": [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              4
+            ]
+          ],
+          "expected": 5,
+          "expected_args": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4,
+              2,
+              2,
+              3,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1,
+          "expected_args": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 1,
+          "expected_args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.removeDuplicates",
+      "cases": [
+        {
+          "args": [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          "expected": 2,
+          "expected_args": [
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              4
+            ]
+          ],
+          "expected": 5,
+          "expected_args": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4,
+              2,
+              2,
+              3,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1,
+          "expected_args": [
+            [
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 정렬된 정수 배열 `nums`가 주어진다. 중복된 원소를 제거하여 각 고유 원소가 한 번만 나타나도록 배열을 변경해야 한다. 이때 원소의 상대적 순서는 유지되어야 한다.
