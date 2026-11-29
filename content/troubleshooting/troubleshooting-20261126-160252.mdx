@@ -102,7 +102,7 @@ points = {Point(1, 2)}
 ```python
 # pandas 예시: 리스트 컬럼을 튜플로 변환하여 중복 제거 가능
 df['Like_Tuple'] = df['Like'].map(tuple)
-df.drop_duplicates(['Like_Tuple'])
+df = df.drop_duplicates(['Like_Tuple'])
 ```
 
 ## 출처
