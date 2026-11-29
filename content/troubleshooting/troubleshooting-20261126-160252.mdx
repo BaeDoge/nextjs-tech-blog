@@ -64,6 +64,25 @@ print(key in seen)  # False
 
 리스트 원소가 리스트처럼 다시 가변 객체인 경우에는 단순히 `tuple(items)`로 변환해도 해시할 수 없다. 중첩 구조라면 각 하위 값을 재귀적으로 불변 구조로 변환하거나, 데이터 모델에 맞는 별도의 불변 키를 설계해야 한다. 모든 값을 무조건 문자열로 바꾸는 방식은 서로 다른 값을 같은 문자열로 표현할 가능성이 있으므로 일반적인 해결책으로 사용하지 않는 것이 좋다.
 
+```python
+nested = [[1, 2], [3, 4]]
+key = tuple(tuple(row) for row in nested)
+lookup = {key: "value"}
+```
+
+도메인 객체 자체를 해시 가능하게 설계해야 한다면, 동등성 비교에 사용되는 필드가 생성 후 변경되지 않는 불변 데이터 모델을 고려할 수 있다. 모든 비교 필드가 해시 가능할 때 `frozen=True` 데이터클래스를 사용할 수 있다.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+points = {Point(1, 2)}
+```
+
 <Compare>
 <ComparePanel title="잘못된 접근" tone="bad">
 가변 리스트에 `__hash__`를 추가해 set에 직접 저장
