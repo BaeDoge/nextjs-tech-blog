@@ -40,7 +40,7 @@ func = getattr(module, func_name, None)
 
 # 해당 속성이 실제로 호출 가능한 함수인지 확인합니다.
 if not callable(func):
-    raise ValueError(f"허용되지 않았거나 존재하지 않는 함수: {func_name}")
+    raise ValueError(f"Unknown or disallowed function: {func_name}")
 
 result = func(9)
 print(result)  # 3.0
@@ -98,7 +98,7 @@ func_name = "sqrt"
 
 func = allowed_functions.get(func_name)
 if func is None:
-    raise ValueError("허용되지 않은 함수 이름입니다.")
+    raise ValueError("Function name is not allowed.")
 
 result = func(9)
 ```
