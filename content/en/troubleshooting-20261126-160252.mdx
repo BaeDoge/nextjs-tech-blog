@@ -63,6 +63,17 @@ points = {Point(1, 2)}
 Do not define a content-based hash on a mutable list subclass merely to silence the exception. If a pandas column contains lists and `drop_duplicates()` reports an unhashable value, create a separate immutable representation for the comparison or deduplication key.
 
 ```python
+class MutableKey(list):
+    def __hash__(self):
+        return hash(tuple(self))
+
+key = MutableKey([1, 2, 3])
+seen = {key}
+key.append(4)
+print(key in seen)  # False
+```
+
+```python
 # Create a separate tuple key without changing the original list column
 df["Like_Tuple"] = df["Like"].map(tuple)
 df = df.drop_duplicates(["Like_Tuple"])
