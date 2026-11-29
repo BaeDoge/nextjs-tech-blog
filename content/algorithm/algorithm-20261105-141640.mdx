@@ -5,6 +5,179 @@ summary: "각 노드의 값이 0 또는 1인 단일 연결리스트가 주어질
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "getDecimalValue",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                0,
+                1
+              ]
+            }
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0
+              ]
+            }
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "expected": 15
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "getDecimalValue_recursive",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                0,
+                1
+              ]
+            }
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0
+              ]
+            }
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "expected": 15
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 주어진 연결리스트는 각 노드의 값이 0 또는 1이며, 헤드 노드가 가장 높은 자릿수를 나타낸다. 이 연결리스트는 이진수를 표현하고 있으며, 해당 이진수의 십진수 값을 리턴해야 한다. 연결리스트는 비어 있지 않으며, 노드 개수는 최대 30개이다.
@@ -30,18 +203,19 @@ def getDecimalValue(head):
 
 ## 다른 풀이 방법
 
-재귀를 이용한 방법은 노드를 재귀적으로 방문하여 값을 계산한다.
+재귀 호출에 누적값을 전달하여 앞에서부터 비트를 반영하는 방법도 있다. 각 노드를 방문할 때마다 현재 값에 2를 곱하고 노드의 비트를 더하면, 비트 순서를 뒤집지 않고 십진수로 변환할 수 있다.
 
 ```python
-def getDecimalValue(head):
-    def dfs(node):
-        if not node:
-            return 0
-        return dfs(node.next) * 2 + node.val
-    return dfs(head)
+def getDecimalValue_recursive(head):
+    def dfs(node, value):
+        if node is None:
+            return value
+        return dfs(node.next, value * 2 + node.val)
+
+    return dfs(head, 0)
 ```
 
-이 방법은 순환 스택을 사용하므로 공간 복잡도가 O(n)이며, 반복문을 사용한 방법보다 추가 공간이 필요하다.
+각 노드를 한 번 방문하므로 시간 복잡도는 O(n)이며, 재귀 호출 스택 때문에 공간 복잡도는 O(n)이다. 노드 수가 최대 30개이므로 이 문제의 제약에서는 재귀 깊이 부담이 크지 않다.
 
 ## 추가 참고사항
 
