@@ -76,6 +76,75 @@ tag: "Algorithm"
           ]
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.sortedListToBST_array",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                -10,
+                -3,
+                0,
+                5,
+                9
+              ]
+            }
+          ],
+          "expected": [
+            0,
+            -10,
+            5,
+            null,
+            -3,
+            null,
+            9
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": []
+            }
+          ],
+          "expected": null
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            null,
+            2
+          ]
+        }
+      ]
     }
   ]
 }
@@ -124,7 +193,31 @@ class Solution:
 
 ## 다른 풀이 방법
 
-배열에 리스트 값을 복사한 뒤 인덱스 기반 재귀를 사용하면 구현이 간단하지만 O(n) 추가 공간이 필요하다. 중간 노드를 찾기 위해 느린·빠른 포인터를 매번 사용하면 코드가 직관적이지만 전체 시간 복잡도가 O(n log n)이 된다. 이러한 대안들은 구현 편의성과 시간·공간 트레이드오프를 고려하여 선택할 수 있다.
+연결 리스트의 값을 먼저 배열에 복사한 뒤, 배열의 중간 원소를 루트로 선택하는 인덱스 기반 재귀를 사용할 수 있습니다. 배열에서는 중간 인덱스에 O(1)로 접근할 수 있어 트리를 한 번 순회하며 구성할 수 있습니다.
+
+```python
+class Solution:
+    def sortedListToBST_array(self, head):
+        values = []
+        while head is not None:
+            values.append(head.val)
+            head = head.next
+
+        # TreeNode is provided by the LeetCode judge.
+        def build(left, right):
+            if left > right:
+                return None
+
+            mid = (left + right) // 2
+            root = TreeNode(values[mid])
+            root.left = build(left, mid - 1)
+            root.right = build(mid + 1, right)
+            return root
+
+        return build(0, len(values) - 1)
+```
+
+배열을 만드는 데 O(n) 시간과 O(n) 공간이 필요하고, 트리 구성에는 O(n) 시간과 O(log n) 재귀 스택이 필요합니다. 따라서 전체 시간 복잡도는 O(n), 추가 공간 복잡도는 O(n)입니다. 연결 리스트를 직접 순회하는 주 풀이보다 구현은 단순하지만 배열 저장 공간을 사용한다는 차이가 있습니다.
 
 ## 추가 참고사항
 

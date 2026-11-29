@@ -143,7 +143,7 @@ def addStrings(num1: str, num2: str) -> str:
 
 <Compare>
 <ComparePanel title="기존 (int() 사용)" tone="good">Python에서 `int()`를 사용하여 문자를 정수로 변환하는 일반적인 방법입니다.</ComparePanel>
-<ComparePanel title="제안 (ord() 사용)" tone="neutral">ASCII 코드 차이를 직접 사용하여 변환 오버헤드를 줄일 수 있는 대체 방법입니다.</ComparePanel>
+<ComparePanel title="대안 (ord() 사용)" tone="neutral">ASCII 코드 차이로 숫자 문자를 직접 변환하는 방법입니다. 실행 속도가 항상 더 빠른 것은 아니므로, 성능 차이가 중요하다면 실제 환경에서 측정해야 합니다.</ComparePanel>
 </Compare>
 
 ```python
