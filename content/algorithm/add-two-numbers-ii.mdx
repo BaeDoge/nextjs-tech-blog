@@ -5,6 +5,114 @@ summary: "가장 큰 자릿수부터 나열된 두 연결 리스트를 더해 �
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "addTwoNumbersII",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                7,
+                2,
+                4,
+                3
+              ]
+            },
+            {
+              "__type__": "ListNode",
+              "values": [
+                5,
+                6,
+                4
+              ]
+            }
+          ],
+          "expected": [
+            7,
+            8,
+            0,
+            7
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                2,
+                4,
+                3
+              ]
+            },
+            {
+              "__type__": "ListNode",
+              "values": [
+                5,
+                6,
+                4
+              ]
+            }
+          ],
+          "expected": [
+            8,
+            0,
+            7
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0
+              ]
+            },
+            {
+              "__type__": "ListNode",
+              "values": [
+                0
+              ]
+            }
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                9,
+                9
+              ]
+            },
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 두 비어 있지 않은 연결 리스트가 주어지며, 각 노드는 0 이상 9 이하의 한 자리 숫자를 저장한다. 두 연결 리스트는 가장 큰 자릿수부터 노드로 연결되어 있으며, 입력 숫자는 선행 0을 가지지 않는다. 두 숫자를 더한 결과를 동일한 형태의 연결 리스트로 변환하여 반환한다. 각 리스트의 노드 개수는 1 이상 100 이하이다.
