@@ -5,6 +5,421 @@ summary: "배열을 사용하여 원형 큐의 삽입, 삭제, 조회 연산을 
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "exercise_array_queue",
+      "cases": [
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "enQueue",
+              "enQueue",
+              "Rear",
+              "isFull",
+              "deQueue",
+              "enQueue",
+              "Rear"
+            ],
+            [
+              [
+                3
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [],
+              [],
+              [],
+              [
+                4
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            false,
+            3,
+            true,
+            true,
+            true,
+            4
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "isFull",
+              "Rear",
+              "deQueue",
+              "isEmpty",
+              "Front"
+            ],
+            [
+              [
+                1
+              ],
+              [
+                10
+              ],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            10,
+            true,
+            true,
+            -1
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "deQueue",
+              "Front",
+              "Rear",
+              "isEmpty",
+              "isFull"
+            ],
+            [
+              [
+                2
+              ],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            false,
+            -1,
+            -1,
+            true,
+            false
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "deQueue",
+              "enQueue",
+              "Front",
+              "Rear",
+              "isFull"
+            ],
+            [
+              [
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [],
+              [
+                3
+              ],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            true,
+            2,
+            3,
+            true
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "deQueue",
+              "deQueue",
+              "deQueue",
+              "isEmpty"
+            ],
+            [
+              [
+                3
+              ],
+              [
+                7
+              ],
+              [
+                8
+              ],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "exercise_linked_queue",
+      "cases": [
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "enQueue",
+              "enQueue",
+              "Rear",
+              "isFull",
+              "deQueue",
+              "enQueue",
+              "Rear"
+            ],
+            [
+              [
+                3
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [],
+              [],
+              [],
+              [
+                4
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            false,
+            3,
+            true,
+            true,
+            true,
+            4
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "isFull",
+              "Rear",
+              "deQueue",
+              "isEmpty",
+              "Front"
+            ],
+            [
+              [
+                1
+              ],
+              [
+                10
+              ],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            10,
+            true,
+            true,
+            -1
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "deQueue",
+              "Front",
+              "Rear",
+              "isEmpty",
+              "isFull"
+            ],
+            [
+              [
+                2
+              ],
+              [],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            false,
+            -1,
+            -1,
+            true,
+            false
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "deQueue",
+              "enQueue",
+              "Front",
+              "Rear",
+              "isFull"
+            ],
+            [
+              [
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [],
+              [
+                3
+              ],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            true,
+            2,
+            3,
+            true
+          ]
+        },
+        {
+          "args": [
+            [
+              "MyCircularQueue",
+              "enQueue",
+              "enQueue",
+              "deQueue",
+              "deQueue",
+              "deQueue",
+              "isEmpty"
+            ],
+            [
+              [
+                3
+              ],
+              [
+                7
+              ],
+              [
+                8
+              ],
+              [],
+              [],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            null,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 원형 큐(Circular Queue)는 선형 데이터 구조로, FIFO(First In First Out) 원칙에 따라 동작하며 마지막 위치가 첫 번째 위치와 연결되어 고리 형태를 이룹니다. 이를 '링 버퍼(Ring Buffer)'라고도 부릅니다. 일반 큐는 가득 찼을 때 앞쪽의 빈 공간을 활용할 수 없지만, 원형 큐는 이 공간을 재사용하여 새로운 값을 저장할 수 있습니다.
@@ -99,6 +514,30 @@ class MyCircularQueue:
         큐가 가득 찼는지 확인합니다.
         """
         return self.count == self.size
+
+# Helper to validate the same public operation sequence used by the problem.
+def exercise_array_queue(operations, arguments):
+    queue = None
+    results = []
+    for operation, params in zip(operations, arguments):
+        if operation == "MyCircularQueue":
+            queue = MyCircularQueue(*params)
+            results.append(None)
+        elif operation == "enQueue":
+            results.append(queue.enQueue(*params))
+        elif operation == "deQueue":
+            results.append(queue.deQueue(*params))
+        elif operation == "Front":
+            results.append(queue.Front(*params))
+        elif operation == "Rear":
+            results.append(queue.Rear(*params))
+        elif operation == "isEmpty":
+            results.append(queue.isEmpty(*params))
+        elif operation == "isFull":
+            results.append(queue.isFull(*params))
+        else:
+            raise ValueError("Unsupported circular queue operation")
+    return results
 ```
 
 - 시간 복잡도: 모든 메서드(`enQueue`, `deQueue`, `Front`, `Rear`, `isEmpty`, `isFull`)는 상수 시간 O(1)에 동작합니다.
@@ -106,10 +545,83 @@ class MyCircularQueue:
 
 ## 다른 풀이 방법
 
-연결 리스트(Linked List)를 사용하여 원형 큐를 구현할 수 있습니다.
-- **접근**: 노드를 연결하여 큐를 구성하며, `head`와 `tail` 포인터를 유지합니다. 원형 구조를 만들기 위해 마지막 노드의 다음 노드를 첫 번째 노드로 가리키게 하거나, `head`와 `tail`을 별도로 관리하여 순환 구조를 구현합니다.
-- **장단점**: 배열 기반 구현과 달리 동적 메모리 할당이 필요하지만, 큐의 크기가 미리 정해져 있지 않거나 매우 클 경우 유연성이 높습니다. 다만, 노드 생성/삭제 오버헤드로 인해 배열 기반보다 상수 시간이 약간 더 걸릴 수 있습니다.
-- **시간/공간 복잡도**: 시간 복잡도는 O(1), 공간 복잡도는 O(k)입니다.
+단일 연결 리스트로도 원형 큐를 구현할 수 있습니다. `head`는 맨 앞 노드, `tail`은 맨 뒤 노드를 가리키며, 큐가 비어 있지 않을 때는 항상 `tail.next = head`가 되도록 유지합니다. `count`로 용량 초과 여부를 확인합니다.
+
+```python
+class CircularQueueNode:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+class MyCircularQueueLinked:
+    def __init__(self, k: int):
+        self.capacity = k
+        self.head = None
+        self.tail = None
+        self.count = 0
+
+    def enQueue(self, value: int) -> bool:
+        if self.isFull():
+            return False
+        node = CircularQueueNode(value)
+        if self.isEmpty():
+            self.head = self.tail = node
+            node.next = node
+        else:
+            node.next = self.head
+            self.tail.next = node
+            self.tail = node
+        self.count += 1
+        return True
+
+    def deQueue(self) -> bool:
+        if self.isEmpty():
+            return False
+        if self.count == 1:
+            self.head = self.tail = None
+        else:
+            self.head = self.head.next
+            self.tail.next = self.head
+        self.count -= 1
+        return True
+
+    def Front(self) -> int:
+        return -1 if self.isEmpty() else self.head.value
+
+    def Rear(self) -> int:
+        return -1 if self.isEmpty() else self.tail.value
+
+    def isEmpty(self) -> bool:
+        return self.count == 0
+
+    def isFull(self) -> bool:
+        return self.count == self.capacity
+
+def exercise_linked_queue(operations, arguments):
+    queue = None
+    results = []
+    for operation, params in zip(operations, arguments):
+        if operation == "MyCircularQueue":
+            queue = MyCircularQueueLinked(*params)
+            results.append(None)
+        elif operation == "enQueue":
+            results.append(queue.enQueue(*params))
+        elif operation == "deQueue":
+            results.append(queue.deQueue(*params))
+        elif operation == "Front":
+            results.append(queue.Front(*params))
+        elif operation == "Rear":
+            results.append(queue.Rear(*params))
+        elif operation == "isEmpty":
+            results.append(queue.isEmpty(*params))
+        elif operation == "isFull":
+            results.append(queue.isFull(*params))
+        else:
+            raise ValueError("Unsupported circular queue operation")
+    return results
+```
+
+삽입과 삭제, 앞·뒤 조회는 모두 포인터와 카운터만 갱신하므로 O(1)입니다. 노드가 최대 k개 생성되므로 공간 복잡도는 O(k)입니다. 배열 기반 구현과 달리 각 노드를 동적으로 할당하는 오버헤드가 있지만, 고정 배열 대신 노드 단위로 저장하는 구조를 이해할 수 있는 대안입니다.
 
 ## 추가 참고사항
 
