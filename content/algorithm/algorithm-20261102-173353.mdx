@@ -137,17 +137,18 @@ class Solution:
         if abs(len(letters) - len(digits)) > 1:
             return ""
         
-        # 길이가 더 긴 쪽을 letters에 저장
-        if len(digits) > len(letters):
-            letters, digits = digits, letters
-            
-        # 긴 쪽을 먼저 배치하고 짧은 쪽을 번갈아 끼워 넣음
         result = []
-        for letter, digit in zip(letters, digits):
-            result.extend((letter, digit))
 
-        # 문자 쪽이 하나 더 길면 마지막 문자를 끝에 추가
-        if len(letters) > len(digits):
+        # 두 목록의 길이가 같거나 숫자가 더 많으면 숫자부터 배치
+        if len(digits) >= len(letters):
+            for digit, letter in zip(digits, letters):
+                result.extend((digit, letter))
+            if len(digits) > len(letters):
+                result.append(digits[-1])
+        else:
+            # 문자가 더 많으면 문자부터 배치하고 마지막 문자를 덧붙임
+            for letter, digit in zip(letters, digits):
+                result.extend((letter, digit))
             result.append(letters[-1])
 
         return ''.join(result)
