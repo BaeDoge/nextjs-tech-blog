@@ -141,15 +141,16 @@ class Solution:
         if len(digits) > len(letters):
             letters, digits = digits, letters
             
-        res = [''] * len(s)
-        res[0] = letters[0]
-        
-        # 짧은 문자열(digits)의 길이만큼 반복
-        for i, c in enumerate(digits):
-            res[2 * i + 1] = c
-            res[2 * i + 2] = letters[i + 1]
-            
-        return ''.join(res)
+        # 긴 쪽을 먼저 배치하고 짧은 쪽을 번갈아 끼워 넣음
+        result = []
+        for letter, digit in zip(letters, digits):
+            result.extend((letter, digit))
+
+        # 문자 쪽이 하나 더 길면 마지막 문자를 끝에 추가
+        if len(letters) > len(digits):
+            result.append(letters[-1])
+
+        return ''.join(result)
 ```
 
 시간복잡도: $O(N)$ (문자열 길이 $N$만큼 순회하며 분리하고 재배열함)
