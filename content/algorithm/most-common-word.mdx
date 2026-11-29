@@ -49,6 +49,48 @@ tag: "Algorithm"
           "expected": "beta"
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "most_common_word_manual",
+      "cases": [
+        {
+          "args": [
+            "Bob hit a ball, the hit BALL flew far after it was hit.",
+            [
+              "hit"
+            ]
+          ],
+          "expected": "ball",
+          "source_example": true
+        },
+        {
+          "args": [
+            "a, a, a, a, b,b,b,c, c",
+            [
+              "a"
+            ]
+          ],
+          "expected": "b"
+        },
+        {
+          "args": [
+            "Bob! bob? BOB.",
+            []
+          ],
+          "expected": "bob"
+        },
+        {
+          "args": [
+            "alpha beta alpha gamma beta alpha",
+            [
+              "alpha"
+            ]
+          ],
+          "expected": "beta"
+        }
+      ]
     }
   ]
 }
