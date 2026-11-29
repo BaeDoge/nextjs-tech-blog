@@ -103,6 +103,142 @@ tag: "Algorithm"
           "expected": 5
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.shoppingOffers_bottom_up",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [
+              [
+                3,
+                0,
+                5
+              ],
+              [
+                1,
+                2,
+                10
+              ]
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": 14,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              [
+                1,
+                1,
+                0,
+                4
+              ],
+              [
+                2,
+                2,
+                1,
+                9
+              ]
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          "expected": 11
+        },
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": 16
+        },
+        {
+          "args": [
+            [
+              2,
+              3
+            ],
+            [
+              [
+                2,
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "expected": 5
+        }
+      ]
     }
   ]
 }
@@ -177,14 +313,48 @@ class Solution:
         return dfs(needs)
 ```
 
-- **시간 복잡도**: 상태 수를 $K=\prod_{i=1}^{N}(needs_i+1)$이라고 하면, 각 상태에서 최대 $S$개의 오퍼를 확인하므로 최악의 경우 $O(S \cdot K)$입니다. 여기서 $N$은 물품 종류 수, $S$는 오퍼 수입니다.
+- **시간 복잡도**: 상태 수를 $K=\prod_{i=1}^{N}(needs_i+1)$이라고 하면, 각 상태에서 최대 $S$개의 오퍼를 확인하고 각 오퍼의 수량을 최대 $N$개 비교하므로 $O(K \cdot (S+1) \cdot N)$입니다. 여기서 $N$은 물품 종류 수, $S$는 오퍼 수입니다.
 - **공간 복잡도**: 메모 테이블에 $O(K)$가 필요하며, 재귀 호출 스택은 오퍼가 적용될 때마다 최소 한 종류의 필요 수량이 감소한다고 가정하면 최대 $O(\sum_i needs_i)$입니다.
 
 ## 다른 풀이 방법
 
-**DP 테이블 사용**: 재귀 대신 다차원 배열(DP Table)을 사용할 수 있습니다. 각 차원이 각 물품의 필요 수량을 나타내며, `dp[a][b][c]...` 형태로 상태를 정의합니다. 초기값은 개별 가격으로 구매했을 때의 비용으로 채우고, 오퍼를 하나씩 적용하며 최소값을 갱신하는 순방향 DP로도 해결 가능합니다. 이 경우 구현이 다소 길어지지만, 재귀 오버헤드가 없어 상수 시간이 더 작을 수 있습니다.
+재귀 대신 필요한 수량의 모든 상태를 작은 값부터 차례로 계산하는 bottom-up DP를 사용할 수도 있습니다. `dp[state]`는 해당 수량을 구매하는 최소 비용입니다. 각 상태에서는 개별 가격으로 모두 구매하는 비용을 초기값으로 두고, 수량을 초과하지 않는 오퍼를 적용해 더 저렴한 경우로 갱신합니다.
 
-**가지치기(Branch and Bound) 강화**: 오퍼 가격이 그 오퍼에 포함된 개별 상품 가격 합계 이상이라면, 해당 오퍼는 개별 구매보다 유리하지 않으므로 제거해 탐색 공간을 줄일 수 있습니다. 또한, 재귀 순서에서 가장 값이 큰 오퍼부터 적용하면 최적해를 빨리 찾아가지치기 효율이 높아질 수 있습니다.
+```python
+from itertools import product
+from typing import List
+
+class Solution:
+    def shoppingOffers_bottom_up(self, price: List[int], special: List[List[int]], needs: List[int]) -> int:
+        n = len(price)
+        zero = tuple(0 for _ in range(n))
+        dp = {zero: 0}
+
+        # 각 품목의 구매 수량을 0부터 needs까지 증가시키며 계산합니다.
+        ranges = [range(need + 1) for need in needs]
+        for state in product(*ranges):
+            if state == zero:
+                continue
+
+            # 특수 오퍼를 사용하지 않고 개별 구매하는 비용
+            best = sum(state[i] * price[i] for i in range(n))
+
+            for offer in special:
+                counts = offer[:-1]
+                if not any(counts):
+                    continue
+                if all(state[i] >= counts[i] for i in range(n)):
+                    previous = tuple(state[i] - counts[i] for i in range(n))
+                    best = min(best, dp[previous] + offer[-1])
+
+            dp[state] = best
+
+        return dp[tuple(needs)]
+```
+
+상태는 각 좌표가 감소하지 않는 순서로 열거되므로, 오퍼를 적용해 얻는 `previous` 상태는 현재 상태보다 먼저 계산되어 있습니다. 시간 복잡도는 $O(K \cdot (S+1) \cdot N)$, 공간 복잡도는 $O(K)$입니다. 이 방식은 재귀 호출을 사용하지 않는 대신 가능한 상태를 테이블에 저장합니다.
+
+오퍼 하나의 가격이 그 안에 포함된 모든 물품을 개별 가격으로 구매한 비용보다 크거나 같다면, 그 오퍼는 최적해를 개선할 수 없으므로 사전에 제외할 수 있습니다. 비교 기준은 단순한 단가가 아니라 `sum(수량 × 개별 가격)`이어야 합니다.
 
 ## 추가 참고사항
 
