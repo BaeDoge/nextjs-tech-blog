@@ -5,6 +5,199 @@ summary: "두 이진트리 중 하나가 다른 하나의 부분트리인지 구
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.isSubtree",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                3,
+                4,
+                5,
+                1,
+                2
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                3,
+                4,
+                5,
+                1,
+                2,
+                null,
+                null,
+                null,
+                null,
+                0
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2
+              ]
+            }
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.isSubtree_iterative",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                3,
+                4,
+                5,
+                1,
+                2
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                3,
+                4,
+                5,
+                1,
+                2,
+                null,
+                null,
+                null,
+                null,
+                0
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2
+              ]
+            }
+          ],
+          "expected": false
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 두 개의 이진트리 `root`와 `subRoot`가 주어졌을 때, `root` 트리 내에 `subRoot`와 구조와 노드 값이 완전히 동일한 부분트리(subtree)가 존재하는지 확인하는 문제입니다. 부분트리는 특정 노드와 그 모든 후손으로 구성되며, 트리 자신도 자신의 부분트리로 간주합니다.
