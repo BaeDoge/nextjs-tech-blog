@@ -1,0 +1,110 @@
+---
+title: "[Troubleshooting] Calling a Module Function by a String Name"
+publishedAt: "2026-11-11"
+summary: "Shows how to resolve a function name stored in a string to a module attribute and call it safely without eval or an invented call helper."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+The original Stack Overflow question is a usage question rather than a report of a specific traceback: it asks how to call a function in a module when the function name is stored in a string.
+
+The question uses the following conceptual sketch:
+
+```text
+import foo
+func_name = "bar"
+call(foo, func_name)  # Conceptual pseudocode, not a built-in Python API
+```
+
+`call(foo, func_name)` expresses the intended operation, but Python does not provide a built-in `call()` helper that resolves a string to a module function.
+
+## Cause
+
+A module variable such as `math` refers to a module object. A string such as `"sqrt"` is only text; it is not the function object itself. Python requires an explicit attribute lookup to resolve that name to a callable.
+
+## Solution
+
+Use the built-in `getattr()` to retrieve the attribute whose name is stored in the string, then verify that the returned object is callable before invoking it.
+
+```python
+import math
+
+module = math
+func_name = "sqrt"
+
+# Resolve the named attribute from the module.
+func = getattr(module, func_name, None)
+
+if not callable(func):
+    raise ValueError(f"Unknown or disallowed function: {func_name}")
+
+result = func(9)
+print(result)  # 3.0
+```
+
+<Steps>
+<Step title="Prepare the module">
+Import the module that contains the function.
+</Step>
+<Step title="Resolve the function name">
+Use `getattr(module, func_name)` to retrieve the attribute named by the string.
+</Step>
+<Step title="Validate and call">
+Check that the resolved object is callable, then invoke it with the required arguments.
+</Step>
+</Steps>
+
+## Alternative Solutions
+
+If the functions are defined at the top level of the current module, `globals()` can retrieve a function by its global name. Check that the result is callable before invoking it:
+
+```python
+def my_function():
+    return "Called successfully"
+
+func_name = "my_function"
+
+func = globals().get(func_name)
+if not callable(func):
+    raise ValueError(f"Unknown or disallowed function: {func_name}")
+
+result = func()
+```
+
+`globals()` only looks in the current module's global namespace. It is not a general replacement for module attribute lookup.
+
+<Compare>
+<ComparePanel title="getattr()" tone="good">
+Use it to retrieve an attribute from a known module, class, or instance.
+</ComparePanel>
+<ComparePanel title="globals()" tone="info">
+Use it only when the target function is defined in the current module's global namespace.
+</ComparePanel>
+</Compare>
+
+## Additional Notes
+
+If the module name itself is dynamic, use `importlib.import_module()` rather than `__import__()` for clearer code. Do not pass untrusted external input directly to `getattr()` and execute the result. Prefer an explicit allowlist of functions that callers are allowed to invoke.
+
+```python
+from importlib import import_module
+
+module = import_module("math")
+allowed_functions = {"sqrt": module.sqrt}
+func_name = "sqrt"
+
+func = allowed_functions.get(func_name)
+if func is None:
+    raise ValueError("Function name is not allowed.")
+
+result = func(9)
+```
+
+`getattr()` works with module attributes, bound instance methods, and class methods. If the requested attribute does not exist and no default is provided, it raises `AttributeError`.
+
+## Sources
+
+- Stack Overflow: [Calling a function of a module by using its name (a string)](https://stackoverflow.com/questions/3061/calling-a-function-of-a-module-by-using-its-name-a-string) — Authors: ricree (question), Patrick Johnmeyer (answer) (CC BY-SA)
+- Python documentation: [Built-in Functions — getattr, globals, callable](https://docs.python.org/3/library/functions.html)
+- Python documentation: [importlib.import_module](https://docs.python.org/3/library/importlib.html#importlib.import_module)
