@@ -14,8 +14,10 @@ class X(list):
     __hash__ = tuple.__hash__
 
 x1 = X()
-s = {x1}  # TypeError: descriptor '__hash__' requires a 'tuple' object but received a 'X'
+s = {x1}  # CPython 3에서는 tuple의 hash descriptor가 X 인스턴스에 적용되지 않아 TypeError가 발생할 수 있음
 ```
+
+StackOverflow 원문 질문은 집합에 넣을 때 `TypeError: unhashable type: 'X'`가 발생한다고 보고했습니다. 다만 같은 글의 후속 답변은 Python 2.6에서는 집합 삽입이 객체 식별자 기반 해시로 통과할 수 있었고, `x1.__hash__()`를 직접 호출하면 tuple의 디스크립터가 `X` 인스턴스에 적용되지 않는 별도 오류가 난다고 설명합니다. 따라서 정확한 오류 문구는 Python 구현·버전과 호출 경로에 따라 달라질 수 있으며, 핵심 문제는 튜플 전용 `__hash__`를 리스트 하위 클래스에 그대로 연결한 데 있습니다.
 
 ## 원인
 
