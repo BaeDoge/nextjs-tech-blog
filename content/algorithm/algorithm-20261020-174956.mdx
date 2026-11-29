@@ -5,6 +5,88 @@ summary: "nums1의 각 원소에 대해 nums2에서의 다음으로 큰 원소�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.nextGreaterElement",
+      "cases": [
+        {
+          "args": [
+            [
+              4,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4,
+              2
+            ]
+          ],
+          "expected": [
+            -1,
+            3,
+            -1
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            3,
+            -1
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            -1
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 두 개의 서로 다른 정수 배열 `nums1`과 `nums2`가 주어집니다. 여기서 `nums1`은 `nums2`의 부분 집합(subset)입니다. `nums1`의 각 원소 `x`에 대하여, `nums2`에서 `x`가 위치한 위치의 오른쪽에 존재하는 `x`보다 큰 첫 번째 원소를 찾아야 합니다. 만약 그러한 원소가 존재하지 않으면 해당 쿼리의 답은 `-1`이 됩니다. `nums1`의 각 원소에 대한 답을 순서대로 담은 배열 `ans`를 반환합니다. 제약 조건으로 `nums1`과 `nums2`의 길이는 각각 최대 1000이며, 배열 내의 모든 정수는 고유합니다.
