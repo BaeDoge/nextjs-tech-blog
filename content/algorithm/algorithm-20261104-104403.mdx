@@ -5,6 +5,101 @@ summary: "k회전으로 연결 리스트의 순서를 효과적으로 변경하�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.rotateRight",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            2
+          ],
+          "expected": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0,
+                1,
+                2
+              ]
+            },
+            4
+          ],
+          "expected": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": []
+            },
+            5
+          ],
+          "expected": null
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            },
+            99
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            },
+            0
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정방향 연결 리스트의 `head`와 정수 `k`가 주어집니다. 리스트를 오른쪽으로 `k`번 회전하여 반환해야 합니다. 회전은 리스트의 마지막 노드가 맨 앞으로 이동하는 것을 의미합니다.
