@@ -1,0 +1,121 @@
+---
+title: "[Troubleshooting] Converting a Decimal String to an Integer"
+publishedAt: "2026-11-09"
+summary: "Explains why int() rejects decimal-formatted strings and how to convert them with float or Decimal while choosing the intended truncation or rounding behavior."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Passing a string that contains a decimal point directly to `int()` raises `ValueError` because the string is not an integer literal.
+
+<Callout type="warning" title="Error message">
+ValueError: invalid literal for int() with base 10: '23.45678'
+</Callout>
+
+The same issue can occur when converting a pandas DataFrame column whose values are decimal-formatted strings.
+
+```python
+s = '23.45678'
+i = int(s)
+
+import pandas as pd
+
+df = pd.DataFrame({'col': ['0.001']})
+df['col'].astype(int)
+```
+
+![Symptom screenshot](/blogs/troubleshooting-20261109-140900-1.png)
+
+## Cause
+
+`int()` accepts an integer-formatted string, not a string containing a decimal point. The parser therefore rejects `'23.45678'` instead of silently deciding whether the fractional part should be rounded or discarded.
+
+<Callout type="info" title="Important">
+`int()` applied to a floating-point value truncates toward zero; it does not round to the nearest integer.
+</Callout>
+
+## Solution
+
+Convert the string to a floating-point number first, then pass that number to `int()`. Remember that the fractional part is truncated toward zero. For example, `int(23.9)` returns `23`, while `int(-23.9)` returns `-23`.
+
+```python
+s = '23.45678'
+i = int(float(s))
+```
+
+For a pandas column, convert through `float` before converting to `int`:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({'col': ['0.001']})
+df['col'] = df['col'].astype(float).astype(int)
+```
+
+<Compare>
+<ComparePanel title="Before" tone="bad">
+
+```python
+int('23.45678')  # ValueError
+```
+
+</ComparePanel>
+<ComparePanel title="After" tone="good">
+
+```python
+int(float('23.45678'))  # 23
+```
+
+</ComparePanel>
+</Compare>
+
+## Alternative Solutions
+
+Use `Decimal` when you need exact decimal arithmetic rather than a binary floating-point intermediate:
+
+```python
+from decimal import Decimal
+
+s = '23.45678'
+i = int(Decimal(s))  # Truncates toward zero and returns 23
+```
+
+In pandas, `apply` with `split` can extract the part before the decimal point. This assumes a fixed decimal-string format; it is not suitable for all inputs, such as scientific notation. Prefer `Decimal` when the input format or precision requires it.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({'col': ['0.001']})
+df['col'] = df['col'].apply(lambda x: int(x.split('.')[0]))
+```
+
+## Additional Notes
+
+Check the input type with `type()` when a conversion behaves unexpectedly:
+
+```python
+money = "777"
+print(type(money))  # <class 'str'>
+```
+
+`int(float(s))` discards the fractional part; it does not implement a rounding rule. If you need conventional decimal half-up rounding, specify it explicitly with `Decimal`:
+
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+value = Decimal("23.6")
+rounded = value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+print(rounded)  # 24
+```
+
+Converting a high-precision decimal string through `float` can introduce binary floating-point approximation. Use `Decimal` from the original string when exact base-10 handling matters.
+
+## Sources
+
+- Stack Overflow: [Convert a string to integer with decimal in Python](https://stackoverflow.com/questions/1094717/convert-a-string-to-integer-with-decimal-in-python) — Authors: Matt Hampel (question), Paolo Bergantino (answer) (CC BY-SA)
+- Python documentation: [Built-in Functions — int](https://docs.python.org/3/library/functions.html#int)
+- Python documentation: [decimal — Decimal fixed-point and floating-point arithmetic](https://docs.python.org/3/library/decimal.html)
+- pandas documentation: [DataFrame.astype](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.astype.html)
+
+본문 이미지는 위 출처에서 가져왔습니다.
