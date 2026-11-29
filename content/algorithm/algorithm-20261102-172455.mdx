@@ -64,6 +64,63 @@ tag: "Algorithm"
           "expected": 8
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.minStartValue_bruteforce",
+      "cases": [
+        {
+          "args": [
+            [
+              -3,
+              2,
+              -3,
+              4,
+              2
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              1,
+              -2,
+              -3
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              -5,
+              -2,
+              3
+            ]
+          ],
+          "expected": 8
+        }
+      ]
     }
   ]
 }
@@ -101,6 +158,23 @@ class Solution:
 ## 다른 풀이 방법
 
 누적합의 최솟값을 찾지 않고, 매 단계마다 시뮬레이션하여 조건을 만족하는지 검사하는 완전탐색 기법을 사용할 수 있습니다. 초기값을 1부터 시작해 조건 위반 시 초기값을 1씩 증가시키며 조건 만족 시 반환합니다. 이 방법은 초기값의 범위가 작은 제약조건에서는 구현이 간단하지만, 초기값이 커질 경우 불필요한 반복 계산을 수행하여 비효율적입니다. 반면 누적합을 이용하는 방법은 한 번의 순회로 해결하므로 계산 횟수를 최소화합니다.
+
+```python
+class Solution:
+    def minStartValue_bruteforce(self, nums: list[int]) -> int:
+        start = 1
+        while True:
+            current = start
+            for num in nums:
+                current += num
+                if current < 1:
+                    break
+            else:
+                return start
+            start += 1
+```
+
+각 후보 초기값마다 배열을 처음부터 확인하므로, 반환되는 정답을 R이라고 할 때 최악의 시간 복잡도는 O(N·R)입니다. 문제의 제약에서 누적합의 최솟값은 -10,000 이상이므로 R은 최대 10,001입니다. 추가 공간 복잡도는 O(1)입니다. 작은 제약에서는 이해하기 쉬운 방법이지만, 입력 범위가 커지면 누적합 최솟값을 한 번 계산하는 O(N) 풀이가 훨씬 효율적입니다.
 
 ## 추가 참고사항
 
