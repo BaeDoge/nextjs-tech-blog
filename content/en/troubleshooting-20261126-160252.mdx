@@ -33,32 +33,15 @@ Do not make a mutable list subclass hashable for use as a key. Create an immutab
 items = [1, 2, 3]
 key = tuple(items)
 
-lookup = {key: "value"}
-print(lookup[(1, 2, 3)])  # value
+seen = {key}
+lookup = {key: "processed"}
+
+# Changing the original list does not change the tuple key.
+items.append(4)
+print(key)  # (1, 2, 3)
 ```
 
-For nested lists, convert each nested sequence as well.
-
-```python
-nested = [[1, 2], [3, 4]]
-key = tuple(tuple(row) for row in nested)
-lookup = {key: "value"}
-```
-
-## Alternative Solutions
-
-If a domain object genuinely needs to be hashable, prefer an immutable data model whose equality and hash fields cannot change after construction. A frozen dataclass is one option when all fields used in equality are themselves hashable.
-
-```python
-from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class Point:
-    x: int
-    y: int
-
-points = {Point(1, 2)}
-```
+## Incorrect Custom Hash Example
 
 Do not define a content-based hash on a mutable list subclass merely to silence the exception. If a pandas column contains lists and `drop_duplicates()` reports an unhashable value, create a separate immutable representation for the comparison or deduplication key.
 
@@ -71,6 +54,31 @@ key = MutableKey([1, 2, 3])
 seen = {key}
 key.append(4)
 print(key in seen)  # False
+```
+
+## Alternative Solutions
+
+For nested lists, convert each nested sequence as well.
+
+```python
+nested = [[1, 2], [3, 4]]
+key = tuple(tuple(row) for row in nested)
+lookup = {key: "value"}
+```
+
+
+
+If a domain object genuinely needs to be hashable, prefer an immutable data model whose equality and hash fields cannot change after construction. A frozen dataclass is one option when all fields used in equality are themselves hashable.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+points = {Point(1, 2)}
 ```
 
 ```python
