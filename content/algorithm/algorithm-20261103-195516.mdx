@@ -6,154 +6,7 @@ tag: "Algorithm"
 ---
 
 {/* ALGORITHM_TESTS
-{
-  "solutions": [
-    {
-      "section": "풀이",
-      "block_index": 0,
-      "entrypoint": "Solution.maxDepth",
-      "cases": [
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                3,
-                9,
-                20,
-                null,
-                null,
-                15,
-                7
-              ]
-            }
-          ],
-          "expected": 3,
-          "source_example": true
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1,
-                null,
-                2
-              ]
-            }
-          ],
-          "expected": 2
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": []
-            }
-          ],
-          "expected": 0
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1,
-                2,
-                3,
-                4
-              ]
-            }
-          ],
-          "expected": 3
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1
-              ]
-            }
-          ],
-          "expected": 1
-        }
-      ]
-    },
-    {
-      "section": "다른 풀이 방법",
-      "block_index": 0,
-      "entrypoint": "Solution.maxDepth",
-      "cases": [
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                3,
-                9,
-                20,
-                null,
-                null,
-                15,
-                7
-              ]
-            }
-          ],
-          "expected": 3,
-          "source_example": true
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1,
-                null,
-                2
-              ]
-            }
-          ],
-          "expected": 2
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": []
-            }
-          ],
-          "expected": 0
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1,
-                2,
-                3,
-                4
-              ]
-            }
-          ],
-          "expected": 3
-        },
-        {
-          "args": [
-            {
-              "__type__": "TreeNode",
-              "level_order": [
-                1
-              ]
-            }
-          ],
-          "expected": 1
-        }
-      ]
-    }
-  ]
-}
+{"solutions":[{"section":"풀이","block_index":0,"entrypoint":"Solution.maxDepth","cases":[{"args":[{"__type__":"TreeNode","level_order":[3,9,20,null,null,15,7]}],"expected":3,"source_example":true},{"args":[{"__type__":"TreeNode","level_order":[1,null,2]}],"expected":2},{"args":[{"__type__":"TreeNode","level_order":[]}],"expected":0},{"args":[{"__type__":"TreeNode","level_order":[1,2,3,4]}],"expected":3},{"args":[{"__type__":"TreeNode","level_order":[1]}],"expected":1},{"args":[{"__type__":"TreeNode","level_order":[1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1,null,1]}],"expected":1200}]},{"section":"다른 풀이 방법","block_index":0,"entrypoint":"Solution.maxDepth","cases":[{"args":[{"__type__":"TreeNode","level_order":[3,9,20,null,null,15,7]}],"expected":3,"source_example":true},{"args":[{"__type__":"TreeNode","level_order":[1,null,2]}],"expected":2},{"args":[{"__type__":"TreeNode","level_order":[]}],"expected":0},{"args":[{"__type__":"TreeNode","level_order":[1,2,3,4]}],"expected":3},{"args":[{"__type__":"TreeNode","level_order":[1]}],"expected":1}]}]}
 */}
 
 ## 문제
@@ -162,43 +15,24 @@ tag: "Algorithm"
 
 ## 접근 방법
 
-각 노드의 최대 깊이는 왼쪽 서브트리와 오른쪽 서브트리 중 더 깊은 깊이보다 1 큰 값과 동일하다. 이 재귀적 특성을 활용해 현재 노드의 왼쪽과 오른쪽 자식 노드의 깊이를 각각 구한 후, 더 큰 값에 1을 더해 반환하는 방식으로 풀 수 있다. 루트가 없는 경우 깊이는 0이다.
+반복형 너비 우선 탐색(BFS)으로 트리를 레벨별로 방문하면 각 레벨의 노드 수를 기준으로 최대 깊이를 계산할 수 있다. 큐에 루트를 넣고 현재 레벨에 들어 있는 노드 수만큼 꺼내 자식을 추가한 뒤, 레벨 처리가 끝날 때마다 깊이를 1 증가시킨다. 루트가 없는 경우 깊이는 0이다.
 
 ## 풀이
 
-재귀 함수를 사용해 깊이 우선 탐색(DFS)을 수행한다. 현재 노드가 null이면 0을 반환하고, 그렇지 않으면 왼쪽과 오른쪽 서브트리의 깊이를 재귀적으로 계산한다.
+큐를 사용해 너비 우선 탐색(BFS)을 수행한다. 한 번에 현재 레벨에 포함된 노드만 처리하고, 자식 노드를 다음 레벨로 추가한다. 모든 레벨을 처리할 때마다 깊이를 증가시키므로 트리의 최대 깊이를 구할 수 있다.
 
 ```python
+from collections import deque
 from typing import Optional
 
 class Solution:
     def maxDepth(self, root: Optional[TreeNode]) -> int:
         if root is None:
             return 0
-        left = self.maxDepth(root.left)
-        right = self.maxDepth(root.right)
-        return max(left, right) + 1
-```
 
-시간복잡도: O(N). 트리의 모든 노드를 한 번씩 방문한다.
-공간복잡도: O(H). 재귀 호출 스택의 최대 깊이에 비례하며, H는 트리의 높이이다.
-
-## 다른 풀이 방법
-
-큐를 사용하는 너비 우선 탐색(BFS)을 통해 레벨 순회 방식으로 최대 깊이를 구할 수 있다. 루트를 큐에 넣고, 현재 레벨의 노드 수만큼 반복하며 자식 노드를 추가한다. 레벨이 끝날 때마다 깊이를 1씩 증가시킨다.
-
-```python
-import collections
-from typing import Optional
-
-class Solution:
-    def maxDepth(self, root: Optional[TreeNode]) -> int:
-        if not root:
-            return 0
-        
-        queue = collections.deque([root])
+        queue = deque([root])
         depth = 0
-        
+
         while queue:
             depth += 1
             for _ in range(len(queue)):
@@ -207,16 +41,36 @@ class Solution:
                     queue.append(node.left)
                 if node.right:
                     queue.append(node.right)
-                    
+
         return depth
 ```
 
-시간복잡도: O(N). 모든 노드를 한 번 방문한다.
-공간복잡도: O(N). 큐에 저장되는 노드 수를 차지한다. DFS는 트리가 기울어져 있을 때 스택 크기가 커질 수 있지만, BFS는 레벨 폭에 따라 메모리를 사용한다.
+시간복잡도: O(N). 트리의 모든 노드를 한 번씩 방문한다.
+공간복잡도: O(H). 재귀 호출 스택의 최대 깊이에 비례하며, H는 트리의 높이이다.
+
+## 다른 풀이 방법
+
+재귀적 깊이 우선 탐색(DFS)으로도 해결할 수 있다. 현재 노드가 비어 있으면 깊이 0을 반환하고, 그렇지 않으면 왼쪽과 오른쪽 서브트리의 깊이 중 큰 값에 1을 더한다.
+
+```python
+from typing import Optional
+
+class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
+        if root is None:
+            return 0
+        return 1 + max(
+            self.maxDepth(root.left),
+            self.maxDepth(root.right)
+        )
+```
+
+시간 복잡도는 O(N)이다. 모든 노드를 한 번씩 방문한다.
+공간 복잡도는 O(H)이며, H는 트리의 높이다. 재귀 호출 스택이 트리 높이만큼 쌓이므로 편향 트리에서는 최악 O(N)이다.
 
 ## 추가 참고사항
 
-재귀 방식은 구현이 단순하지만 트리가 매우 깊으면 스택 오버플로우가 발생할 수 있다. BFS는 메모리 사용량이 레벨 폭에 따라 달라지며, 불균형한 트리에서도 안정적인 깊이를 구할 수 있다. Python의 `collections.deque`는 양쪽 끝에서의 삽입과 삭제를 O(1) 시간에 처리한다.
+노드 수가 최대 10,000개이므로 Python에서 재귀 DFS를 사용하면 한쪽으로 치우친 트리에서 재귀 깊이 제한에 도달할 수 있다. 이 글의 주 풀이인 반복형 BFS는 재귀 깊이 제한을 피한다. 다만 큐의 공간은 트리의 최대 너비 W에 비례하며, 최악에는 O(N)까지 사용할 수 있다. 재귀 DFS를 선택하려면 실행 환경의 재귀 제한과 트리 높이를 함께 고려해야 한다.
 
 ## 출처
 
