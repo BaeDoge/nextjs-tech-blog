@@ -5,6 +5,157 @@ summary: "k회전으로 연결 리스트의 순서를 효과적으로 변경하�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.rotateRight",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            2
+          ],
+          "expected": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0,
+                1,
+                2
+              ]
+            },
+            4
+          ],
+          "expected": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": []
+            },
+            10
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            },
+            99
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.rotateRight_array",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            2
+          ],
+          "expected": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                0,
+                1,
+                2
+              ]
+            },
+            4
+          ],
+          "expected": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": []
+            },
+            10
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            },
+            99
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정방향 연결 리스트의 `head`와 정수 `k`가 주어집니다. 리스트를 오른쪽으로 `k`번 회전하여 반환해야 합니다. 회전은 리스트의 마지막 노드가 맨 앞으로 이동하는 것을 의미합니다.
@@ -64,9 +215,25 @@ class Solution:
 
 ## 다른 풀이 방법
 
-배열을 사용하여 문제를 해결할 수 있습니다. 리스트의 값을 배열에 저장한 후, `k % length`만큼 뒤로 옮기는 방식으로 인덱스를 재배치합니다.
-배열 인덱스 $(i + k) \% length$에 해당하는 값을 새 위치로 이동시킨 후, 다시 연결 리스트를 복원합니다.
-시간 복잡도 $O(N)$, 공간 복잡도 $O(N)$으로 추가 메모리를 사용하므로, 연결 리스트의 구조를 직접 조작하는 방법보다 공간 효율성이 떨어집니다.
+연결 리스트의 노드 참조를 배열에 저장한 뒤, 마지막 k개 노드를 앞으로 옮기고 순서를 다시 연결하는 방법도 있습니다.
+
+```python
+from typing import Optional
+
+class Solution:
+    def rotateRight_array(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
+        nodes = []
+        current = head
+        while current: nodes.append(current); current = current.next
+        if not nodes: return None
+        k %= len(nodes)
+        if k: nodes = nodes[-k:] + nodes[:-k]
+        for i in range(len(nodes) - 1): nodes[i].next = nodes[i + 1]
+        nodes[-1].next = None
+        return nodes[0]
+```
+
+노드 참조를 배열에 담고 재배치하는 데 O(n) 시간과 O(n) 추가 공간이 필요합니다. 연결을 직접 끊고 잇는 주 풀이보다 구현은 직관적이지만, 노드 참조를 저장할 메모리가 추가로 필요합니다.
 
 ## 추가 참고사항
 

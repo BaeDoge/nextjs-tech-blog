@@ -66,6 +66,53 @@ tag: "Algorithm"
           "expected": 1
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.maximumGap_radix",
+      "cases": [
+        {
+          "args": [
+            [
+              3,
+              6,
+              9,
+              1
+            ]
+          ],
+          "expected": 3,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              10
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              1,
+              10000000
+            ]
+          ],
+          "expected": 9999999
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 0
+        }
+      ]
     }
   ]
 }
@@ -136,7 +183,32 @@ class Solution:
 
 ## 다른 풀이 방법
 
-라디정렬(Radix Sort)을 사용할 수 있습니다. 라디정렬은 자릿수 단위(1의 자리, 10의 자리 등)로 정렬을 반복하며, 안정 정렬 기법(Counting Sort 등)을 사용합니다. 전체 정렬이 완료된 후 인접 요소의 차이를 계산하면 최대 간격을 구할 수 있습니다. 시간복잡도는 O(D * N)이며, 여기서 D는 최대 값의 자릿수(최대 10)이므로 사실상 O(N)으로 볼 수 있습니다. 공간복잡도는 O(N + K)(K는 자릿수의 기수, 보통 10)입니다. 버킷 정렬보다는 구현이 다소 복잡할 수 있으나, 정수 정렬에 특화된 선형 시간 정렬 기법으로 유효합니다.
+버킷 정렬 대신 LSD Radix Sort를 사용할 수도 있습니다. 입력이 0 이상의 정수라는 조건을 이용해 1의 자리부터 가장 큰 수의 자릿수까지 안정적인 계수 정렬을 반복합니다.
+
+```python
+from typing import List
+
+class Solution:
+    def maximumGap_radix(self, nums: List[int]) -> int:
+        if len(nums) < 2: return 0
+        values = nums[:]
+        exp = 1
+        max_value = max(values)
+        while max_value // exp > 0:
+            count = [0] * 10
+            for value in values: count[(value // exp) % 10] += 1
+            for i in range(1, 10): count[i] += count[i - 1]
+            output = [0] * len(values)
+            for value in reversed(values):
+                digit = (value // exp) % 10
+                count[digit] -= 1
+                output[count[digit]] = value
+            values = output
+            exp *= 10
+        return max(values[i] - values[i - 1] for i in range(1, len(values)))
+```
+
+최대 자릿수를 d라고 하면 시간 복잡도는 O(n·d), 보조 공간 복잡도는 O(n)입니다. 버킷 방식의 O(n) 기대 시간보다 자릿수에 비례한 비용이 들지만, 정수 자릿수에 따라 동작하는 또 다른 선형 정렬 접근입니다.
 
 ## 추가 참고사항
 
