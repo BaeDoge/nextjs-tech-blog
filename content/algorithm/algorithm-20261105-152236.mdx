@@ -5,6 +5,137 @@ summary: "여러 문자열에 공통으로 포함된 문자와 그 중복 횟수
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.commonChars",
+      "cases": [
+        {
+          "args": [
+            [
+              "bella",
+              "label",
+              "roller"
+            ]
+          ],
+          "expected": [
+            "e",
+            "l",
+            "l"
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "cool",
+              "lock",
+              "cook"
+            ]
+          ],
+          "expected": [
+            "c",
+            "o"
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "aa",
+              "aaa",
+              "aaaa"
+            ]
+          ],
+          "expected": [
+            "a",
+            "a"
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.commonChars",
+      "cases": [
+        {
+          "args": [
+            [
+              "bella",
+              "label",
+              "roller"
+            ]
+          ],
+          "expected": [
+            "e",
+            "l",
+            "l"
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "cool",
+              "lock",
+              "cook"
+            ]
+          ],
+          "expected": [
+            "c",
+            "o"
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "aa",
+              "aaa",
+              "aaaa"
+            ]
+          ],
+          "expected": [
+            "a",
+            "a"
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 `words` 문자열 배열이 주어졌을 때, 모든 문자열에 등장하는 문자들을 찾아 반환해야 합니다. 이때 각 문자가 가질 수 있는 중복 횟수는 모든 문자열에서 해당 문자가 등장한 최소 횟수를 기준으로 합니다. 반환 순서는 상관없습니다.
