@@ -73,16 +73,16 @@ bar()  # bar 2
 A class can also make the state explicit.
 
 ```python
-class Counter:
-    def __init__(self, value=1):
-        self.value = value
+class Foo:
+    def __init__(self, counter=1):
+        self.counter = counter
 
-    def increment(self):
-        self.value += 1
-        return self.value
+    def __call__(self):
+        self.counter += 1
+        print("bar", self.counter)
 
-counter = Counter()
-print(counter.increment())  # 2
+bar = Foo()
+bar()
 ```
 
 ## Additional Notes
