@@ -5,6 +5,83 @@ summary: "이진 문자열을 두 부분으로 나눌 때 왼쪽 '0' 개수와 �
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "maxScore",
+      "cases": [
+        {
+          "args": [
+            "011101"
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            "00111"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "1111"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "10"
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            "00"
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "maxScore_prefix",
+      "cases": [
+        {
+          "args": [
+            "011101"
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            "00111"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "1111"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "10"
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 주어진 '0'과 '1'로만 구성된 문자열 `s`를 비어 있지 않은 두 부분 문자열(왼쪽, 오른쪽)로 나누었을 때 얻을 수 있는 최대 점수를 구합니다. 점수는 왼쪽 부분 문자열에 포함된 '0'의 개수와 오른쪽 부분 문자열에 포함된 '1'의 개수를 합산한 값입니다.
