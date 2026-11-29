@@ -96,7 +96,7 @@ def main() -> int:
     for path in articles:
         raw = path.read_text(encoding="utf-8")
         body = split_front_matter(raw)
-        if "<!-- ALGORITHM_TESTS" not in body:
+        if "{/* ALGORITHM_TESTS" not in body and "<!-- ALGORITHM_TESTS" not in body:
             continue
 
         manifested += 1
