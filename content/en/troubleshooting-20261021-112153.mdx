@@ -62,9 +62,18 @@ pip --version
 
 For a persistent change, open **Edit environment variables for your account**, select the user `Path` variable, choose **Edit → New**, and add the actual `Scripts` directory as a separate entry. Do not replace the existing PATH value with a copied string. Open a new Command Prompt window after saving the change.
 
+```cmd
+pip --version
+pip install Django
+```
+
 ## Alternative Solutions
 
 You can continue to invoke pip as a module without changing PATH:
+
+```cmd
+python -m pip install Django
+```
 
 ```cmd
 python -m pip install Django
