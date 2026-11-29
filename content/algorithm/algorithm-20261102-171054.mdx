@@ -5,6 +5,87 @@ summary: "각 상품에 대해 오른쪽에 있는 첫 번째 조건을 만족�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "finalPrices",
+      "cases": [
+        {
+          "args": [
+            [
+              8,
+              4,
+              6,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            4,
+            2,
+            3
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              1,
+              1,
+              6
+            ]
+          ],
+          "expected": [
+            9,
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정수 배열 prices가 주어지며, prices[i]는 i번째 상품의 가격이다. 상점에서는 특별 할인이 적용되며, i번째 상품을 구매할 때 j > i 중 가장 작은 인덱스 j에 대해 `prices[j] <= prices[i]`를 만족하면 prices[j]만큼 할인을 제공한다. 그러한 j가 없으면 할인 없이 원래 가격을 지불한다. 최종 지불 가격을 계산하여 정수 배열 answer를 리턴해야 한다.

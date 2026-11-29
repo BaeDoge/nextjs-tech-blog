@@ -5,6 +5,141 @@ summary: "짝수 인덱스에는 짝수를, 홀수 인덱스에는 홀수를 배
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "sortArrayByParityII",
+      "cases": [
+        {
+          "args": [
+            [
+              4,
+              2,
+              5,
+              7
+            ]
+          ],
+          "expected": [
+            4,
+            5,
+            2,
+            7
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "sortArrayByParityII_extra",
+      "cases": [
+        {
+          "args": [
+            [
+              4,
+              2,
+              5,
+              7
+            ]
+          ],
+          "expected": [
+            4,
+            5,
+            2,
+            7
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 입력 `nums`는 짝수 길이를 가지며, 모든 정수는 `0` 이상 `1000` 이하입니다. 이 배열에서 정확히 절반은 홀수이고, 나머지 절반은 짝수입니다. `nums[i]`의 패리티(홀수/짝수)가 인덱스 `i`의 패리티와 일치하도록 배열을 재정렬해야 합니다. 조건을 만족하는 배열 중 아무거나 반환해도 됩니다.
