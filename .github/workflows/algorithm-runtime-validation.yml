@@ -1,0 +1,41 @@
+name: Algorithm post runtime validation
+
+on:
+  pull_request:
+    paths:
+      - "content/algorithm/**/*.mdx"
+      - "scripts/validate-algorithm-posts.py"
+      - ".github/workflows/algorithm-runtime-validation.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "content/algorithm/**/*.mdx"
+      - "scripts/validate-algorithm-posts.py"
+      - ".github/workflows/algorithm-runtime-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out tech blog
+        uses: actions/checkout@v4
+
+      - name: Check out shared algorithm runtime validator
+        uses: actions/checkout@v4
+        with:
+          repository: BaeDoge/python-issue-crawler
+          ref: main
+          path: .algorithm-runner
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Execute published algorithm test manifests
+        run: python scripts/validate-algorithm-posts.py
