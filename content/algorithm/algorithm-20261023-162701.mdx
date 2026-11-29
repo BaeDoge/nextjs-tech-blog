@@ -5,6 +5,329 @@ summary: "원본 이진트리의 복사본인 복제 트리에서 특정 노드�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.getTargetCopy",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "R"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "R",
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "RL"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "RL"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": ""
+            }
+          ],
+          "expected": null,
+          "expected_node_path": ""
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "R"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "R"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "LL"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "LL"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.getTargetCopy",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "R"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "R",
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                7,
+                4,
+                3,
+                null,
+                null,
+                6,
+                19
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "RL"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "RL"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": ""
+            }
+          ],
+          "expected": null,
+          "expected_node_path": ""
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "R"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "R"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "__type__": "TreeNodeRef",
+              "path": "LL"
+            }
+          ],
+          "expected": null,
+          "expected_node_path": "LL"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 `original`과 `cloned` 두 개의 이진 트리가 주어지며, `cloned` 트리는 `original` 트리의 정확히 동일한 복사본입니다. `original` 트리에 있는 특정 노드를 가리키는 참조 `target`이 주어졌을 때, `cloned` 트리에서 동일한 구조적 위치를 가리키는 노드 참조를 반환해야 합니다. 트리의 노드 값은 고유하지 않을 수 있으며(Follow-up), 트리의 노드 수는 최대 10,000개입니다. 핵심은 노드의 값이 아닌, `original` 트리의 실제 노드 참조(`target`)와 구조가 일치하는 `cloned` 트리의 노드를 찾아야 한다는 점입니다.

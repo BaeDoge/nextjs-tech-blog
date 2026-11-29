@@ -50,6 +50,70 @@ tag: "Algorithm"
           "expected": false
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "isSubsequence_preprocessed",
+      "cases": [
+        {
+          "args": [
+            "abc",
+            "ahbgdc"
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            "axc",
+            "ahbgdc"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "",
+            "ahbgdc"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "aaaaaa",
+            "bbaaaa"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "ace",
+            "abcde"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "aec",
+            "abcde"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "bba",
+            "abcba"
+          ],
+          "expected": true
+        }
+      ]
     }
   ]
 }
@@ -96,6 +160,29 @@ def isSubsequence(s: str, t: str) -> bool:
 ## 다른 풀이 방법
 
 동적 프로그래밍(Dynamic Programming) 또는 사전 처리(preprocessing) 기법을 사용할 수 있습니다. 특히 Follow-up에서 언급된 것처럼 `t`에 대해 수많은 `s`를 체크해야 하는 경우 유용합니다. `t`의 각 인덱스에서부터 각 알파벳('a'~'z')이 처음으로 등장하는 위치를 미리 저장한 테이블을 구축합니다. 이후 `s`의 문자를 순회할 때, 현재 위치에서 다음으로 필요한 알파벳이 나타나는 최소 인덱스로 점프하며 탐색합니다. 이 방법은 초기 구축 비용 $O(M \times 26)$ ($M$은 `t`의 길이)이 발생하지만, 이후 각 `s`에 대한 쿼리는 $O(K)$ ($K$는 `s`의 길이)에 처리할 수 있어 다수의 쿼리 처리에 유리합니다.
+
+```python
+def isSubsequence_preprocessed(s: str, t: str) -> bool:
+    m = len(t)
+    next_pos = [[-1] * 26 for _ in range(m + 1)]
+
+    for i in range(m - 1, -1, -1):
+        next_pos[i] = next_pos[i + 1].copy()
+        next_pos[i][ord(t[i]) - ord('a')] = i
+
+    position = 0
+    for char in s:
+        if position > m:
+            return False
+        found = next_pos[position][ord(char) - ord('a')]
+        if found == -1:
+            return False
+        position = found + 1
+
+    return True
+```
+
+전처리 단계는 `t`의 각 위치마다 26개 문자의 다음 등장 위치를 복사하므로 시간 복잡도 O(26M), 공간 복잡도 O(26M)입니다. `s`를 확인할 때는 문자마다 테이블을 한 번 조회하므로 쿼리당 O(K) 시간과 O(1) 추가 공간이 필요합니다. 이 방식은 하나의 `t`에 대해 여러 `s`를 반복해서 질의할 때 유리하며, 단일 질의라면 주 풀이의 투 포인터가 더 간단하고 메모리도 적게 사용합니다.
 
 ## 추가 참고사항
 
