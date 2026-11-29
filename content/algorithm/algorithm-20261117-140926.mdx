@@ -87,6 +87,86 @@ tag: "Algorithm"
           "expected": 2
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "numberOfBoomerangsBruteForce",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          "expected": 2,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          "expected": 2
+        }
+      ]
     }
   ]
 }
@@ -127,9 +207,37 @@ def numberOfBoomerangs(points):
 
 가장 단순한 방법은 모든 세 점의 조합에 대해 i를 고정하고 j, k를 순서대로 선택하며 거리를 비교하는 완전 탐색입니다. 이 경우 시간 복잡도는 O(n^3)으로 n=500일 때 약 1.25억 연산이 필요해 시간 초과가 우려됩니다. 따라서 위와 같은 해시 맵을 활용한 O(n^2) 방법이 더 효율적입니다. 또한 각 점에 대해 거리별로 정렬한 후 같은 거리 그룹을 찾는 방법도 존재하지만, 복잡도 측면에서 해시 맵 사용이 우수합니다.
 
+```python
+def numberOfBoomerangsBruteForce(points):
+    total = 0
+    n = len(points)
+
+    for i in range(n):
+        for j in range(n):
+            if j == i:
+                continue
+            dx1 = points[i][0] - points[j][0]
+            dy1 = points[i][1] - points[j][1]
+            distance1 = dx1 * dx1 + dy1 * dy1
+
+            for k in range(n):
+                if k == i or k == j:
+                    continue
+                dx2 = points[i][0] - points[k][0]
+                dy2 = points[i][1] - points[k][1]
+                distance2 = dx2 * dx2 + dy2 * dy2
+
+                if distance1 == distance2:
+                    total += 1
+
+    return total
+```
+
+이 구현은 모든 순서가 있는 세 점 조합을 확인하므로 시간 복잡도 O(n³), 추가 공간 복잡도 O(1)입니다.
+
 ## 추가 참고사항
 
-거리 계산 시 정수 제곱을 사용하여 정확한 비교가 가능합니다. n이 1일 때는 부메랑이 존재하지 않으므로 0을 반환해야 합니다. 좌표 범위가 -10^4 ~ 10^4이므로 거리 제곱은 최대 약 2*10^8이며, 정수형으로 처리할 수 있습니다. Python의 딕셔너리를 사용하면 평균 O(1)에 삽입, 조회가 가능해 전체 O(n^2) 시간 내에 동작합니다.
+거리 계산 시 정수 제곱을 사용하여 정확한 비교가 가능합니다. n이 1일 때는 부메랑이 존재하지 않으므로 0을 반환해야 합니다. 각 좌표는 -10^4부터 10^4까지이므로 두 점의 x, y 좌표 차이는 각각 최대 20,000입니다. 따라서 거리 제곱의 최댓값은 20,000² + 20,000² = 8×10^8이며, 32비트 부호 있는 정수 범위에도 들어갑니다. Python의 딕셔너리를 사용하면 평균 O(1)에 삽입, 조회가 가능해 전체 O(n^2) 시간 내에 동작합니다.
 
 ## 출처
 
