@@ -227,22 +227,21 @@ class Solution:
    
 
 ```python
-   class Solution:
-       def countNegatives(self, grid: list[list[int]]) -> int:
-           count = 0
-           for row in grid:
-               # 이진 탐색으로 첫 번째 음수 인덱스 찾기
-               left, right = 0, len(row)
-               while left < right:
-                   mid = (left + right) // 2
-                   if row[mid] < 0:
-                       right = mid
-                   else:
-                       left = mid + 1
-               # left 인덱스부터 끝까지가 모두 음수
-               count += (len(row) - left)
-           return count
-   
+class Solution:
+    def countNegatives(self, grid: list[list[int]]) -> int:
+        count = 0
+        for row in grid:
+            # 이진 탐색으로 첫 번째 음수 인덱스 찾기
+            left, right = 0, len(row)
+            while left < right:
+                mid = (left + right) // 2
+                if row[mid] < 0:
+                    right = mid
+                else:
+                    left = mid + 1
+            # left 인덱스부터 끝까지가 모두 음수
+            count += (len(row) - left)
+        return count
 ```
 
    이 방법은 `m`이 `n`에 비해 매우 클 때 유리할 수 있으나, 일반적으로 `O(m + n)` 접근법보다 상수 시간이 더 걸릴 수 있습니다.
