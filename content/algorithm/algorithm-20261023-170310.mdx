@@ -154,21 +154,6 @@ tag: "Algorithm"
 
 이 과정은 모든 짝수 인덱스가 짝수를, 모든 홀수 인덱스가 홀수를 포함할 때까지 계속됩니다. 두 포인터는 각 단계에서 최대 한 번씩 이동하므로 전체 복잡도는 선형입니다.
 
-```python
-def sortArrayByParityII(nums):
-    n = len(nums)
-    even, odd = 0, 1
-    while even < n and odd < n:
-        if nums[even] % 2 == 0:
-            even += 2
-        elif nums[odd] % 2 == 1:
-            odd += 2
-        else:
-            nums[even], nums[odd] = nums[odd], nums[even]
-            even += 2
-            odd += 2
-    return nums
-```
 
 ## 풀이
 
