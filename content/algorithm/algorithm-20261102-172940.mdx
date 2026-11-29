@@ -5,6 +5,85 @@ summary: "'#' 백스페이스를 포함한 두 문자열의 최종 결과를 비
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.backspaceCompare",
+      "cases": [
+        {
+          "args": [
+            "ab#c",
+            "ad#c"
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            "ab##",
+            "c#d#"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "a#c",
+            "b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "xywrrmp",
+            "xywrrmu#p"
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.backspaceCompare",
+      "cases": [
+        {
+          "args": [
+            "ab#c",
+            "ad#c"
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            "ab##",
+            "c#d#"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "a#c",
+            "b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "xywrrmp",
+            "xywrrmu#p"
+          ],
+          "expected": true
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 문자열 `s`와 `t`가 주어질 때, '#'은 백스페이스를 의미합니다. 이 두 문자열이 빈 텍스트 에디터에 입력되었을 때 최종적으로 동일한 결과가 나오면 참을, 다르면 거짓을 반환해야 합니다. '#'을 누르면 그 앞에 있는 문자가 삭제되며, 빈 상태에서 '#'을 눌러도 텍스트는 빈 상태로 유지됩니다. 문자열은 소문자와 '#'으로만 구성되며 길이는 1 이상 200 이하입니다.
