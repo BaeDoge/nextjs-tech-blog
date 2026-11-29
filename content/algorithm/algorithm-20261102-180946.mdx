@@ -47,7 +47,7 @@ class Solution:
             min_index = nums.index(min(nums))
             nums[min_index] *= -1
             
-        return sum(heap)
+        return sum(nums)
 ```
 
 시간복잡도: 초기 정렬에 $O(N \log N)$이 소요된다. 부호 반전 루프는 $O(N)$이고, 남은 `k`에 따른 최솟값 탐색은 $O(N)$이므로 전체 시간복잡도는 $O(N \log N)$이다.
