@@ -5,6 +5,117 @@ summary: "주어진 주가 배열에서 단일 매수-매도 거래로 얻을 �
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.maxProfit",
+      "cases": [
+        {
+          "args": [
+            [
+              7,
+              1,
+              5,
+              3,
+              6,
+              4
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              7,
+              6,
+              4,
+              3,
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              2,
+              4,
+              1
+            ]
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.maxProfit",
+      "cases": [
+        {
+          "args": [
+            [
+              7,
+              1,
+              5,
+              3,
+              6,
+              4
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              7,
+              6,
+              4,
+              3,
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              2,
+              4,
+              1
+            ]
+          ],
+          "expected": 2
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 `prices` 배열은 각 날의 주가를 나타냅니다. 한 번만 주식을 매수하고 그 후 다른 날에 매도하여 최대 이익을 얻어야 합니다. 매수일은 반드시 매도일보다 앞서야 하며, 이익이 발생하지 않으면 0을 반환합니다.

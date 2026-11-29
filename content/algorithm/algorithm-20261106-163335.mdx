@@ -5,6 +5,126 @@ summary: "단어 배열에서 다른 단어의 부분 문자열인 모든 단어
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.stringMatching",
+      "cases": [
+        {
+          "args": [
+            [
+              "mass",
+              "as",
+              "hero",
+              "superhero"
+            ]
+          ],
+          "expected": [
+            "as",
+            "hero"
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "blue",
+              "green",
+              "bu"
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "leetcoder",
+              "leetcode",
+              "od",
+              "hamlet",
+              "am"
+            ]
+          ],
+          "expected": [
+            "leetcode",
+            "od",
+            "am"
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "stringMatching_sorted",
+      "cases": [
+        {
+          "args": [
+            [
+              "mass",
+              "as",
+              "hero",
+              "superhero"
+            ]
+          ],
+          "expected": [
+            "as",
+            "hero"
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "blue",
+              "green",
+              "bu"
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              "leetcoder",
+              "leetcode",
+              "od",
+              "hamlet",
+              "am"
+            ]
+          ],
+          "expected": [
+            "leetcode",
+            "od",
+            "am"
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 주어진 문자열 배열 `words`에서 다른 문자열의 부분 문자열(substring)에 해당하는 모든 문자열을 찾아 반환해야 합니다. 반환 순서는 상관없으며, 각 문자열은 고유합니다.

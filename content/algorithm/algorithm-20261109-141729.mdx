@@ -5,6 +5,139 @@ summary: "격자에 쌓인 큐브의 상단, 정면, 측면 투영 면적의 총
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.projectionArea",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                2
+              ]
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": 17
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.projectionArea",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                2
+              ]
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": 17
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 $n \times n$ 크기의 격자 `grid`가 주어집니다. 각 셀 `grid[i][j]`에는 높이 `v`인 1x1x1 큐브가 `v`개 쌓여 있습니다. 이 입체를 세 평면에 투영했을 때의 면적 합을 구해야 합니다.

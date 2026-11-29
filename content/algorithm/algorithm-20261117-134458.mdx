@@ -5,6 +5,77 @@ summary: "1부터 n까지의 숫자를 각 자리수 합으로 그룹화할 때 
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "countLargestGroup",
+      "cases": [
+        {
+          "args": [
+            13
+          ],
+          "expected": 4,
+          "source_example": true
+        },
+        {
+          "args": [
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            15
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "countLargestGroup",
+      "cases": [
+        {
+          "args": [
+            13
+          ],
+          "expected": 4,
+          "source_example": true
+        },
+        {
+          "args": [
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            15
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 1부터 n까지의 숫자를 각 자리수 합으로 그룹화해야 합니다. 예를 들어, 14와 5는 같은 그룹(합 5)에 속하지만, 13과 3은 다른 그룹(합 4와 3)에 속합니다. 각 그룹의 크기를 계산하고 가장 큰 크기를 가진 그룹의 개수를 반환합니다. 예시로, n=13일 때 그룹은 `[1,10], [2,11], [3,12], [4,13], [5], [6], [7], [8], [9]`이며, 가장 큰 크기(2)를 가진 그룹이 4개이므로 답은 4입니다.

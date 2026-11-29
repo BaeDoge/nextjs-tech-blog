@@ -5,6 +5,77 @@ summary: "문자열에서 균형 부분 문자열의 최대 개수를 구하는 
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "balancedStringSplit",
+      "cases": [
+        {
+          "args": [
+            "RLRRLLRLRL"
+          ],
+          "expected": 4,
+          "source_example": true
+        },
+        {
+          "args": [
+            "RLRRRLLRLL"
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            "LLLLRRRR"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "LR"
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "balancedStringSplit",
+      "cases": [
+        {
+          "args": [
+            "RLRRLLRLRL"
+          ],
+          "expected": 4,
+          "source_example": true
+        },
+        {
+          "args": [
+            "RLRRRLLRLL"
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            "LLLLRRRR"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "LR"
+          ],
+          "expected": 1
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 문자열에서 'L'과 'R'의 개수가 동일한 균형 문자열이 주어진다. 문자열 s를 균형 부분 문자열로 분할할 때, 각 부분 문자열도 균형을 만족해야 하며 만들 수 있는 균형 부분 문자열의 최대 개수를 반환해야 한다. 문자열의 길이는 2 이상 1000 이하이며, s는 항상 균형 문자열이다. 예를 들어 "RLRRLLRLRL"은 4개, "RLRRRLLRLL"은 2개, "LLLLRRRR"은 1개로 분할할 수 있다.
