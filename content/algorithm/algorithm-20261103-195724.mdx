@@ -5,6 +5,173 @@ summary: "두 정수 배열의 고유한 교집합을 해시셋을 사용하여 
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.intersection",
+      "cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              4,
+              9,
+              5
+            ],
+            [
+              9,
+              4,
+              9,
+              8,
+              4
+            ]
+          ],
+          "expected": [
+            4,
+            9
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            1
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "intersection_sorted",
+      "cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              4,
+              9,
+              5
+            ],
+            [
+              9,
+              4,
+              9,
+              8,
+              4
+            ]
+          ],
+          "expected": [
+            4,
+            9
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            1
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 두 정수 배열 `nums1`과 `nums2`가 주어질 때, 두 배열의 교집합을 반환해야 합니다. 결과에 포함된 각 요소는 고유해야 하며, 반환되는 배열의 순서는 상관없습니다.

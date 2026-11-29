@@ -5,6 +5,185 @@ summary: "정사각행렬의 주요 대각선과 부 대각선 원소 중 중복
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "diagonalSum",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          "expected": 25,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": 10
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "diagonalSumAlternative",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          "expected": 25,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": 10
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정사각행렬 `mat`이 매개변수로 주어집니다. 이때 주요 대각선(primary diagonal)과 부 대각선(secondary diagonal)에 위치한 모든 원소의 합을 반환해야 합니다. 단, 두 대각선이 교차하는 원소(중복되는 원소)는 한 번만 합산해야 합니다.

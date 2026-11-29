@@ -5,6 +5,171 @@ summary: "이진 트리에서 두 노드가 사촌 노드인지 판별합니다.
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "isCousin",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            4,
+            3
+          ],
+          "expected": false,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                null,
+                4,
+                null,
+                5
+              ]
+            },
+            5,
+            4
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                null,
+                4
+              ]
+            },
+            2,
+            3
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            4,
+            6
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "isCousinDFS",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            4,
+            3
+          ],
+          "expected": false,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                null,
+                4,
+                null,
+                5
+              ]
+            },
+            5,
+            4
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                null,
+                4
+              ]
+            },
+            2,
+            3
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            4,
+            6
+          ],
+          "expected": true
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 이진 트리는 고유한 값을 가진 노드들로 구성되며, `root`, `x`, `y` 값이 주어집니다. `x`와 `y`에 해당하는 두 노드가 **같은 깊이**에 위치하면서 **부모가 다른 경우**에만 `true`를 반환하고, 그렇지 않으면 `false`를 반환해야 합니다. 루트 노드는 깊이 0에 있으며, 각 단계 아래로 내려갈 때마다 깊이가 1씩 증가합니다.

@@ -5,6 +5,159 @@ summary: "이진 탐색 트리에서 최빈값을 찾는 알고리즘을 구현�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.findMode",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                null,
+                2,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                0
+              ]
+            }
+          ],
+          "expected": [
+            0
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                3
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.findMode",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1,
+                null,
+                2,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                0
+              ]
+            }
+          ],
+          "expected": [
+            0
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                3
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 중복 값을 허용하는 이진 탐색 트리(BST)의 루트 노드가 주어진다. 트리에서 가장 높은 빈도(최빈도)로 나타나는 모든 원소, 즉 모드(mode)를 반환해야 한다. 복수의 모드가 존재할 경우, 임의의 순서로 반환하면 된다.

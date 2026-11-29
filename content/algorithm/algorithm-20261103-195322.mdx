@@ -5,6 +5,213 @@ summary: "단일 연결 리스트의 노드를 재정렬하여 첫 노드, 마�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.reorderList",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                4,
+                2,
+                3
+              ]
+            }
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                5,
+                2,
+                4,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "reorderList_with_array",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                4,
+                2,
+                3
+              ]
+            }
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                5,
+                2,
+                4,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ],
+          "expected": null,
+          "expected_args": [
+            {
+              "__type__": "ListNode",
+              "values": [
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 단일 연결 리스트의 헤드 노드가 주어진다. 이연결 리스트는 첫 번째 노드, 두 번째 노드, ..., 마지막 노드 순서로 연결되어 있다. 주어진 순서를 첫 노드, 마지막 노드, 두 번째 노드, 뒤에서 두 번째 노드, 세 번째 노드, 뒤에서 세 번째 노드, ... 와 같이 재정렬해야 한다. 노드의 값은 변경할 수 없으며, 노드 자체의 연결만 조정할 수 있다. 예를 들어 [1,2,3,4]는 [1,4,2,3]으로, [1,2,3,4,5]는 [1,5,2,4,3]으로 재정렬된다.
