@@ -5,6 +5,101 @@ summary: "문자열에서 연속된 동일한 문자의 최대 길이를 구하�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.maxPower",
+      "cases": [
+        {
+          "args": [
+            "leetcode"
+          ],
+          "expected": 2,
+          "source_example": true
+        },
+        {
+          "args": [
+            "abbcccddddeeeeedcba"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "triplepillooooow"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "hooraaaaaaaaaaay"
+          ],
+          "expected": 11
+        },
+        {
+          "args": [
+            "tourist"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.maxPower",
+      "cases": [
+        {
+          "args": [
+            "leetcode"
+          ],
+          "expected": 2,
+          "source_example": true
+        },
+        {
+          "args": [
+            "abbcccddddeeeeedcba"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "triplepillooooow"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            "hooraaaaaaaaaaay"
+          ],
+          "expected": 11
+        },
+        {
+          "args": [
+            "tourist"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 문자열의 '힘(power)'은 오직 하나의 고유한 문자로만 구성된 비어 있지 않은 부분 문자열의 최대 길이를 의미합니다. 주어진 문자열 `s`에 대해 그 힘의 값을 반환하는 함수를 구현해야 합니다.
