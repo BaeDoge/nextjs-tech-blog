@@ -51,12 +51,18 @@ df.loc[df["col1"] == 10, cols] = 0
 
 ## 다른 상황: 별도 복사본을 수정하기
 
-조건에 맞는 행을 원본과 분리해 가공하려는 목적이라면 다음처럼 명시적으로 복사합니다.
+조건에 맞는 행을 원본과 분리해 가공하려는 목적이라면 필터링 단계에서 `.copy()`를 명시합니다. 이후 새 열이나 변환 결과는 복사본에 할당합니다.
 
 ```python
-# 원본 DataFrame에 새 열을 직접 할당
-yesterday_result.loc[:, 'date'] = yesterday_result['pubDate'].dt.strftime('%Y-%m-%d %H:%M:%S')
+mask = df["status"] == "published"
+filtered = df.loc[mask].copy()
+
+filtered.loc[:, "date"] = (
+    filtered["pubDate"].dt.strftime("%Y-%m-%d %H:%M:%S")
+)
 ```
+
+이 예제에서는 `filtered`만 수정되며 원본 `df`는 변경되지 않습니다. 반대로 원본을 수정하려면 `df.loc[mask, "date"] = ...`처럼 원본에 직접 할당합니다.
 
 ## 추가 참고사항
 
@@ -78,7 +84,7 @@ for idx, row in sample_df.iterrows():
 sample_df.loc[idx, ['score', 'grade']] = 100, 'A'
 ```
 
-Pandas 2.x에서는 뷰와 복사본의 모호성 때문에 `SettingWithCopyWarning`이 나타날 수 있습니다. Pandas 3.0에서는 Copy-on-Write가 기본 동작이며, chained assignment로 원본을 수정할 수 없습니다. 원본 DataFrame을 바꾸려면 `df.loc[행 조건, 열] = 값`처럼 한 번의 인덱싱으로 할당해야 합니다. 별도의 결과 DataFrame을 수정하려는 목적이라면 필터링 시 `.copy()`를 명시합니다.
+Pandas 2.x에서는 뷰와 복사본의 모호성 때문에 `SettingWithCopyWarning`이 나타날 수 있습니다. Pandas 3.0에서는 Copy-on-Write가 기본이자 유일한 동작 방식이며, chained assignment로 원본을 수정할 수 없습니다. 원본 DataFrame을 바꾸려면 `df.loc[행 조건, 열] = 값`처럼 한 번의 인덱싱으로 할당해야 합니다. 별도의 결과 DataFrame을 수정하려는 목적이라면 필터링 시 `.copy()`를 명시합니다.
 
 ## 출처
 
