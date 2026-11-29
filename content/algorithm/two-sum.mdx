@@ -5,6 +5,82 @@ summary: "정수 배열과 타겟 값을 받아 합이 타겟이 되는 두 수�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.twoSum",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              7,
+              11,
+              15
+            ],
+            9
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              4
+            ],
+            6
+          ],
+          "expected": [
+            1,
+            2
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              -3,
+              4,
+              3,
+              90
+            ],
+            0
+          ],
+          "expected": [
+            0,
+            2
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정수 배열 `nums`와 정수 `target`이 주어집니다. 배열에서 두 수를 선택해 그 합이 `target`이 되도록 하고, 해당 두 수의 인덱스를 반환해야 합니다. 각 입력에는 정확히 하나의 해답만 존재하며, 같은 원소를 두 번 사용할 수 없습니다. 반환 순서는 상관없습니다.
@@ -24,6 +100,8 @@ tag: "Algorithm"
 해시맵을 사용하여 현재 숫자와 필요한 보충 숫자를 관리하는 Python 코드입니다.
 
 ```python
+from typing import List
+
 class Solution:
     def twoSum(self, nums: List[int], target: int) -> List[int]:
         num_map = {}

@@ -5,6 +5,72 @@ summary: "배열이 증가 후 감소하는 산형 구조를 만족하는지 확
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.validMountainArray",
+      "cases": [
+        {
+          "args": [
+            [
+              0,
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              3,
+              5,
+              5
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              2
+            ]
+          ],
+          "expected": true
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정수 배열 `arr`이 주어졌을 때, 유효한 산형 배열(Mountain Array)인지 판별합니다. 배열 길이는 3 이상이어야 하며, 중간에 피크가 하나 존재해야 합니다. 피크까지는 엄격히 증가하고, 피크 이후에는 엄격히 감소해야 합니다.

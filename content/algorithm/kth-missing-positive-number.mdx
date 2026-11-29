@@ -5,6 +5,125 @@ summary: "정렬된 양의 정수 배열에서 k번째로 누락된 양의 정�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.findKthPositive",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              7,
+              11
+            ],
+            5
+          ],
+          "expected": 9,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              5,
+              6,
+              7
+            ],
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.findKthPositive",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              7,
+              11
+            ],
+            5
+          ],
+          "expected": 9,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            1
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              5,
+              6,
+              7
+            ],
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 엄격하게 증가하는 순서로 정렬된 양의 정수 배열 `arr`과 정수 `k`가 주어집니다. 이 배열에 존재하지 않는 k번째 양의 정수를 반환해야 합니다.
