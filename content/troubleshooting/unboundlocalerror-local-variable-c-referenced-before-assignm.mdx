@@ -83,16 +83,16 @@ result = g(1, c)  # => 2
 또한, 리스트나 딕셔너리 같은 가변 객체의 경우 할당문 없이 요소만 수정하는 것(`append`, `update` 등)은 전역 변수를 변경하는 것으로 간주되지 않으므로 `global` 선언 없이도 수정이 가능합니다. 이는 가변 객체의 메서드를 호출하는 것은 변수 자체에 새로운 값을 할당하는 것이 아니기 때문입니다.
 
 ```python
-a = ["tom", "jerry", "mike"]
-jjak = []
+def find_pairs(items):
+    pairs = []
+    for i in range(len(items) - 1):
+        for j in range(i + 1, len(items)):
+            pairs.append(items[i] + "-" + items[j])
+    return pairs
 
-def findjjak(lst):
-    for i in range(0, len(lst) - 1):
-        for j in range(i + 1, len(lst)):
-            jjak.append(a[i] + '-' + a[j])  # 전역 리스트에 요소 추가
-
-findjjak(a)
-print(jjak)  # => ['tom-jerry', 'tom-mike', 'jerry-mike']
+names = ["tom", "jerry", "mike"]
+print(find_pairs(names))
+# ['tom-jerry', 'tom-mike', 'jerry-mike']
 ```
 
 하지만 정수형 같은 불변 객체는 반드시 `global` 키워드나 인자/반환값 패턴을 사용해야 합니다.
