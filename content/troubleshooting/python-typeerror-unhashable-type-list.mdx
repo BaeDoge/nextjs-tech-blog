@@ -43,20 +43,41 @@ print(d)  # {(1, 2): 'value'}
 
 ## 다른 해결 방법
 
-중첩 리스트처럼 복합 구조를 키로 사용해야 한다면, 모든 하위 리스트를 재귀적으로 튜플로 변환하는 방법을 사용할 수 있습니다. 문자열 직렬화도 가능하지만, 서로 다른 자료형의 표현이 충돌하지 않도록 타입과 구조를 명확히 보존하는 직렬화 형식을 선택해야 합니다.
+중첩 리스트처럼 JSON과 유사한 복합 구조를 키로 사용해야 한다면, 하위 리스트와 딕셔너리까지 재귀적으로 불변 구조로 바꿔야 합니다. 자료형도 함께 표시하면 리스트와 튜플처럼 값 표현이 비슷한 서로 다른 구조를 구분할 수 있습니다.
 
 ```python
-# 문자열 직렬화 방식 (주의 필요)
-my_list = [1, 2]
-key_str = str(my_list)
-d = {key_str: "value"}
+def freeze(value):
+    if isinstance(value, list):
+        return ("list", tuple(freeze(item) for item in value))
+    if isinstance(value, tuple):
+        return ("tuple", tuple(freeze(item) for item in value))
+    if isinstance(value, dict):
+        return (
+            "dict",
+            frozenset((freeze(key), freeze(item)) for key, item in value.items()),
+        )
+    if isinstance(value, set):
+        return ("set", frozenset(freeze(item) for item in value))
 
-# 더 안전한 직렬화 (JSON 사용 시 정렬 옵션 활용)
-import json
-my_list = [1, 2]
-key_str = json.dumps(my_list, sort_keys=True)
-d = {key_str: "value"}
+    try:
+        hash(value)
+    except TypeError as exc:
+        raise TypeError(
+            f"지원하지 않는 가변 값: {type(value).__name__}"
+        ) from exc
+
+    return (type(value).__qualname__, value)
+
+
+nested = [[1, 2], [3, 4]]
+key = freeze(nested)
+lookup = {key: "value"}
+print(lookup[freeze([[1, 2], [3, 4]])])  # value
 ```
+
+이 함수는 리스트, 튜플, 딕셔너리, 집합과 해시 가능한 기본 요소로 구성된 데이터에 맞춘 예시입니다. 파일, 사용자 정의 객체 등 별도의 의미가 있는 자료형은 해당 객체의 동등성 규칙에 맞는 키를 직접 설계해야 합니다.
+
+JSON 문자열을 키로 쓰는 방법은 입력이 JSON으로 표현 가능한 데이터이고 리스트·튜플 구분이나 숫자 키의 타입 구분이 필요하지 않을 때만 고려하세요. `str(value)`는 일반적인 안정적 직렬화 형식이 아니므로 임의의 객체를 식별하는 키로 사용하지 않는 편이 좋습니다.
 
 ## 추가 참고사항
 
