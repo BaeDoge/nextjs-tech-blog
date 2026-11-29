@@ -5,6 +5,77 @@ summary: "문자열에서 중심을 기준으로 연장하면서 회문이 되�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "countSubstrings",
+      "cases": [
+        {
+          "args": [
+            "abc"
+          ],
+          "expected": 3,
+          "source_example": true
+        },
+        {
+          "args": [
+            "aaa"
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            "abccba"
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            "racecar"
+          ],
+          "expected": 10
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 1,
+      "entrypoint": "countSubstrings_dp",
+      "cases": [
+        {
+          "args": [
+            "abc"
+          ],
+          "expected": 3,
+          "source_example": true
+        },
+        {
+          "args": [
+            "aaa"
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            "abccba"
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            "racecar"
+          ],
+          "expected": 10
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 문자열 `s`가 주어졌을 때, 그 안에 존재하는 회문 부분 문자열의 개수를 반환하세요. 회문은 앞에서 읽으나 뒤에서 읽으나 같은 문자열을 말합니다. 부분 문자열은 문자 사이의 연속된 문자열을 의미합니다. 예를 들어 "abc"에서는 "a", "b", "c" 세 개의 회문 부분 문자열이 존재합니다. "aaa"에서는 "a", "a", "a", "aa", "aa", "aaa" 총 여섯 개의 회문 부분 문자열이 존재합니다. 문자열 길이는 최대 1000이고, 문자는 영어 소문자로 구성됩니다.
@@ -56,7 +127,6 @@ def countSubstrings_dp(s: str) -> int:
 
 시간 복잡도는 O(n²), 공간 복잡도도 DP 테이블 때문에 O(n²)입니다. 중심 확장 방식과 시간 복잡도는 같지만, DP는 모든 구간의 회문 여부를 저장한다는 차이가 있습니다.
 
-동적 계획법(DP)을 사용해 `dp[left][right]`에 `s[left:right+1]`이 회문인지 저장할 수도 있습니다. 양 끝 문자가 같고, 길이가 2 이하이거나 내부 구간이 이미 회문이면 현재 구간도 회문입니다.
 
 ## 추가 참고사항
 
