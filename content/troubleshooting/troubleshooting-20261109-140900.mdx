@@ -99,12 +99,17 @@ money = "777"
 print(type(money))  # <class 'str'>
 ```
 
-문자열 타입의 값과 정수 타입의 값을 직접 사칙연산하면 `TypeError: must be str, not int`가 발생합니다. 계산 전 반드시 타입을 일치시켜야 합니다.
+`int(float(s))`는 반올림이 아니라 0을 향해 소수점 이하를 버리는 변환입니다. 따라서 음수도 같은 방식으로 처리됩니다. 가장 가까운 정수로 반올림해야 한다면 요구하는 반올림 규칙을 먼저 정해야 합니다. Python의 `round()`는 정확히 중간값인 경우 짝수 쪽으로 반올림하며, 일반적인 10진수 반올림 규칙이 필요하다면 `Decimal`과 명시적인 반올림 모드를 사용할 수 있습니다.
 
 ```python
-money = "777"
-print(int(money) + 333)
+from decimal import Decimal, ROUND_HALF_UP
+
+value = Decimal("23.6")
+rounded = value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+print(rounded)  # 24
 ```
+
+높은 정밀도의 10진수 문자열을 처리할 때는 `float`로 먼저 바꾸면 부동소수점 근사 오차가 개입할 수 있으므로, 처음부터 `Decimal`로 변환하는 편이 안전합니다.
 
 <Checklist>
 <ul>
