@@ -5,6 +5,45 @@ summary: "유효한 괄호 문자열을 원시 괄호 문자열로 나누고, �
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "remove_outer_parentheses",
+      "cases": [
+        {
+          "args": [
+            "(()())(())"
+          ],
+          "expected": "()()()",
+          "source_example": true
+        },
+        {
+          "args": [
+            "(()())(())(()(()))"
+          ],
+          "expected": "()()()()(())"
+        },
+        {
+          "args": [
+            "()()"
+          ],
+          "expected": ""
+        },
+        {
+          "args": [
+            "((()))"
+          ],
+          "expected": "(())"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 입력은 길이 1 이상 100000 이하의 유효한 괄호 문자열이다. 이 문자열은 비어 있지 않은 원시 파생 문자열들을 순서대로 연결한 형태이다. 각 원시 파생 문자열의 가장 바깥쪽 '('와 ')'를 제거한 뒤, 전체 문자열을 반환한다.
