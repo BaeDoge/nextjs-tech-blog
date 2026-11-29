@@ -70,7 +70,7 @@ with open('sample_classifier.pickle', 'rb') as f:
 
 ## 다른 해결 방법
 
-Python 2 환경에서 생성된 pickle 파일을 Python 3에서 읽을 때는 바이너리 모드를 유지하면서 `encoding`을 지정할 수 있습니다. `latin1`은 0~255 바이트를 일대일로 문자에 대응시키므로 Python 2의 일부 8비트 문자열 데이터를 복원할 때 사용됩니다.
+Python 2에서 생성된 pickle을 Python 3에서 읽을 때는 파일을 계속 바이너리 모드(`rb`)로 열고, `encoding`은 `open()`이 아니라 `pickle.load()`에 전달합니다. 이 옵션은 Python 2 pickle에 저장된 8비트 문자열 데이터를 해석하기 위한 호환성 설정입니다. `latin1`은 바이트 값을 1:1로 대응시키며, Python 2에서 저장한 NumPy 배열이나 `datetime` 계열 객체를 읽을 때 필요한 경우가 있습니다.
 
 ```python
 import pickle
@@ -88,7 +88,7 @@ with open("legacy_python2.pickle", "rb") as f:
     obj = pickle.load(f, encoding="bytes")
 ```
 
-일반적인 새 Python 3 pickle에는 별도 `encoding` 옵션이 필요하지 않습니다.
+일반적인 Python 3 pickle을 읽을 때는 별도의 `encoding` 옵션이 필요하지 않습니다. `UnicodeDecodeError`가 계속 발생한다면 파일이 실제 pickle 파일인지, 전송·저장 과정에서 손상되지 않았는지도 확인하세요.
 
 ## 추가 참고사항
 
