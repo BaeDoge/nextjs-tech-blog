@@ -140,26 +140,9 @@ score 배열이 주어지며, 모든 점수는 서로 다릅니다. 순위는 �
 
 가장 간단한 방법은 점수를 내림차순으로 정렬한 후 순위 문자열을 생성하는 것입니다. 정렬된 점수와 순위를 매핑하고, 원래 점수 배열을 순회하며 매핑된 순위를 answer에 저장합니다. 이 방법은 정렬을 사용하므로 `O(n log n)` 시간 복잡도를 가지며, 추가 공간은 `O(n)`입니다.
 
-```python
-def findRelativeRank(score):
-    # 내림차순 정렬
-    sorted_scores = sorted(score, reverse=True)
-    rank_map = {}
-    for i, s in enumerate(sorted_scores):
-        if i == 0:
-            rank_map[s] = "Gold Medal"
-        elif i == 1:
-            rank_map[s] = "Silver Medal"
-        elif i == 2:
-            rank_map[s] = "Bronze Medal"
-        else:
-            rank_map[s] = str(i + 1)
-    return [rank_map[s] for s in score]
-```
-
 ## 풀이
 
-풀이는 정렬 기반 접근법과 동일합니다. `sorted`를 사용해 점수를 정렬하고, 인덱스를 기반으로 메달 또는 숫자 순위를 할당합니다. 생성된 매핑을 원래 배열에 적용해 최종 answer를 완성합니다. 전체 시간 복잡도는 정렬 단계에서 `O(n log n)`이며, 공간 복잡도는 순위 테이블 저장을 위해 `O(n)`입니다.
+정렬된 점수의 순서로 메달 또는 숫자 순위를 매핑한 뒤, 원래 배열을 다시 순회해 입력 순서를 유지한 결과를 만듭니다. 전체 시간 복잡도는 정렬 단계에서 `O(n log n)`이며, 공간 복잡도는 순위 테이블 저장을 위해 `O(n)`입니다.
 
 ```python
 def findRelativeRank(score):

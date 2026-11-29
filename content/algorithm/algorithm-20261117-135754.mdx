@@ -1,7 +1,7 @@
 ---
 title: "[코딩테스트] 가장 많은 사탕"
 publishedAt: "2026-11-17"
-summary: "각 아이에게 추가 사탕을 모두 주었을 때, 그 아이가 가장 많은 사탕을 가질 수 있는지 나타내는 불리언 배열을 구하는 문제이다."
+summary: "모든 추가 사탕을 받았을 때 각 아이가 최댓값을 가질 수 있는지 판별합니다."
 tag: "Algorithm"
 ---
 
@@ -81,6 +81,80 @@ tag: "Algorithm"
           ]
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "kidsWithCandiesManual",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              5,
+              1,
+              3
+            ],
+            3
+          ],
+          "expected": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              4,
+              2,
+              1,
+              1,
+              2
+            ],
+            1
+          ],
+          "expected": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              1,
+              12
+            ],
+            10
+          ],
+          "expected": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1
+            ],
+            1
+          ],
+          "expected": [
+            true,
+            true
+          ]
+        }
+      ]
     }
   ]
 }
@@ -88,7 +162,7 @@ tag: "Algorithm"
 
 ## 문제
 
-n명의 아이들이 사탕을 가지고 있습니다. 정수 배열 candies와 정수 extraCandies가 주어집니다. 각 아이에 대해 모든 추가 사탕을 주었을 때, 그 아이의 사탕 수가 전체 중 가장 많은지 나타내는 불리언 배열 result를반환합니다. 여러 아이가 동시에 최대 사탕 수를 가질 수 있습니다.
+n명의 아이들이 사탕을 가지고 있습니다. 정수 배열 candies와 정수 extraCandies가 주어집니다. 각 아이에 대해 모든 추가 사탕을 주었을 때, 그 아이의 사탕 수가 전체 중 가장 많은지 나타내는 불리언 배열 result를 반환합니다. 여러 아이가 동시에 최대 사탕 수를 가질 수 있습니다.
 
 ## 접근 방법
 
@@ -108,7 +182,22 @@ def kidsWithCandies(candies, extraCandies):
 
 ## 다른 풀이 방법
 
-max 함수를 사용하지 않고 직접 최대값을 찾는 루프를 작성할 수도 있습니다. 다음과 같이 반복문으로 maxCandies를 계산한 후, 별도의 반복문에서 결과를 채울 수 있습니다. 이 경우도 여전히 O(n) 시간과 O(n) 공간이 필요합니다만, 코드가 더 길어질 수 있습니다. 다른 대안으로는 candies 배열을 정렬한 후 가장 큰 값과 비교하는 방법이 있지만, 정렬에 O(n log n) 시간이 들어가므로 비효율적입니다.
+내장 함수 `max()` 없이 반복문으로 최댓값을 직접 구할 수도 있습니다. 최댓값을 한 번 찾은 뒤 각 아이의 결과를 별도로 계산합니다.
+
+```python
+def kidsWithCandiesManual(candies, extraCandies):
+    max_candies = candies[0]
+    for candy in candies[1:]:
+        if candy > max_candies:
+            max_candies = candy
+
+    result = []
+    for candy in candies:
+        result.append(candy + extraCandies >= max_candies)
+    return result
+```
+
+이 방법도 시간 복잡도 O(n), 결과 배열을 포함한 공간 복잡도 O(n)입니다. 정렬을 이용해 최댓값을 구할 수도 있지만, O(n log n)의 정렬 비용이 추가되므로 이 문제에서는 반복문이나 `max()`가 더 적합합니다.
 
 ## 추가 참고사항
 

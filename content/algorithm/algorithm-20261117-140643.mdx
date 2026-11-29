@@ -1,7 +1,7 @@
 ---
 title: "[코딩테스트] 최소 유전자 변이"
 publishedAt: "2026-11-17"
-summary: "startGene에서 endGene으로 변환하는 데 필요한 최소 변이 단계 수를 반환하며, 불가능하면 -1을 반환합니다."
+summary: "유전자 문자열을 목표 문자열로 바꾸는 최소 변이 횟수를 BFS로 구합니다."
 tag: "Algorithm"
 ---
 
@@ -12,6 +12,64 @@ tag: "Algorithm"
       "section": "풀이",
       "block_index": 0,
       "entrypoint": "minMutation",
+      "cases": [
+        {
+          "args": [
+            "AACCGGTT",
+            "AACCGGTA",
+            [
+              "AACCGGTA"
+            ]
+          ],
+          "expected": 1,
+          "source_example": true
+        },
+        {
+          "args": [
+            "AACCGGTT",
+            "AAACGGTA",
+            [
+              "AACCGGTA",
+              "AACCGCTA",
+              "AAACGGTA"
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            "AAAAACCC",
+            "AACCCCCC",
+            [
+              "AAAACCCC",
+              "AAACCCCC",
+              "AACCCCCC"
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "AACCGGTT",
+            "AACCGGTT",
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            "AACCGGTT",
+            "AACCGGTA",
+            []
+          ],
+          "expected": -1
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "minMutationBidirectional",
       "cases": [
         {
           "args": [
@@ -82,7 +140,7 @@ BFS를 사용하여 `startGene`에서 `endGene`까지의 최단 경로를 탐색
 
 ## 풀이
 
-위 BFS 코드를 통해 최소 변이 횟수를 계산합니다. `bank_set`은 O(1) 조회를 가능하게 하며, `visited` 집합은 중복 탐색을 방지합니다. 탐색은 `endGene`에 도달하거나 큐가 비워질 때까지 계속됩니다. 각 방문 문자열에서 L개 위치마다 최대 3개의 대체 문자를 확인합니다. 문자열 슬라이싱과 결합에는 O(L) 시간이 들기 때문에 시간 복잡도는 O(N·L²·4), 공간 복잡도는 O(N·L)입니다. 이 문제에서는 L=8, N≤10으로 작지만, 문자열 생성 비용까지 포함하는 것이 정확합니다.
+위 BFS 코드를 통해 최소 변이 횟수를 계산합니다. `bank_set`은 O(1) 조회를 가능하게 하며, `visited` 집합은 중복 탐색을 방지합니다. 탐색은 `endGene`에 도달하거나 큐가 비워질 때까지 계속됩니다. 각 방문 문자열에서 L개 위치마다 최대 3개의 대체 문자를 확인합니다. 문자열 슬라이싱과 결합에는 O(L) 시간이 들기 때문에 시간 복잡도는 O(N·L²), 공간 복잡도는 O(N·L)입니다. 이 문제에서는 L=8, N≤10으로 작지만, 문자열 생성 비용까지 포함하는 것이 정확합니다.
 
 ```python
 from collections import deque
@@ -122,15 +180,54 @@ print(minMutation("AACCGGTT", "AAACGGTA", ["AACCGGTA","AACCGCTA","AAACGGTA"]))  
 
 ## 다른 풀이 방법
 
-- **양방향 BFS:** `startGene`과 `endGene`에서 동시에 탐색을 시작하여 교차점을 찾음으로써 탐색 공간을 줄일 수 있습니다. 이 방법은 탐색 노드 수를 줄이는 데 도움이 될 수 있지만, 최악의 시간 복잡도는 후보 문자열 생성 비용을 포함해 O(N·L²) 수준입니다.
-- **DFS + 메모이제이션:** 각 문자열에 대해 도달 가능한 모든 문자열을 탐색하고, `endGene`까지의 최단 경로를 저장합니다. 이 방법은 작은 은행 크기에서는 BFS와 유사하지만, 큰 은행에서는 중복 탐색으로 인해 성능이 저하될 수 있습니다.
+양방향 BFS는 `startGene`과 `endGene` 양쪽에서 동시에 탐색을 진행합니다. 두 탐색의 경계가 만나는 순간 최단 변이 횟수를 반환하므로, 탐색 공간이 넓을 때 실제 방문 상태 수를 줄이는 데 도움이 될 수 있습니다.
+
+```python
+def minMutationBidirectional(startGene: str, endGene: str, bank: list[str]) -> int:
+    if startGene == endGene:
+        return 0
+
+    bank_set = set(bank)
+    if endGene not in bank_set:
+        return -1
+
+    front = {startGene}
+    back = {endGene}
+    visited = {startGene, endGene}
+    genes = "ACGT"
+    steps = 0
+
+    while front and back:
+        if len(front) > len(back):
+            front, back = back, front
+
+        next_front = set()
+        for gene in front:
+            for i in range(len(gene)):
+                for char in genes:
+                    if char == gene[i]:
+                        continue
+                    candidate = gene[:i] + char + gene[i + 1:]
+
+                    if candidate in back:
+                        return steps + 1
+                    if candidate in bank_set and candidate not in visited:
+                        visited.add(candidate)
+                        next_front.add(candidate)
+
+        front = next_front
+        steps += 1
+
+    return -1
+```
+
+각 단계에서 더 작은 탐색 경계를 확장해 불필요한 상태 방문을 줄입니다. 후보 문자열 생성에 O(L)이 들고, 방문 가능한 문자열은 최대 N개이므로 최악 시간 복잡도는 O(N·L²), 공간 복잡도는 O(N·L)입니다. 다만 양방향 탐색이 항상 점근적 최악 복잡도를 낮추는 것은 아니며, 입력 그래프의 형태에 따라 실제 탐색량이 달라집니다.
 
 ## 추가 참고사항
 
-- `startGene`과 `endGene`이 같으면 변이 횟수는 0이므로 `bank`를 확인하기 전에 0을 반환해야 합니다.
-- `startGene`과 `endGene`이 다를 때 `endGene`이 `bank`에 없으면 변환이 불가능하므로 -1을 반환합니다.
-- `startGene`과 `endGene`이 동일한 경우, 0을 반환합니다.
-- `bank`에 `startGene`이 포함되지 않은 경우에도 유효하며, BFS는 `bank_set`에만 의존합니다.
+- `startGene == endGene`이면 변이가 필요하지 않으므로 `bank` 확인 전에 0을 반환합니다.
+- 두 문자열이 다르고 `endGene`이 `bank`에 없다면 목표 문자열에 도달할 수 없으므로 -1을 반환합니다.
+- `startGene`은 `bank`에 포함되지 않아도 시작 상태로 사용할 수 있습니다. 새로운 변이 후보만 `bank`에 있는지 확인하면 됩니다.
 
 ## 출처
 
