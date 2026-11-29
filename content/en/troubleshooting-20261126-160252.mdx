@@ -66,8 +66,6 @@ key = tuple(tuple(row) for row in nested)
 lookup = {key: "value"}
 ```
 
-
-
 If a domain object genuinely needs to be hashable, prefer an immutable data model whose equality and hash fields cannot change after construction. A frozen dataclass is one option when all fields used in equality are themselves hashable.
 
 ```python
