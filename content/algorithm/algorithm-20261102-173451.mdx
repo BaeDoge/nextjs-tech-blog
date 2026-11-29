@@ -5,6 +5,89 @@ summary: "정수 n의 이진 표현에서 1의 개수(Hamming weight)를 구하�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "solution",
+      "cases": [
+        {
+          "args": [
+            11
+          ],
+          "expected": 3,
+          "source_example": true
+        },
+        {
+          "args": [
+            128
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            2147483645
+          ],
+          "expected": 30
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "solution_kernighan",
+      "cases": [
+        {
+          "args": [
+            11
+          ],
+          "expected": 3,
+          "source_example": true
+        },
+        {
+          "args": [
+            128
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            2147483645
+          ],
+          "expected": 30
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 양의 정수 `n`이 주어질 때, 이진법 표현에서 '1'로 설정된 비트의 수를 반환하는 함수를 작성한다. 이 값은 해밍 무게(Hamming weight)라고도 한다. 입력은 1 이상 $2^{31}-1$ 이하의 정수이며, 결과 예시는 11(이진: 1011, 출력: 3), 128(이진: 10000000, 출력: 1) 등이다.

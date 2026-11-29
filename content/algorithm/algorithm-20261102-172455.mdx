@@ -5,6 +5,70 @@ summary: "누적합의 최솟값을 통해 모든 단계의 합이 1 이상인 �
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.minStartValue",
+      "cases": [
+        {
+          "args": [
+            [
+              -3,
+              2,
+              -3,
+              4,
+              2
+            ]
+          ],
+          "expected": 5,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              1,
+              -2,
+              -3
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              -5,
+              -2,
+              3
+            ]
+          ],
+          "expected": 8
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 정수 배열 `nums`가 주어졌을 때, 초기 양수 값 `startValue`을 설정합니다. `startValue`에 `nums`의 원소를 왼쪽에서 오른쪽으로 더해가는 과정을 반복하며, 각 단계에서의 누적합이 항상 1 이상이어야 합니다. 이 조건을 만족하는 가장 작은 양수 `startValue`를 반환하는 것이 목표입니다.

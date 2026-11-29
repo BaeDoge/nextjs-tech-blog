@@ -5,6 +5,159 @@ summary: "이진 탐색 트리의 조건을 만족하는 노드 값의 합을 �
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.rangeSumBST",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                10,
+                5,
+                15,
+                3,
+                7,
+                null,
+                18
+              ]
+            },
+            7,
+            15
+          ],
+          "expected": 32,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                10,
+                5,
+                15,
+                3,
+                7,
+                13,
+                18,
+                1,
+                null,
+                6
+              ]
+            },
+            6,
+            10
+          ],
+          "expected": 23
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                5
+              ]
+            },
+            5,
+            5
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            },
+            1,
+            10
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.rangeSumBST",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                10,
+                5,
+                15,
+                3,
+                7,
+                null,
+                18
+              ]
+            },
+            7,
+            15
+          ],
+          "expected": 32,
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                10,
+                5,
+                15,
+                3,
+                7,
+                13,
+                18,
+                1,
+                null,
+                6
+              ]
+            },
+            6,
+            10
+          ],
+          "expected": 23
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                5
+              ]
+            },
+            5,
+            5
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            },
+            1,
+            10
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 이진 탐색 트리(BST)의 루트와 정수 `low`, `high`가 주어집니다. 노드 값이 `[low, high]` 범위 내에 포함된 모든 노드의 값을 합산하여 반환합니다. 트리의 노드 수는 최대 $2 \times 10^4$이며, 노드 값은 $10^5$ 이하입니다.

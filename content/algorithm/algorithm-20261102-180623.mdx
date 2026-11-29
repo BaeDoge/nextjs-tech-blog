@@ -5,6 +5,123 @@ summary: "야구 기록장 규칙에 따라 점수를 추가, 제거, 계산하�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "calPoints",
+      "cases": [
+        {
+          "args": [
+            [
+              "5",
+              "2",
+              "C",
+              "D",
+              "+"
+            ]
+          ],
+          "expected": 30,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "5",
+              "-2",
+              "4",
+              "C",
+              "D",
+              "9",
+              "+",
+              "+"
+            ]
+          ],
+          "expected": 27
+        },
+        {
+          "args": [
+            [
+              "1",
+              "2",
+              "+",
+              "C"
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              "5",
+              "10"
+            ]
+          ],
+          "expected": 15
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "calPoints_alternative",
+      "cases": [
+        {
+          "args": [
+            [
+              "5",
+              "2",
+              "C",
+              "D",
+              "+"
+            ]
+          ],
+          "expected": 30,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              "5",
+              "-2",
+              "4",
+              "C",
+              "D",
+              "9",
+              "+",
+              "+"
+            ]
+          ],
+          "expected": 27
+        },
+        {
+          "args": [
+            [
+              "1",
+              "2",
+              "+",
+              "C"
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              "5",
+              "10"
+            ]
+          ],
+          "expected": 15
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 문자열 배열 `operations`이 주어집니다. 각 문자열은 야구 기록장에 적용해야 할 연산을 나타냅니다. 연산의 종류는 다음과 같습니다.
