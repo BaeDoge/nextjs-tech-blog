@@ -100,9 +100,17 @@ points = {Point(1, 2)}
 `pandas` 등에서 `drop_duplicates`를 사용할 때 `unhashable type` 오류가 발생하면, 대상 컬럼의 데이터가 리스트 형태인지 확인하고 `tuple`로 변환하는 것이 해결책이 될 수 있다.
 
 ```python
-# pandas 예시: 리스트 컬럼을 튜플로 변환하여 중복 제거 가능
-df['Like_Tuple'] = df['Like'].map(tuple)
-df = df.drop_duplicates(['Like_Tuple'])
+import pandas as pd
+
+df = pd.DataFrame({
+    "Like": [[1, 2], [1, 2], [2, 3]]
+})
+
+# 리스트 컬럼은 직접 중복 비교에 사용할 수 없으므로 별도 튜플 키를 만듭니다.
+df["Like_Tuple"] = df["Like"].map(tuple)
+df = df.drop_duplicates(subset=["Like_Tuple"]).drop(columns=["Like_Tuple"])
+
+print(df)
 ```
 
 ## 출처

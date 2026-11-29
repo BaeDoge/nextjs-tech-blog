@@ -80,9 +80,17 @@ points = {Point(1, 2)}
 ```
 
 ```python
-# Create a separate tuple key without changing the original list column
+import pandas as pd
+
+df = pd.DataFrame({
+    "Like": [[1, 2], [1, 2], [2, 3]]
+})
+
+# Use a separate tuple key because list values are unhashable.
 df["Like_Tuple"] = df["Like"].map(tuple)
-df = df.drop_duplicates(["Like_Tuple"])
+df = df.drop_duplicates(subset=["Like_Tuple"]).drop(columns=["Like_Tuple"])
+
+print(df)
 ```
 
 ## Additional Notes
