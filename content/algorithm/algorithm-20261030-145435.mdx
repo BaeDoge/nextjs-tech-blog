@@ -5,6 +5,171 @@ summary: "행렬에서 각 행의 최솟값이자 각 열의 최댓값인 행운
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "luckyNumbers",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                3,
+                7,
+                8
+              ],
+              [
+                9,
+                11,
+                13
+              ],
+              [
+                15,
+                16,
+                17
+              ]
+            ]
+          ],
+          "expected": [
+            15
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                10,
+                4,
+                2
+              ],
+              [
+                9,
+                3,
+                8,
+                7
+              ],
+              [
+                15,
+                16,
+                17,
+                12
+              ]
+            ]
+          ],
+          "expected": [
+            12
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              [
+                7,
+                8
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            7
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "luckyNumbers",
+      "cases": [
+        {
+          "args": [
+            [
+              [
+                3,
+                7,
+                8
+              ],
+              [
+                9,
+                11,
+                13
+              ],
+              [
+                15,
+                16,
+                17
+              ]
+            ]
+          ],
+          "expected": [
+            15
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                10,
+                4,
+                2
+              ],
+              [
+                9,
+                3,
+                8,
+                7
+              ],
+              [
+                15,
+                16,
+                17,
+                12
+              ]
+            ]
+          ],
+          "expected": [
+            12
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              [
+                7,
+                8
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            7
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 주어진 `m x n` 크기의 행렬에서 행운의 숫자를 모두 찾아 반환한다. 행운의 숫자는 해당 행에서 최솟값이면서 동시에 해당 열에서 최댓값인 원소를 의미한다. 행렬의 모든 원소는 서로 다르며, 반환 순서는 상관없다. 제약 조건으로 행과 열의 크기는 최대 50, 원소의 값은 10^5 이하이다.
