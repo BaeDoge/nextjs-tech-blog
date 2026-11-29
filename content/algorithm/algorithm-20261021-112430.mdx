@@ -45,6 +45,68 @@ tag: "Algorithm"
           "expected": true
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.validPalindrome_bruteforce",
+      "cases": [
+        {
+          "args": [
+            "aba"
+          ],
+          "expected": true,
+          "source_example": true
+        },
+        {
+          "args": [
+            "abca"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "abc"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "deeee"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "cbbcc"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "a"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "ab"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "abcdef"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "raceacar"
+          ],
+          "expected": true
+        }
+      ]
     }
   ]
 }
@@ -102,6 +164,25 @@ class Solution:
 각 검증에는 O(N)의 시간이 걸리므로 전체 시간복잡도는 O(N^2)이 됩니다.
 제약 조건에서 N이 10^5까지 가능하므로 O(N^2) 접근은 시간 초과(TLE)가 발생할 수 있어 비효율적입니다.
 따라서 두 포인터를 활용한 O(N) 접근이 훨씬 효율적입니다.
+
+```python
+class Solution:
+    def validPalindrome_bruteforce(self, s: str) -> bool:
+        def is_palindrome(text: str) -> bool:
+            return text == text[::-1]
+
+        if is_palindrome(s):
+            return True
+
+        for i in range(len(s)):
+            candidate = s[:i] + s[i + 1:]
+            if is_palindrome(candidate):
+                return True
+
+        return False
+```
+
+문자 하나를 제거한 후보 문자열을 최대 N개 만들고, 각 후보의 회문 여부를 O(N)에 확인하므로 시간 복잡도는 O(N²)입니다. 슬라이싱과 역순 문자열 생성에 O(N)의 임시 공간이 필요합니다. 입력 길이가 최대 10⁵이므로 이 구현은 동작 원리를 보여주는 기준 풀이이며, 실제 제출에는 주 풀이의 O(N) 두 포인터 방식을 사용하는 것이 적절합니다.
 
 ## 추가 참고사항
 
