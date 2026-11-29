@@ -5,6 +5,85 @@ summary: "XOR 연산과 비트 카운팅을 통해 두 정수의 이진수 차�
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.hammingDistance",
+      "cases": [
+        {
+          "args": [
+            1,
+            4
+          ],
+          "expected": 2,
+          "source_example": true
+        },
+        {
+          "args": [
+            3,
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            2147483647,
+            0
+          ],
+          "expected": 31
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.hammingDistance",
+      "cases": [
+        {
+          "args": [
+            1,
+            4
+          ],
+          "expected": 2,
+          "source_example": true
+        },
+        {
+          "args": [
+            3,
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            2147483647,
+            0
+          ],
+          "expected": 31
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 두 정수 `x`와 `y`의 해밍 거리(Hamming Distance)를 구하는 문제입니다. 해밍 거리는 두 정수의 이진수 표현에서 서로 다른 비트가 위치한 위치의 총 개수를 의미합니다. 입력으로 두 정수 `x`와 `y`가 주어질 때, 해당 두 정수 간의 해밍 거리를 정수로 반환해야 합니다. 제약 조건은 `x`와 `y`가 0 이상 `2^31 - 1` 이하의 32비트 정수 범위 내에 있다는 것입니다.
