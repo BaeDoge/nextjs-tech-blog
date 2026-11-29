@@ -5,6 +5,89 @@ summary: "32비트 부호 있는 정수의 비트 순서를 반대로 뒤집는 
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.reverseBits",
+      "cases": [
+        {
+          "args": [
+            43261596
+          ],
+          "expected": 964176192,
+          "source_example": true
+        },
+        {
+          "args": [
+            4294967293
+          ],
+          "expected": 3221225471
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 2147483648
+        },
+        {
+          "args": [
+            2
+          ],
+          "expected": 1073741824
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.reverseBits",
+      "cases": [
+        {
+          "args": [
+            43261596
+          ],
+          "expected": 964176192,
+          "source_example": true
+        },
+        {
+          "args": [
+            4294967293
+          ],
+          "expected": 3221225471
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 2147483648
+        },
+        {
+          "args": [
+            2
+          ],
+          "expected": 1073741824
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 32비트 부호 있는 정수의 비트 순서를 뒤집는 함수를 구현해야 합니다. 입력으로 받은 정수를 2진수 표기로 나타냈을 때, LSB(Least Significant Bit)와 MSB(Most Significant Bit)의 위치가 서로 바뀐 새로운 정수를 출력해야 합니다.
