@@ -58,6 +58,8 @@ def mergeTrees(root1: TreeNode, root2: TreeNode) -> TreeNode:
 반복적 접근법에서는 스택(DFS) 또는 큐(BFS)를 사용하여 노드 쌍을 처리합니다. 스택에 `(node1, node2)` 쌍을 넣고, 한 노드가 null일 경우 다른 노드를 붙여주고, 두 노드가 모두 있을 경우 값을 합산한 후 자식 노드 쌍을 스택에 추가합니다. 이 방법은 재귀 호출 오버헤드를 제거하므로 시간 복잡도는 O(N + M)이지만, 명시적 스택 사용으로 인한 공간 복잡도 오버헤드가 있을 수 있습니다.
 
 ```python
+from typing import Optional
+
 def mergeTreesIterative(root1: Optional[TreeNode], root2: Optional[TreeNode]) -> Optional[TreeNode]:
     if not root1:
         return root2
