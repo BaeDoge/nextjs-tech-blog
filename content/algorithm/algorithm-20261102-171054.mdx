@@ -81,6 +81,94 @@ tag: "Algorithm"
           ]
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "finalPrices_bruteforce",
+      "cases": [
+        {
+          "args": [
+            [
+              8,
+              4,
+              6,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            2,
+            4,
+            2,
+            3
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              1,
+              1,
+              6
+            ]
+          ],
+          "expected": [
+            9,
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
     }
   ]
 }
@@ -117,6 +205,19 @@ def finalPrices(prices):
 ## 다른 풀이 방법
 
 브루트 포스 방법은 이중 루프를 사용해 각 i에 대해 j > i를 검사하고, `prices[j] <= prices[i]`를 만족하는 최초의 j를 찾는다. 시간 복잡도는 O(n²)이며, constraints상 `n <= 500`이므로 제한 시간 내에 통과할 수 있다. 코드가 간단하지만 큰 입력에서는 모노토닉 스택에 비해 비효율적이다.
+
+```python
+def finalPrices_bruteforce(prices: list[int]) -> list[int]:
+    answer = prices[:]
+    for i in range(len(prices)):
+        for j in range(i + 1, len(prices)):
+            if prices[j] <= prices[i]:
+                answer[i] -= prices[j]
+                break
+    return answer
+```
+
+각 원소마다 오른쪽을 최대 한 번 끝까지 확인하므로 최악의 시간 복잡도는 O(n²)입니다. 결과를 별도 리스트에 저장하므로 공간 복잡도는 O(n)입니다. 배열 길이가 최대 500인 이 문제에서는 동작하지만, 더 큰 입력에서는 O(n) 단조 스택 풀이가 효율적입니다.
 
 ## 추가 참고사항
 
