@@ -5,6 +5,109 @@ summary: "필요 수량을 초과하지 않는 특수 오퍼 조합을 탐색해
 tag: "Algorithm"
 ---
 
+<!-- ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.shoppingOffers",
+      "cases": [
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [
+              [
+                3,
+                0,
+                5
+              ],
+              [
+                1,
+                2,
+                10
+              ]
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": 14,
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              [
+                1,
+                1,
+                0,
+                4
+              ],
+              [
+                2,
+                2,
+                1,
+                9
+              ]
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          "expected": 11
+        },
+        {
+          "args": [
+            [
+              2,
+              5
+            ],
+            [],
+            [
+              3,
+              2
+            ]
+          ],
+          "expected": 16
+        },
+        {
+          "args": [
+            [
+              2,
+              3
+            ],
+            [
+              [
+                2,
+                0,
+                1
+              ]
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": 5
+        }
+      ]
+    }
+  ]
+}
+-->
+
 ## 문제
 
 'LeetCode Store'에서 $n$개의 물품을 사려고 합니다. 각 물품은 개별 가격이 있으며, 여러 종류의 물품이 묶인 특수 오퍼(Special Offer)도 제공됩니다.
