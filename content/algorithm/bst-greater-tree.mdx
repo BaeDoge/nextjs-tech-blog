@@ -5,6 +5,189 @@ summary: "이진 검색 트리의 각 노드 값을 자신보다 큰 모든 노�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.convertBST",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                6,
+                0,
+                2,
+                5,
+                7,
+                null,
+                null,
+                null,
+                3,
+                null,
+                null,
+                null,
+                8
+              ]
+            }
+          ],
+          "expected": [
+            30,
+            36,
+            21,
+            36,
+            35,
+            26,
+            15,
+            null,
+            null,
+            null,
+            33,
+            null,
+            null,
+            null,
+            8
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                0,
+                null,
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            null,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": null
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "Solution.convertBST_iterative",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                1,
+                6,
+                0,
+                2,
+                5,
+                7,
+                null,
+                null,
+                null,
+                3,
+                null,
+                null,
+                null,
+                8
+              ]
+            }
+          ],
+          "expected": [
+            30,
+            36,
+            21,
+            36,
+            35,
+            26,
+            15,
+            null,
+            null,
+            null,
+            33,
+            null,
+            null,
+            null,
+            8
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                0,
+                null,
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1,
+            null,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            }
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": null
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 이진 검색 트리(BST)의 루트 노드가 주어졌을 때, 각 노드의 값을 원래 값에 자신보다 큰 모든 키의 합을 더한 값으로 변환하는 Greater Tree를 만들어야 합니다. BST의 정의에 따라 왼쪽 서브트리의 키는 노드 키보다 작고, 오른쪽 서브트리의 키는 노드 키보다 큽니다. 트리의 노드 수는 최대 $10^4$개이며, 노드 값은 $-10^4$에서 $10^4$ 사이의 고유한 정수입니다.
