@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: BaeDoge/python-issue-crawler
-          ref: fix/mdx-safe-hidden-manifests-20261129
+          ref: main
           path: .algorithm-runner
 
       - name: Set up Python
