@@ -75,10 +75,6 @@ You can continue to invoke pip as a module without changing PATH:
 python -m pip install Django
 ```
 
-```cmd
-python -m pip install Django
-```
-
 Alternatively, run the `pip.exe` under the active Python installation's `Scripts` directory directly. For example, if Python is installed under `C:\Python34`:
 
 ```cmd
@@ -89,6 +85,12 @@ C:\Python34\Scripts\pip.exe install Django
 
 - In a typical CPython installation, pip is bootstrapped by default. If it was skipped during installation or later removed, use `python -m ensurepip --upgrade`. `ensurepip` uses components bundled with Python rather than downloading a separate installer. If your Python distribution does not provide `ensurepip`, follow that distribution's installation instructions.
 - If a pip upgrade fails with `[WinError 5] Access is denied`, first check the active interpreter, installation location, and whether a virtual environment is active. Inside a virtual environment, activate it and run `python -m pip install --upgrade pip`; do not automatically add `--user`. A user-scoped installation may be suitable for some global Python installs, but managed installations may have different permission policies. A virtual environment is usually the safer option.
+
+Only when you intentionally manage a global installation at user scope, use:
+
+```cmd
+python -m pip install --upgrade pip --user
+```
 - Changes to persistent environment variables are not reflected in Command Prompt windows that are already open. Open a new window and check with `where pip` and `pip --version`.
 - If `python -m pip` works but `pip` does not, pip is installed; the likely issue is the PATH entry for the `Scripts` directory.
 
