@@ -1,7 +1,7 @@
 ---
 title: "[코딩테스트] 이진 트리 레벨 순회 알고리즘"
 publishedAt: "2026-11-10"
-summary: "이진 트리의 레벨 순회 traversal을 구현한다."
+summary: "큐를 이용한 BFS와 재귀 DFS로 이진 트리의 각 레벨을 왼쪽에서 오른쪽 순서로 순회합니다."
 tag: "Algorithm"
 ---
 
@@ -237,8 +237,10 @@ def levelOrder(root: Optional[TreeNode]) -> List[List[int]]:
 재귀 DFS를 사용해도 같은 레벨 순서의 결과를 만들 수 있습니다. 재귀 함수에 현재 깊이를 전달하고, 처음 방문한 깊이라면 결과 배열에 새 리스트를 추가합니다. 이후 현재 노드의 값을 해당 깊이의 리스트에 추가하고 왼쪽, 오른쪽 자식을 순서대로 방문합니다.
 
 ```python
+from __future__ import annotations
 from typing import List, Optional
 
+# TreeNode is provided by the LeetCode judge.
 def levelOrder_dfs(root: Optional[TreeNode]) -> List[List[int]]:
     result = []
 
