@@ -10,12 +10,14 @@ tag: "Troubleshooting"
 A custom class inheriting from `list` is unhashable by default. Attempting to add an instance to a set or use it as a dictionary key raises `TypeError`.
 
 ```python
-class Items(list):
-    pass
+class X(list):
+    __hash__ = tuple.__hash__
 
-items = Items([1, 2, 3])
-{items}  # TypeError: unhashable type: 'Items'
+x1 = X()
+s = {x1}  # On CPython 3, tuple's hash descriptor cannot operate on an X instance
 ```
+
+The linked Stack Overflow question reports `TypeError: unhashable type: 'X'` when inserting the instance into a set. Its follow-up discussion notes version and call-path differences: set insertion could appear to work under Python 2.6 by using object identity, while directly calling `x1.__hash__()` exposes the tuple descriptor mismatch. The exact error wording can therefore vary by Python implementation, version, and call path. The underlying issue is assigning a tuple-specific hash descriptor directly to a list subclass.
 
 ## Cause
 
