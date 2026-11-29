@@ -193,6 +193,8 @@ class Solution:
 마지막으로 `curr.next`를 `None`으로 설정하여 순환 링크를 방지합니다.
 
 ```python
+from typing import Optional
+
 class Solution:
     def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
         if not head or not head.next:
