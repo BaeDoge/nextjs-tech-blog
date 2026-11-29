@@ -5,6 +5,109 @@ summary: "이진 탐색 트리(BST)에서 특정 키를 가진 노드를 삭제�
 tag: "Algorithm"
 ---
 
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "Solution.deleteNode",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                5,
+                3,
+                6,
+                2,
+                4,
+                null,
+                7
+              ]
+            },
+            3
+          ],
+          "expected": [
+            5,
+            4,
+            6,
+            2,
+            null,
+            null,
+            7
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                5,
+                3,
+                6,
+                2,
+                4,
+                null,
+                7
+              ]
+            },
+            0
+          ],
+          "expected": [
+            5,
+            3,
+            6,
+            2,
+            4,
+            null,
+            7
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                5,
+                3,
+                6,
+                2,
+                4,
+                null,
+                7
+              ]
+            },
+            5
+          ],
+          "expected": [
+            6,
+            3,
+            7,
+            2,
+            4
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                1
+              ]
+            },
+            1
+          ],
+          "expected": null
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 ## 문제
 
 이진 탐색 트리(BST)의 루트 노드와 삭제할 키(`key`)가 주어질 때, 해당 값을 가진 노드를 삭제한 후 업데이트된 루트 노드를 반환하는 함수를 작성해야 합니다. 삭제를 수행하는 과정은 크게 두 단계로 나뉩니다. 먼저 트리를 탐색하여 삭제 대상 노드를 찾아야 합니다. 만약 해당 값을 가진 노드가 발견되면, 이를 트리의 구조를 유지하면서 삭제해야 합니다. 만약 찾는 키가 트리에 존재하지 않으면, 원본 트리를 그대로 반환합니다.
