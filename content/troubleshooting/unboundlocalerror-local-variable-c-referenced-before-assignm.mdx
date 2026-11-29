@@ -7,7 +7,7 @@ tag: "Troubleshooting"
 
 ## 현상
 
-함수 밖에서 전역 변수를 선언하고, 함수 내부에서 해당 변수를 참조하여 계산하려고 하면 에러가 발생합니다. 변수에 할당문이 존재하지 않더라도, 함수 내에서 해당 변수를 읽는 순간 Python은 이를 지역 변수로 간주하여 초기화되지 않은 상태로 접근하려는 시도를 합니다.
+함수 밖에서 전역 변수를 선언하고, 함수 내부에서 해당 변수를 참조하여 계산하려고 하면 에러가 발생합니다. 함수 본문 안에 해당 이름을 바인딩하는 할당문이 하나라도 있으면, Python은 그 이름을 함수의 지역 변수로 판단합니다. 따라서 할당 전에 같은 이름을 읽는 코드가 실행되면 초기화되지 않은 지역 변수를 참조해 오류가 발생합니다.
 
 <Callout type="warning" title="오류 상황">
 UnboundLocalError: local variable 'c' referenced before assignment
@@ -83,16 +83,16 @@ result = g(1, c)  # => 2
 또한, 리스트나 딕셔너리 같은 가변 객체의 경우 할당문 없이 요소만 수정하는 것(`append`, `update` 등)은 전역 변수를 변경하는 것으로 간주되지 않으므로 `global` 선언 없이도 수정이 가능합니다. 이는 가변 객체의 메서드를 호출하는 것은 변수 자체에 새로운 값을 할당하는 것이 아니기 때문입니다.
 
 ```python
-a = ["tom", "jerry", "mike"]
-jjak = []
+def find_pairs(items):
+    pairs = []
+    for i in range(len(items) - 1):
+        for j in range(i + 1, len(items)):
+            pairs.append(items[i] + "-" + items[j])
+    return pairs
 
-def findjjak(lst):
-    for i in range(0, len(lst) - 1):
-        for j in range(i + 1, len(lst)):
-            jjak.append(a[i] + '-' + a[j])  # 전역 리스트에 요소 추가
-
-findjjak(a)
-print(jjak)  # => ['tom-jerry', 'tom-mike', 'jerry-mike']
+names = ["tom", "jerry", "mike"]
+print(find_pairs(names))
+# ['tom-jerry', 'tom-mike', 'jerry-mike']
 ```
 
 하지만 정수형 같은 불변 객체는 반드시 `global` 키워드나 인자/반환값 패턴을 사용해야 합니다.
@@ -104,6 +104,7 @@ Python에서는 함수 밖에서 변수를 선언하더라도 함수 내에서 �
 ## 출처
 
 - StackOverflow: [Python scope: "UnboundLocalError: local variable 'c' referenced before assignment"](https://stackoverflow.com/questions/146359/python-scope-unboundlocalerror-local-variable-c-referenced-before-assignmen) — 작성자: all-too-human(질문), Greg Hewgill(답변) (CC BY-SA)
+- Python 공식 문서: [Execution model — Binding of names and resolution of names](https://docs.python.org/3/reference/executionmodel.html#resolution-of-names)
 - Tistory: [파이썬의 모든 변수는 지역변수이다.](https://knowledgeforengineers.tistory.com/25) — 작성자: LiDARism
 - Tistory: [[파이썬] 파이썬 에러 UnboundLocalError: local variable referenced before assignment](https://korbillgates.tistory.com/98) — 작성자: 생물정보학자의 블로그
 

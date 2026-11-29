@@ -8,7 +8,7 @@ tag: "Troubleshooting"
 ## 현상
 
 재귀 함수 호출 시 `RecursionError: maximum recursion depth exceeded` 오류가 발생하며 프로그램이 종료됩니다.
-기본 재귀 깊이 제한은 보통 1000 수준으로, 이를 초과하는 깊이로 호출하면 이 에러가 발생합니다.
+재귀 호출 깊이가 현재 인터프리터의 제한을 초과하면 이 에러가 발생합니다. 제한값은 Python 버전과 실행 환경에서 확인해야 하므로 1,000이라고 고정해서 가정하지 않습니다.
 
 ```python
 def recursive_function(n, total):
@@ -17,8 +17,8 @@ def recursive_function(n, total):
     else:
         return recursive_function(n - 1, total + n)
 
-# 기본 제한(1000)을 초과하여 에러 재현
-c = 1001
+# 현재 환경의 재귀 제한보다 충분히 깊은 호출을 만들어 오류 재현
+c = 2000
 print(recursive_function(c, 0))
 ```
 
@@ -40,8 +40,7 @@ CPython 구현은 꼬리 재귀(Tail Recursion)를 자동으로 최적화하지 
 
 ## 해결 방법
 
-`sys` 모듈을 사용하여 재귀 제한 값을 명시적으로 증가시켜 에러를 우회할 수 있습니다.
-이 방법은 재귀 함수의 로직을 변경하지 않고 제한만 늘리는 방식입니다.
+`sys` 모듈을 사용하여 재귀 깊이를 합리적으로 예측할 수 있고 실행 환경의 스택 자원이 충분하다는 점을 확인한 경우에만 제한을 조정할 수 있습니다. 이 방법은 알고리즘의 재귀 구조나 종료 조건을 개선하지 않으므로, 우선 반복형 알고리즘으로 바꿀 수 있는지 검토하는 것이 좋습니다.
 
 ```python
 import sys
@@ -49,8 +48,8 @@ import sys
 # 재귀 제한 확인 (기본값은 보통 1000)
 print(sys.getrecursionlimit())
 
-# 재귀 제한 증가 (경고: 스택 오버플로우 위험)
-sys.setrecursionlimit(1500)
+# 예상 호출 깊이를 확인한 뒤 제한을 신중하게 조정 (무조건 크게 설정하지 말 것)
+sys.setrecursionlimit(2500)
 
 def recursive_function(n, total):
     if n < 1:
@@ -89,7 +88,6 @@ print(iterative_function(c, 0))
 ## 출처
 
 - StackOverflow: [What is the maximum recursion depth, and how to increase it?](https://stackoverflow.com/questions/3323001/what-is-the-maximum-recursion-depth-and-how-to-increase-it) — 작성자: quantumSoup(질문), Thomas Wouters(답변) (CC BY-SA)
-- Tistory: [PyInstaller로 파이썬 실행파일 만들기 및 에러 해결](https://humber.tistory.com/entry/PyInstaller%EB%A1%9C-%ED%8C%8C%EC%9D%B4%EC%8D%AC-%EC%8B%A4%ED%96%89%ED%8C%8C%EC%9D%BC-%EB%A7%8C%EB%93%A4%EA%B8%B0-%EB%B0%8F-%EC%97%90%EB%9F%AC-%ED%95%B4%EA%B2%B0) — 작성자: 성공은 선택의 문제다
-- Tistory: [VS Code 에서 파이썬 No module named 'PIL' 오류 해결 방법](https://avs-won.tistory.com/entry/VS-Code-%EC%97%90%EC%84%9C-%ED%8C%8C%EC%9D%B4%EC%8D%AC-No-module-named-PIL-%EC%98%A4%EB%A5%98-%ED%95%B4%EA%B2%B0-%EB%B0%A9%EB%B2%95) — 작성자: Project AVS
+- Python 공식 문서: [sys.setrecursionlimit](https://docs.python.org/3/library/sys.html#sys.setrecursionlimit)
 
 본문 이미지는 위 출처에서 가져왔습니다.
