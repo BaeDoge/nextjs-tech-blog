@@ -14,8 +14,10 @@ class X(list):
     __hash__ = tuple.__hash__
 
 x1 = X()
-s = {x1}  # TypeError: descriptor '__hash__' requires a 'tuple' object but received a 'X'
+s = {x1}  # CPython 3에서는 tuple의 hash descriptor가 X 인스턴스에 적용되지 않아 TypeError가 발생할 수 있음
 ```
+
+StackOverflow 원문 질문은 집합에 넣을 때 `TypeError: unhashable type: 'X'`가 발생한다고 보고했습니다. 다만 같은 글의 후속 답변은 Python 2.6에서는 집합 삽입이 객체 식별자 기반 해시로 통과할 수 있었고, `x1.__hash__()`를 직접 호출하면 tuple의 디스크립터가 `X` 인스턴스에 적용되지 않는 별도 오류가 난다고 설명합니다. 따라서 정확한 오류 문구는 Python 구현·버전과 호출 경로에 따라 달라질 수 있으며, 핵심 문제는 튜플 전용 `__hash__`를 리스트 하위 클래스에 그대로 연결한 데 있습니다.
 
 ## 원인
 
@@ -36,7 +38,7 @@ items = [1, 2, 3]
 key = tuple(items)
 
 seen = {key}
-lookup = {key: "처리 완료"}
+lookup = {key: "processed"}
 
 # 원본 리스트를 바꿔도 기존 튜플 키는 변하지 않는다.
 items.append(4)
@@ -62,6 +64,25 @@ print(key in seen)  # False
 
 리스트 원소가 리스트처럼 다시 가변 객체인 경우에는 단순히 `tuple(items)`로 변환해도 해시할 수 없다. 중첩 구조라면 각 하위 값을 재귀적으로 불변 구조로 변환하거나, 데이터 모델에 맞는 별도의 불변 키를 설계해야 한다. 모든 값을 무조건 문자열로 바꾸는 방식은 서로 다른 값을 같은 문자열로 표현할 가능성이 있으므로 일반적인 해결책으로 사용하지 않는 것이 좋다.
 
+```python
+nested = [[1, 2], [3, 4]]
+key = tuple(tuple(row) for row in nested)
+lookup = {key: "value"}
+```
+
+도메인 객체 자체를 해시 가능하게 설계해야 한다면, 동등성 비교에 사용되는 필드가 생성 후 변경되지 않는 불변 데이터 모델을 고려할 수 있다. 모든 비교 필드가 해시 가능할 때 `frozen=True` 데이터클래스를 사용할 수 있다.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+points = {Point(1, 2)}
+```
+
 <Compare>
 <ComparePanel title="잘못된 접근" tone="bad">
 가변 리스트에 `__hash__`를 추가해 set에 직접 저장
@@ -81,7 +102,7 @@ print(key in seen)  # False
 ```python
 # pandas 예시: 리스트 컬럼을 튜플로 변환하여 중복 제거 가능
 df['Like_Tuple'] = df['Like'].map(tuple)
-df.drop_duplicates(['Like_Tuple'])
+df = df.drop_duplicates(['Like_Tuple'])
 ```
 
 ## 출처
