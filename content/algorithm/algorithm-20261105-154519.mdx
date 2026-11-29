@@ -68,6 +68,92 @@ tag: "Algorithm"
           "comparison": "unordered_list"
         }
       ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "findDuplicates_cyclic_sort",
+      "cases": [
+        {
+          "args": [
+            [
+              4,
+              3,
+              2,
+              7,
+              8,
+              2,
+              3,
+              1
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ],
+          "comparison": "unordered_list",
+          "source_example": true
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            1
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list"
+        },
+        {
+          "args": [
+            [
+              2,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            2
+          ],
+          "comparison": "unordered_list"
+        }
+      ]
     }
   ]
 }
@@ -102,7 +188,23 @@ def findDuplicates(nums):
 
 ## 다른 풀이 방법
 
-해시 맵(Hash Map) 또는 집합(Set)을 사용하여 요소를 저장하는 방법이 있다. 이 방법은 모든 요소를 한 번 삽입하며 중복을 확인할 수 있어 시간복잡도는 O(n)이다. 그러나 해시 맵에는 모든 요소를 저장해야 하므로 공간복잡도가 O(n)으로 증가한다. 이는 문제에서 요구하는 상수 공간 제약 조건을 충족하지 못한다. 정렬을 이용한 방법은 시간복잡도가 O(n log n)이 되므로 시간 효율성 측면에서 부적합하다.
+해시 맵이나 집합은 O(n) 추가 공간을 사용하므로 이 문제의 제약을 만족하지 않습니다. 대신 값 `x`를 인덱스 `x - 1` 위치로 이동시키는 cyclic placement를 사용할 수 있습니다. 이미 해당 위치에 같은 값이 있으면 중복이므로 더 이상 교환하지 않고 다음 인덱스로 이동합니다.
+
+```python
+def findDuplicates_cyclic_sort(nums):
+    i = 0
+    while i < len(nums):
+        value = nums[i]
+        target = value - 1
+        if value != i + 1 and nums[target] != value:
+            nums[i], nums[target] = nums[target], nums[i]
+        else:
+            i += 1
+
+    return [value for i, value in enumerate(nums) if value != i + 1]
+```
+
+각 성공적인 교환은 적어도 하나의 값을 올바른 위치에 놓습니다. 따라서 전체 교환 횟수는 O(n)이고, 마지막에 인덱스와 값이 일치하지 않는 위치를 수집하면 중복 값이 됩니다. 시간 복잡도는 O(n), 결과 배열을 제외한 추가 공간 복잡도는 O(1)입니다. 입력 배열은 제자리에서 변경됩니다.
 
 ## 추가 참고사항
 
