@@ -1,0 +1,68 @@
+---
+title: "[트러블슈팅] 도커 컨테이너 pip 설치 externally-managed-environment 오류"
+publishedAt: "2026-11-30"
+summary: "도커 빌드 과정에서 pip 패키지를 설치할 때 발생하는 externally-managed-environment 오류의 원인과 해결 방법을 정리한다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+Dockerfile에서 시스템 Python 패키지를 설치하려고 `pip` 명령을 실행하면 빌드가 중단된다. Python 인터프리터에서 해당 명령을 직접 실행해도 동일하게 차단된다.
+```python
+import subprocess
+import sys
+
+subprocess.run([sys.executable, "-m", "pip", "install", "daff==1.3.46"])
+```
+```text
+error: externally-managed-environment
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install python3-xyz
+```
+오류 메시지는 시스템 Python 환경을 외부에서 관리 중이며, 패키지 설치를 위해 `apt` 또는 가상 환경(`venv`)을 사용하도록 안내한다. 이 현상은 Debian 기반의 도커 기본 이미지에서 `pip`를 실행할 때 일정하게 발생한다.
+
+![현상 스크린샷](/blogs/pip-externally-managed-environment-1.png)
+
+## 원인
+
+PEP 0668 규정에 따라 Debian 계열 리눅스 배포판은 시스템 Python 패키지를 보호하기 위해 `pip` 직접 설치를 차단한다. 도커 컨테이너 내부의 Python 환경이 외부 관리 대상(`externally managed`)으로 인식되면 `pip install` 명령은 자동으로 실패한다. 이는 호스트 OS의 Python 환경과 컨테이너 환경이 충돌하는 것을 방지하기 위한 정책이다.
+
+## 해결 방법
+
+도커 컨테이너와 같이 격리된 환경에서는 시스템 패키지 관리 우회 플래그를 사용하여 설치를 강제한다. Dockerfile의 `pip` 설치 명령에 `--break-system-packages` 옵션을 추가하면 오류 없이 패키지가 설치된다.
+```python
+import subprocess
+import sys
+
+subprocess.run([sys.executable, "-m", "pip", "install", "daff==1.3.46", "--break-system-packages"])
+```
+```text
+0
+```
+해당 옵션은 도커 빌드 캐시와 함께 적용되며, 컨테이너 내부의 Python 실행 경로에 패키지가 정상적으로 등록된다.
+
+![해결 방법 스크린샷](/blogs/pip-externally-managed-environment-2.png)
+
+## 다른 해결 방법
+
+시스템 Python 환경을 완전히 격리하여 패키지를 설치하는 표준 가상 환경 방식을 사용할 수 있다. Dockerfile에서 `venv` 모듈을 호출하여 전용 가상 환경을 생성한 후, 해당 경로의 `pip`로 패키지를 설치한다.
+```python
+import subprocess
+import sys
+
+subprocess.run([sys.executable, "-m", "venv", "/opt/venv"])
+subprocess.run(["/opt/venv/bin/pip", "install", "daff==1.3.46"])
+```
+이 방법은 시스템 환경 오염을 방지하지만, 컨테이너 실행 시 가상 환경 경로를 명시하거나 `PATH`를 조정해야 할 수 있다.
+
+## 추가 참고사항
+
+`--break-system-packages` 플래그는 임시 격리 환경인 도커 컨테이너 내에서 시스템 충돌 위험이 낮아 일반적으로 안전하다. 반면 호스트 OS에서 직접 Python 패키지를 설치할 때는 해당 플래그 사용을 피하고 `venv` 또는 시스템 패키지 관리자(`apt`)를 우선해야 한다. 도커 빌드 시 기존 캐시로 인해 수정 사항이 반영되지 않으면 `--no-cache` 옵션을 함께 사용하여 완전한 재빌드를 진행한다.
+
+## 출처
+
+- StackOverflow: [Docker Compose Fails: error: externally-managed-environment](https://stackoverflow.com/questions/77028925/docker-compose-fails-error-externally-managed-environment) — 작성자: Nili(질문), Sarthak Agrawal(답변) (CC BY-SA)
+- Tistory: [UnicodeDecodeError utf-8 codec can't decode byte, 파이썬 3.15 cp949 5단계 해결](https://itrainbowm.tistory.com/158) — 작성자: 배우고 나누고 배우고 정리하고
+- Tistory: [\[docker\] 백엔드 docker-compose 파일 build 에러 디버깅해보기 2](https://wha-haha.tistory.com/284) — 작성자: 제너의 코딩공부
+
+본문 이미지는 위 출처에서 가져왔습니다.
