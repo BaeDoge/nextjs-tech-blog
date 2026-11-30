@@ -17,6 +17,11 @@ export const metadata = {
     description: '개발 과정에서 배운 기술과 연구를 쉽게 풀어 기록합니다.',
   },
   robots: { index: true, follow: true },
+  verification: {
+    other: {
+      'naver-site-verification': '4f381a21c452e64c78893f2aceb50b5d454bc64c',
+    },
+  },
 };
 
 export default function RootLayout({ children }) {
