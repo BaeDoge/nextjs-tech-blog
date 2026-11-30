@@ -11,13 +11,13 @@ LMCache는 대규모 언어 모델(Large Language Model, LLM) 추론 서비스�
 
 LLM 추론 서비스, 특히 긴 컨텍스트(Long-context)를 다루거나 다중 턴 대화, 에이전트 워크로드, RAG(검색 증강 생성)와 같은 지식 기반 작업에서는 프롬프트의 토큰들이 생성하는 키-값(Key-Value, KV) 캐시를 매번 새로 계산해야 하는 비효율이 발생합니다. 기존에는 이 캐시가 추론 엔진의 GPU 메모리 내에 일시적으로 존재하다가 엔진이 재시작하거나 메모리가 부족하면 소멸했습니다. LMCache는 이러한 KV 캐시를 GPU 메모리에서 분리하여 CPU 메모리, 로컬 SSD, 원격 스토리지(예: Redis, S3) 등 계층적 저장소로 내보내고, 이를 다른 요청이나 다른 엔진 인스턴스 간에 재사용할 수 있도록 합니다.
 
-이러한 구조를 통해 LMCache는 첫 토큰 생성 시간(Time-To-First-Token, TTFT)을 획기적으로 줄이고, 전체 처리량(Throughput)을 향상시킵니다. 특히 2026년 4월 발표된 새로운 멀티프로세스(Multiprocess, MP) 아키텍처는 Mixture of Experts(MoE) 모델의 추론 성능을 10배 이상 향상시켰다고 공식 블로그를 통해 밝혔습니다. LMCache는 2025년 10월 PyTorch 재단에 합류했으며, NVIDIA Dynamo, CoreWeave, Redis 등 주요 인프라 기업 및 프레임워크와 통합되어 있습니다.
+이러한 구조를 통해 LMCache는 첫 토큰 생성 시간(Time-To-First-Token, TTFT)을 획기적으로 줄이고, 전체 처리량(Throughput)을 향상시킵니다. 2026년 4월 공개된 MP 아키텍처 벤치마크에서는 특정 멀티턴 대화 워크로드에서 큰 개선이 보고되었습니다. LMCache 팀은 Qwen3-235B-A22B-Instruct-2507-FP8 모델을 8× NVIDIA H100 80GB 서버에서 vLLM 0.18.1과 LMCache 0.4.3-dev로 실행했습니다. 이 조건에서 MP 모드의 평균 첫 토큰 지연 시간(TTFT)은 3.98초에서 0.29초로 줄었고, 평균 디코딩 속도는 초당 9.81토큰에서 37.47토큰으로 높아졌다고 보고했습니다. 이는 모든 모델과 배포 환경에서 같은 배율의 향상을 보장하는 수치가 아니라, 해당 구성과 대화형 벤치마크에서 측정한 결과입니다. [LMCache 팀의 벤치마크 설명](https://blog.lmcache.ai/en/2026/04/03/lmcaches-new-architecture-boosts-moe-inference-performance-by-10x/)에서 실험 설정과 비교표를 확인할 수 있습니다. LMCache는 2025년 10월 PyTorch 재단에 합류했으며, NVIDIA Dynamo, CoreWeave, Redis 등 주요 인프라 기업 및 프레임워크와 통합되어 있습니다.
 
 ## 이해에 필요한 핵심 개념
 
 LMCache의 동작 원리를 이해하기 위해서는 다음과 같은 세 가지 핵심 개념을 파악해야 합니다.
 
-첫째, **엔진 독립성(Engine-independent deployment)**입니다. LMCache는 추론 엔진(vLLM 등)과 별도의 데몬 프로세스로 동작합니다. 이는 '운명 공유(Fate-sharing)' 관계를 끊는 설계로, 추론 엔진이 충돌하거나 재시작하더라도 LMCache가 관리하는 KV 캐시는 손실되지 않고 유지됩니다. 이를 통해 캐시된 지식은 영구적으로 활용될 수 있습니다.
+첫째, **엔진 독립성(Engine-independent deployment)**입니다. LMCache는 추론 엔진과 별도의 데몬 프로세스로 KV 캐시를 관리합니다. 따라서 추론 워커가 충돌해도 캐시 관리 프로세스와 외부 저장 계층까지 함께 종료되는 구조를 피할 수 있습니다. 다만 캐시가 계속 남아 있는지는 LMCache 서비스의 상태와 설정한 저장소, 만료 및 제거 정책에 달려 있으므로 '영구 보존'으로 이해하면 안 됩니다.
 
 둘째, **계층적 KV 캐시 오프로딩(Tiered KV Cache Offloading)**입니다. LMCache는 GPU 메모리라는 제한된 자원을 최적화하기 위해 캐시를 여러 저장소 계층으로 이동시킵니다. 가장 빠른 CPU RAM, 그다음 로컬 디스크(SSD), 그리고 원격 스토리지(Redis, S3 등)로 구성됩니다. 요청이 들어올 때 가장 적합한 계층에서 캐시를 찾아 로드하며, 필요에 따라 계층 간에 캐시를 이동(Optimization)시킵니다.
 
@@ -44,31 +44,32 @@ LMCache 저장소는 핵심 라이브러리 코드, 설정 파일, 테스트 인
 
 LMCache의 확장성은 외부 플러그인을 통해 스토리지와 트랜스포트를 교체할 수 있는 데서 빛을 발합니다. 공식 저장소의 `examples/` 폴더에는 이러한 플러그인 구현 예제가 포함되어 있어, 개발자가 자신만의 백엔드를 쉽게 통합할 수 있도록 안내합니다.
 
-대표적인 예제로 `examples/lmc_external_l2_adapter/` 폴더의 `adapter.py`를 분석해 보겠습니다. 이 파일은 `InMemoryL2Adapter`라는 클래스를 정의하며, 이는 LMCache의 L2(두 번째 계층) 캐시 어댑터 인터페이스를 구현한 예제입니다.
+대표적인 예제는 `examples/lmc_external_l2_adapter/src/lmc_external_l2_adapter/adapter.py`의 `InMemoryL2Adapter`입니다. 이 클래스는 `L2AdapterInterface`를 구현하며, 메모리 객체를 딕셔너리에 보관하는 외부 L2 어댑터 예제입니다. 현재 `dev` 브랜치의 주요 부분은 다음과 같습니다.
 
 ```python
-# examples/lmc_external_l2_adapter/src/lmc_external_l2_adapter/adapter.py
-class InMemoryL2Adapter:
-    def __init__(self, config):
-        self._max_cap = config.get("max_size_gb", 0.5) * 1024 * 1024 * 1024
-        self._bw_bps = config.get("mock_bandwidth_gb", 10.0) * 1024 * 1024 * 1024
+class InMemoryL2Adapter(L2AdapterInterface):
+    def __init__(self, config, **_kwargs):
+        self._max_cap = int(config.max_size_gb * (1024**3))
+        self._bw_bps = int(config.mock_bandwidth_gb * (1024**3))
+        self._store_efd = create_event_notifier()
+        self._lookup_efd = create_event_notifier()
+        self._load_efd = create_event_notifier()
         self._objects = {}
-        self._key_queue = []
-        # ... (이벤트_FD 및 락 초기화 생략)
 
-    def submit_store(self, keys, objects):
-        # 캐시 저장 요청 처리
-        # ...
-        
-    def submit_lookup(self, keys):
-        # 캐시 조회 요청 처리
-        # ...
+    def submit_store_task(self, keys, objects):
+        # 저장 작업을 백그라운드 이벤트 루프에 등록
+        ...
+
+    def submit_lookup_and_lock_task(self, keys, group_layout_descs):
+        # 조회 및 잠금 작업을 등록
+        ...
+
+    def submit_load_task(self, keys, objects):
+        # 저장된 텐서를 대상 메모리 객체로 로드
+        ...
 ```
 
-이 코드에서 주목할 점은 다음과 같습니다.
-1. **인터페이스 준수**: `submit_store`, `submit_lookup`, `submit_unlock` 등의 메서드를 통해 LMCache의 표준 L2 어댑터 API를 따릅니다.
-2. **이벤트 기반 비동기 처리**: `_store_efd`, `_lookup_efd`, `_load_efd`와 같은 이벤트 파일 디스크립터(Event File Descriptor)를 사용하여, 캐시 작업의 완료 상태를 LMCache 코어에 효율적으로 알립니다. 이는 Python의 asyncio와 결합되어 높은 처리량을 유지하는 데 기여합니다.
-3. **모킹(Mocking)을 통한 테스트 용이성**: `mock_bandwidth_gb`와 같은 설정을 통해 실제 하드웨어 대역폭을 모의할 수 있어, 개발자가 실제 스토리지 백엔드 없이도 캐시 로직의 성능을 시뮬레이션하고 테스트할 수 있습니다.
+이 구현은 이벤트 알림 객체에서 파일 디스크립터를 제공하고, `asyncio.run_coroutine_threadsafe()`를 이용해 저장·로드 작업을 별도 이벤트 루프에 전달합니다. 실제 메서드 이름은 `submit_store_task`, `submit_lookup_and_lock_task`, `submit_load_task`처럼 작업 단위로 구분되어 있습니다. `mock_bandwidth_gb`는 실제 스토리지의 성능을 측정하는 값이 아니라, 예제 어댑터에서 작업 지연을 모의하는 설정입니다.
 
 또한, `examples/lmc_external_native_connector/` 폴더의 `connector.py`는 C++로 작성된 pybind11 기반의 네이티브 커넥터를 파이썬에서 사용하는 방법을 보여줍니다. 이는 LMCache가 파이썬 기반의 유연성과 C++ 기반의 고성능 I/O를 결합할 수 있는 아키텍처를 가지고 있음을 시사합니다.
 
@@ -83,7 +84,7 @@ class ExampleNativeConnector:
         raise ValueError("Unknown backend %r" % backend)
 ```
 
-이러한 설계는 LMCache가 특정 스토리지 벤더에 종속되지 않고, 사용자가 자신의 인프라(예: 자체 개발 스토리지, 특정 클라우드 서비스)에 쉽게 통합할 수 있도록 합니다.
+이 예제는 Python 어댑터 인터페이스와 C++ 네이티브 커넥터를 서로 다른 확장 지점으로 보여줍니다. 다만 예제 코드 자체가 모든 저장소 백엔드나 배포 환경에서 즉시 사용할 수 있다는 의미는 아니며, 실제 연동에는 LMCache 버전과 커넥터 인터페이스의 호환성을 확인해야 합니다.
 
 ## 대안과 비교했을 때의 장단점
 
