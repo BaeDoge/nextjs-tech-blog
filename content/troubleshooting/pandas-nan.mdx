@@ -1,0 +1,63 @@
+---
+title: "[트러블슈팅] Pandas 컬럼 NaN 포함 시 정수형 변환 오류"
+publishedAt: "2026-12-01"
+summary: "NaN이 포함된 Pandas 컬럼을 정수형으로 변환할 때 발생하는 오류와 해결 방법을 설명합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+CSV 파일을 읽거나 기존 데이터프레임의 컬럼을 `int` 데이터형으로 변환하려고 하면 누락된 값으로 인해 처리가 중단됩니다. `pd.read_csv` 함수에서 `dtype` 파라미터를 지정하거나, 읽은 후 `astype` 메서드를 호출하면 오류가 발생합니다.
+```python
+df = pd.read_csv("data.csv", dtype={"id": int})
+```
+```text
+Integer column has NA values
+```
+```python
+df = pd.read_csv("data.csv")
+df[["id"]] = df[["id"]].astype(int)
+```
+```text
+Cannot convert NA to integer
+```
+
+## 원인
+
+Pandas의 기존 표준 정수형 데이터 타입은 `NaN`을 표현할 수 있는 내부 구조를 지원하지 않습니다. 데이터에 누락된 값이 존재할 경우 정수형 캐스팅은 타입 시스템의 제약으로 인해 실패합니다.
+
+## 해결 방법
+
+Pandas는 정수형 대신 `float` 데이터형을 사용하여 `NaN`을 자연스럽게 표현하는 것을 권장합니다. 컬럼의 데이터형을 `float64`로 변경하면 누락된 값을 포함한 전체 데이터 변환이 정상적으로 완료됩니다.
+```python
+df["id"] = df["id"].astype(float)
+```
+```text
+0    1.0
+1    2.0
+2    NaN
+3    4.0
+Name: id, dtype: float64
+```
+
+## 다른 해결 방법
+
+정수형 표현이 반드시 필요한 경우, `NaN` 값을 특정 정수 값으로 치환한 후 변환합니다. 이 경우 데이터의 누락 정보가 실제 정수 값으로 오인될 수 있으므로 주의가 필요합니다.
+```python
+df["id"] = df["id"].fillna(-1).astype(int)
+```
+```text
+0    1
+1    2
+2   -1
+3    4
+Name: id, dtype: int64
+```
+
+## 추가 참고사항
+
+정수형 컬럼에 `NaN`을 포함하려는 시도는 Pandas의 초기 타입 시스템 한계에서 기인합니다. 원문에서는 이를 Pandas의 "gotcha"로 지적하며, 누락 값을 포함한 정수형 처리를 위해 부동소수점 타입을 사용하는 것을 일반적인 해결책으로 제시합니다.
+
+## 출처
+
+- StackOverflow: [Convert Pandas column containing NaNs to dtype `int`](https://stackoverflow.com/questions/21287624/convert-pandas-column-containing-nans-to-dtype-int) — 작성자: Zhubarb(질문), Andy Hayden(답변) (CC BY-SA)

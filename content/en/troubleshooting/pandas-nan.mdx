@@ -1,0 +1,63 @@
+---
+title: "[Troubleshooting] Integer Conversion Error When Pandas Column Contains NaN"
+publishedAt: "2026-12-01"
+summary: "Explains the error and solution when converting a Pandas column containing NaN to an integer type."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Processing stops due to missing values when reading a CSV file or converting an existing DataFrame column to the `int` data type. An error occurs when specifying the `dtype` parameter in the `pd.read_csv` function or calling the `astype` method after reading.
+```python
+df = pd.read_csv("data.csv", dtype={"id": int})
+```
+```text
+Integer column has NA values
+```
+```python
+df = pd.read_csv("data.csv")
+df[["id"]] = df[["id"]].astype(int)
+```
+```text
+Cannot convert NA to integer
+```
+
+## Cause
+
+Pandas' existing standard integer data types do not support an internal structure to represent `NaN`. If missing values exist in the data, integer casting fails due to type system constraints.
+
+## Solution
+
+Pandas recommends using the `float` data type instead of integers to naturally represent `NaN`. Changing the column's data type to `float64` allows the complete data conversion, including missing values, to complete successfully.
+```python
+df["id"] = df["id"].astype(float)
+```
+```text
+0    1.0
+1    2.0
+2    NaN
+3    4.0
+Name: id, dtype: float64
+```
+
+## Alternative Solutions
+
+If an integer representation is strictly required, replace `NaN` values with a specific integer value before conversion. Be cautious, as this may cause missing data information to be misinterpreted as actual integer values.
+```python
+df["id"] = df["id"].fillna(-1).astype(int)
+```
+```text
+0    1
+1    2
+2   -1
+3    4
+Name: id, dtype: int64
+```
+
+## Additional Notes
+
+Attempting to include `NaN` in an integer column stems from limitations in Pandas' early type system. The original text refers to this as a Pandas "gotcha" and suggests using floating-point types as the standard solution for handling integer columns with missing values.
+
+## Sources
+
+- StackOverflow: [Convert Pandas column containing NaNs to dtype `int`](https://stackoverflow.com/questions/21287624/convert-pandas-column-containing-nans-to-dtype-int) — Author: Zhubarb(question), Andy Hayden(answer) (CC BY-SA)
