@@ -1,0 +1,57 @@
+---
+title: "[Troubleshooting] Flattening a List of Lists"
+publishedAt: "2026-12-01"
+summary: "Summarizes how to efficiently convert a nested list structure into a single list using nested comprehensions."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+When converting a nested list structure into a single list, using intuitive addition operators or built-in functions results in slower-than-expected execution speeds and high memory consumption.
+```python
+xss = [[1, 2, 3], [4, 5, 6], [7], [8, 9]]
+# Target: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+```
+Simply using loops or calling built-in functions ensures code readability, but performance bottlenecks become clear as data size increases.
+
+## Cause
+
+Methods based on the `sum` function or `+` operator have an `O(L^2)` time complexity when the number of partial lists is `L`.
+This is because a new intermediate result list object is allocated at each step, requiring all existing items to be copied.
+For example, `sum(xss, [])` repeatedly copies all elements from previously generated lists, so the copy cost increases exponentially as the number of sublists grows.
+
+## Solution
+
+Using a nested list comprehension generates a single list by copying each element exactly once, delivering the highest performance.
+```python
+def flatten(xss):
+    return [x for xs in xss for x in xs]
+
+xss = [[1, 2, 3], [4, 5, 6], [7], [8, 9]]
+flat_list = flatten(xss)
+```
+This approach is logically identical to explicit loops using `for` and `append`, but executes significantly faster thanks to Python's internal optimizations.
+
+## Alternative Solutions
+
+The existing `sum` function approach offers high readability but poor performance, so it should be limited to small-scale data processing.
+```python
+flat_list = sum(xss, [])
+```
+The `functools.reduce` approach operates on the same principle, merging lists via the `+` operator.
+```python
+from functools import reduce
+flat_list = reduce(lambda xs, ys: xs + ys, xss)
+```
+While these alternatives require less code, they are over six times slower than nested comprehensions according to `timeit`, so caution is advised.
+
+## Additional Notes
+
+The provided nested comprehension approach only flattens one level of nesting.
+According to documentation sources, completely flattening arbitrarily deeply nested structures requires a recursive function or a dedicated flattening algorithm.
+Performance was verified using the standard library `timeit` module, where the nested comprehension recorded the fastest result at approximately 143 microseconds under identical conditions.
+The variable name `xss` follows the conventional notation for a list of lists; apply naming conventions appropriate to your data structure during actual implementation.
+
+## Sources
+
+- StackOverflow: [How do I make a flat list out of a list of lists?](https://stackoverflow.com/questions/952914/how-do-i-make-a-flat-list-out-of-a-list-of-lists) — Author: Emma(question), Alex Martelli(answer) (CC BY-SA)
