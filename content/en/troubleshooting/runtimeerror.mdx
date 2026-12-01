@@ -1,0 +1,54 @@
+---
+title: "[Troubleshooting] RuntimeError Occurs When Modifying Keys During Dictionary Iteration"
+publishedAt: "2026-12-01"
+summary: "This note explains the cause of the RuntimeError that occurs when deleting keys during dictionary iteration and outlines safe modification methods."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Iterating over a list and removing elements with `pop()` executes sequentially without exceptions. However, deleting keys with `pop()` or `del` during dictionary iteration raises a `RuntimeError: dictionary changed size during iteration` exception.
+```python
+y = {i: i for i in range(5)}
+for i in y:
+    print(i)
+    y.pop(i)
+```
+The code above triggers a runtime error immediately after printing `0`.
+
+## Cause
+
+Lists are ordered data structures, so modifying them during iteration yields predictable and consistent results. Dictionaries, on the other hand, use a hash-based internal structure, and their iteration order depends on the implementation. Python is designed to have the dictionary `keys()` method return a view object, `dict_keys`, that reflects changes immediately. This acts as a safety mechanism to prevent unpredictable behavior caused by unordered iteration and hash table reorganization.
+
+## Solution
+
+You can resolve the error by copying the dictionary's key list into a list before iterating.
+```python
+y = {i: i for i in range(5)}
+for i in list(y):
+    print(i)
+    y.pop(i)
+```
+This ensures the loop operates on the copied key list, safely handling modifications to the original dictionary.
+
+## Alternative Solutions
+
+Collecting keys to remove based on conditions and deleting them in bulk outside the loop is also effective.
+```python
+y = {i: i for i in range(5)}
+keys_to_remove = [k for k, v in y.items() if v == 1]
+for k in keys_to_remove:
+    del y[k]
+```
+This approach is suitable for clearly structured logic when you need to filter and remove only keys meeting specific conditions.
+
+## Additional Notes
+
+In Python 2.x, `.keys()` returned a list, but Python 3.x returns a view object, making the copy step mandatory. Even ordered data structures like `collections.OrderedDict` or `collections.deque` raise the same exception when their size changes during iteration. Modifying data structures during iteration is not recommended from a design perspective; always use a copy or a separate collection.
+<Callout type="warning">Key Warning: The view object `dict_keys` reflects changes to the original dictionary in real time, so directly deleting keys inside the loop immediately triggers a runtime error.</Callout>
+
+## Sources
+
+- StackOverflow: [Modify list and dictionary during iteration, why does it fail on dict?](https://stackoverflow.com/questions/49646583/modify-list-and-dictionary-during-iteration-why-does-it-fail-on-dict) — Author: ducminh(question), Chris_Rands(answer) (CC BY-SA)
+- Tistory: [\[python3\] RuntimeError: dictionary changed size during iteration 해결하는 방법](https://yeslab.tistory.com/108) — Author: yeslab
+- Tistory: [Python "RuntimeError: dictionary changed size during iteration" 오류를 피하는 방법은 무엇인가요?, How can I avoid "RuntimeError: dictionary changed size during iteration" error?](https://stcodelab.tistory.com/entry/Python-RuntimeError-dictionary-changed-size-during-iteration-%EC%98%A4%EB%A5%98%EB%A5%BC-%ED%94%BC%ED%95%98%EB%8A%94-%EB%B0%A9%EB%B2%95%EC%9D%80-%EB%AC%B4%EC%97%87%EC%9D%B8%EA%B0%80%EC%9A%94) — Author: 독학코딩
