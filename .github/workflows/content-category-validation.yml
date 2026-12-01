@@ -1,0 +1,35 @@
+name: Content category validation
+
+on:
+  pull_request:
+    paths:
+      - "content/**/*.md"
+      - "content/**/*.mdx"
+      - "lib/posts.js"
+      - "scripts/validate-content-categories.mjs"
+      - ".github/workflows/content-category-validation.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "content/**/*.md"
+      - "content/**/*.mdx"
+      - "lib/posts.js"
+      - "scripts/validate-content-categories.mjs"
+      - ".github/workflows/content-category-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-categories:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate article categories
+        run: node scripts/validate-content-categories.mjs
