@@ -1,0 +1,66 @@
+---
+title: "[트러블슈팅] Python 3에서 str 객체 decode 메서드 호출 에러"
+publishedAt: "2026-12-01"
+summary: "Python 3 환경에서 이미 디코딩된 문자열 객체에 decode 메서드를 호출할 때 발생하는 AttributeError를 해결하는 방법입니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+`imaplib` 등의 네트워크 라이브러리를 사용하여 데이터를 가져오던 중 `AttributeError: 'str' object has no attribute 'decode'` 오류가 발생합니다.
+```python
+data = conn.fetch('1', '(BODY[HEADER])')
+header_data = data[1][0][1].decode('utf-8')
+```
+위 코드처럼 반환된 데이터에 `.decode('utf-8')` 메서드를 적용하면 실행 시 즉시 예외가 발생합니다.
+Python 3 환경에서 이 오류는 외부 모듈이 이미 문자열을 반환할 때 자주 보고되며, 입력 데이터의 타입이 예상과 다를 때 나타납니다.
+
+## 원인
+
+Python 3부터 `str` 타입은 내부적으로 유니코드 문자열로 관리됩니다.
+따라서 `str` 객체는 바이트열을 문자열로 변환하는 `.decode()` 메서드를 지원하지 않습니다.
+`imaplib.fetch` 명령어는 이미 서버에서 받은 데이터를 자동으로 문자열로 디코딩하여 반환합니다.
+이미 디코딩이 완료된 `str` 객체에 다시 디코딩을 시도하면 Python 인터프리터가 해당 메서드를 찾을 수 없어 에러를 발생시킵니다.
+
+## 해결 방법
+
+오류의 근본 원인은 불필요한 디코딩 과정이므로, `.decode('utf-8')` 호출 부분을 제거해야 합니다.
+```python
+data = conn.fetch('1', '(BODY[HEADER])')
+header_data = data[1][0][1]
+```
+수정된 코드는 반환된 문자열 데이터를 직접 변수에 할당합니다.
+실행 시 예외가 발생하지 않으며, `header_data`는 정상적인 유니코드 문자열로 처리됩니다.
+
+## 다른 해결 방법
+
+만약 외부 라이브러리나 레거시 코드에서 바이트열을 반환하는 경우가 있다면, 명시적으로 타입을 확인한 후 처리할 수 있습니다.
+```python
+raw_data = data[1][0][1]
+if isinstance(raw_data, bytes):
+    header_data = raw_data.decode('utf-8')
+else:
+    header_data = raw_data
+```
+이 방법은 `bytes`와 `str` 타입이 혼재된 환경에서 안전하게 동작합니다.
+단, 현재 `imaplib`의 기본 동작은 문자열을 반환하므로 조건부 분기는 일반적으로 필요하지 않습니다.
+
+## 추가 참고사항
+
+Python 2와 Python 3의 문자열 처리 방식이 근본적으로 다릅니다.
+Python 2에서는 바이트열을 의미하는 `str` 타입에 `.decode()` 메서드가 존재했습니다.
+Python 3는 `str`을 유니코드 문자열로 재정의하여 `.decode()`를 제거했으며, 바이트열 변환은 명시적으로 `bytes` 객체에서 수행해야 합니다.
+```python
+byte_data = b'example'
+text_data = byte_data.decode('utf-8')
+```
+바이트열을 디코딩해야 하는 경우는 `bytes` 또는 `bytearray` 객체에 `.decode()` 메서드를 호출해야 합니다.
+<Callout type="warning">
+외부 데이터 소스를 다룰 때는 항상 반환 타입을 먼저 확인하는 습관이 필요합니다.
+</Callout>
+타입 불일치로 인한 에러는 초기 개발 단계에서 발견하는 것이 유지보수 비용을 크게 줄입니다.
+
+## 출처
+
+- StackOverflow: ['str' object has no attribute 'decode'. Python 3 error?](https://stackoverflow.com/questions/28583565/str-object-has-no-attribute-decode-python-3-error) — 작성자: user4530588(질문), Martijn Pieters(답변) (CC BY-SA)
+- Tistory: [\[Python\] AttributeError:'str' object has no attribute 'decode' 에러](https://dev-coderkim.tistory.com/24) — 작성자: Dev_JasonKim
