@@ -1,0 +1,72 @@
+---
+title: "[트러블슈팅] pytest 피스처 인자 누락 오류"
+publishedAt: "2026-12-01"
+summary: "unittest.TestCase 상속 클래스에서 pytest 피스처 인자 누락 오류의 원인과 해결 방법을 정리합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+`unittest.TestCase`를 상속받는 테스트 클래스에서 `@pytest.fixture`로 정의한 값을 인자로 전달하면 오류가 발생합니다. 원문의 최소 재현 코드는 다음과 같습니다.
+```python
+import unittest
+import pytest
+
+@pytest.fixture
+def base_value():
+    return 5
+
+class Test(unittest.TestCase):
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        self.assertEqual(result, 7, "Result doesn't match")
+```
+위 코드를 `pytest`로 실행하면 다음과 같은 오류가 발생합니다.
+```text
+TypeError: test_add_two() missing 1 required positional argument: 'base_value'
+```
+
+## 원인
+
+`pytest`와 `unittest` 프레임워크의 설계 철학이 달라 호환성에 제한이 있기 때문입니다. `pytest` 공식 문서에 따르면 `unittest.TestCase` 하위 클래스에서는 `skip`, `skipif`, `xfail` 마크와 `autouse` 피스처만 동작합니다. 일반적인 피스처는 `unittest.TestCase` 상속 구조에서 자동으로 주입되지 않아 테스트 메서드에 인자가 빈 상태로 호출됩니다.
+
+## 해결 방법
+
+테스트 클래스에서 `unittest.TestCase` 상속을 제거하고 일반 클래스로 변경하면 됩니다. `pytest` 스타일에 맞게 `self.assertEqual` 대신 `assert` 문을 사용하고, 클래스 상속을 삭제합니다. 수정된 코드는 다음과 같습니다.
+```python
+import pytest
+
+@pytest.fixture
+def base_value():
+    return 5
+
+class Test:
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        assert result == 7, "Result doesn't match"
+```
+
+## 다른 해결 방법
+
+`unittest.TestCase` 상속을 유지해야 하는 경우, 피스처에 `autouse=True` 옵션을 설정하여 자동으로 인자를 전달할 수 있습니다. 이 방법은 `unittest` 호환성 가이드에서 명시적으로 지원되는 유일한 피스처 방식입니다.
+```python
+import unittest
+import pytest
+
+@pytest.fixture(autouse=True)
+def base_value():
+    return 5
+
+class Test(unittest.TestCase):
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        self.assertEqual(result, 7, "Result doesn't match")
+```
+
+## 추가 참고사항
+
+`pytest`는 `unittest` 테스트를 실행할 수 있지만, 피스처와 파라미터화 기능은 별도 호환 레이어가 없습니다. 테스트 스위트 마이그레이션 시 `unittest` Assertions과 `pytest` Assertions의 차이점을 고려해야 합니다. `unittest.TestCase` 기반 테스트는 `pytest` 실행기에서 제한적으로 지원되므로, 장기적으로는 `pytest` 전용 테스트 구조로 전환하는 것을 권장합니다.
+
+## 출처
+
+- StackOverflow: [TypeError: missing 1 required positional argument while using pytest fixture](https://stackoverflow.com/questions/68439799/typeerror-missing-1-required-positional-argument-while-using-pytest-fixture) — 작성자: Peaceful(질문), Guy(답변) (CC BY-SA)

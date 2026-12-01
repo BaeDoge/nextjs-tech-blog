@@ -1,0 +1,72 @@
+---
+title: "[Troubleshooting] pytest Fixture Argument Missing Error"
+publishedAt: "2026-12-01"
+summary: "This note outlines the cause and solution for the pytest fixture argument missing error in classes inheriting `unittest.TestCase`."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+An error occurs when passing a value defined with `@pytest.fixture` as an argument to a test class that inherits from `unittest.TestCase`. The minimal reproducible code is as follows:
+```python
+import unittest
+import pytest
+
+@pytest.fixture
+def base_value():
+    return 5
+
+class Test(unittest.TestCase):
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        self.assertEqual(result, 7, "Result doesn't match")
+```
+Running the above code with `pytest` produces the following error:
+```text
+TypeError: test_add_two() missing 1 required positional argument: 'base_value'
+```
+
+## Cause
+
+This occurs because `pytest` and `unittest` have different design philosophies, leading to compatibility limitations. According to the official `pytest` documentation, only `skip`, `skipif`, `xfail` markers and `autouse` fixtures work in subclasses of `unittest.TestCase`. Regular fixtures are not automatically injected into the `unittest.TestCase` inheritance structure, causing test methods to be called with empty arguments.
+
+## Solution
+
+Remove the `unittest.TestCase` inheritance from the test class and change it to a regular class. Follow the `pytest` style by replacing `self.assertEqual` with an `assert` statement and removing the class inheritance. The modified code is as follows:
+```python
+import pytest
+
+@pytest.fixture
+def base_value():
+    return 5
+
+class Test:
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        assert result == 7, "Result doesn't match"
+```
+
+## Alternative Solutions
+
+If you must retain `unittest.TestCase` inheritance, you can set the `autouse=True` option on the fixture to automatically pass the argument. This is the only fixture method explicitly supported in the `unittest` compatibility guide.
+```python
+import unittest
+import pytest
+
+@pytest.fixture(autouse=True)
+def base_value():
+    return 5
+
+class Test(unittest.TestCase):
+    def test_add_two(self, base_value):
+        result = base_value + 2
+        self.assertEqual(result, 7, "Result doesn't match")
+```
+
+## Additional Notes
+
+`pytest` can run `unittest` tests, but it lacks a separate compatibility layer for fixtures and parametrization. When migrating test suites, consider the differences between `unittest` and `pytest` assertions. Since `unittest.TestCase`-based tests are only partially supported by the `pytest` runner, it is recommended to transition to a `pytest`-native test structure in the long term.
+
+## Sources
+
+- StackOverflow: [TypeError: missing 1 required positional argument while using pytest fixture](https://stackoverflow.com/questions/68439799/typeerror-missing-1-required-positional-argument-while-using-pytest-fixture) — Author: Peaceful(question), Guy(answer) (CC BY-SA)
