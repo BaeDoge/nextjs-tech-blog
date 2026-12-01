@@ -1,0 +1,75 @@
+---
+title: "[Troubleshooting] Resolving PIL JPEG Decoder Unavailable Error"
+publishedAt: "2026-12-01"
+summary: "This guide explains how to resolve an error occurring when PIL or Pillow processes JPEG images due to a missing system libjpeg development library."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+An `IOError` exception occurs when loading a JPEG file using the `from PIL import Image` module. This error appears when the `_getdecoder` function in `PIL/Image.py` fails to load the decoder.
+```py
+from PIL import Image
+img = Image.open("test.jpg")
+```
+```text
+File "PIL/Image.py", line 375, in _getdecoder
+    raise IOError("decoder %s not available" % decoder_name)
+IOError: decoder jpeg not available
+```
+
+## Cause
+
+The system's `libjpeg-dev` development library was missing when the Pillow or PIL package was compiled. During the Python package installation, JPEG encoding and decoding support was skipped during the build process.
+
+## Solution
+
+You must install the system package first, clear the cache, and then reinstall Pillow. The following steps are executed in a Bash environment.
+<Steps>
+<Step>
+`Install the `libjpeg-dev` package.`
+</Step>
+<Step>
+`In Ubuntu 14.04 environments, also install the `libjpeg8-dev` package.`
+</Step>
+<Step>
+`Reinstall Pillow using the `--no-cache-dir` option.`
+</Step>
+</Steps>
+```bash
+sudo apt-get install libjpeg-dev
+sudo apt-get install libjpeg8-dev
+pip install --no-cache-dir -I pillow
+```
+After the fix, the Python code runs normally as shown below:
+```py
+from PIL import Image
+img = Image.open("test.jpg")
+```
+```text
+<PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=800x600>
+```
+
+## Alternative Solutions
+
+If the links are still not found after installing the package, you can create symbolic links in the system library path depending on the architecture. For 64-bit environments, run the following commands:
+```bash
+sudo ln -s /usr/lib/x86_64-linux-gnu/libjpeg.so /usr/lib
+sudo ln -s /usr/lib/x86_64-linux-gnu/libfreetype.so /usr/lib
+sudo ln -s /usr/lib/x86_64-linux-gnu/libz.so /usr/lib
+```
+For 32-bit environments, use the `i386` path and `libfreetype.so.6`. After creating the links, rebuild the package using the same `python -m pip install --no-cache-dir -I pillow` command.
+
+## Additional Notes
+
+It is currently recommended to use the Pillow package instead of PIL. If the existing PIL is installed, you must remove it first.
+```bash
+python -m pip uninstall PIL
+```
+<Callout type="warning">
+Environment modification commands have permanent effects on the target system, so caution is required. We recommend applying them in a test environment first to preserve existing settings.
+</Callout>
+
+## Sources
+
+- StackOverflow: [Python Image Library fails with message "decoder JPEG not available" - PIL](https://stackoverflow.com/questions/8915296/python-image-library-fails-with-message-decoder-jpeg-not-available-pil) — Author: Ravi(question), Rolo(answer) (CC BY-SA)

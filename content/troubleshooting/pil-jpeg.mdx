@@ -1,0 +1,75 @@
+---
+title: "[트러블슈팅] PIL JPEG 디코더 사용 불가 오류 해결"
+publishedAt: "2026-12-01"
+summary: "시스템의 libjpeg 개발 라이브러리 누락으로 인해 PIL 또는 Pillow에서 JPEG 이미지 처리 시 발생하는 오류를 해결하는 방법을 안내합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+`from PIL import Image` 모듈을 사용하여 JPEG 파일을 로드할 때 `IOError` 예외가 발생합니다. `PIL/Image.py` 파일의 `_getdecoder` 함수에서 디코더를 로드할 수 없을 때 이 오류가 나타납니다.
+```py
+from PIL import Image
+img = Image.open("test.jpg")
+```
+```text
+File "PIL/Image.py", line 375, in _getdecoder
+    raise IOError("decoder %s not available" % decoder_name)
+IOError: decoder jpeg not available
+```
+
+## 원인
+
+Pillow 또는 PIL 패키지가 컴파일될 때 시스템의 `libjpeg-dev` 개발 라이브러리가 누락되었기 때문입니다. Python 패키지가 설치되는 과정에서 JPEG 인코딩 및 디코딩 지원 기능이 건너뛰어 빌드됩니다.
+
+## 해결 방법
+
+시스템 패키지를 먼저 설치한 후, 캐시를 지우고 Pillow를 재설치해야 합니다. 다음 절차는 Bash 환경에서 실행합니다.
+<Steps>
+<Step>
+`libjpeg-dev` 패키지를 설치합니다.
+</Step>
+<Step>
+Ubuntu 14.04 환경에서는 `libjpeg8-dev` 패키지를 함께 설치합니다.
+</Step>
+<Step>
+`--no-cache-dir` 옵션을 사용하여 Pillow를 재설치합니다.
+</Step>
+</Steps>
+```bash
+sudo apt-get install libjpeg-dev
+sudo apt-get install libjpeg8-dev
+pip install --no-cache-dir -I pillow
+```
+수정 후 Python 코드는 다음과 같이 정상적으로 실행됩니다.
+```py
+from PIL import Image
+img = Image.open("test.jpg")
+```
+```text
+<PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=800x600>
+```
+
+## 다른 해결 방법
+
+패키지 설치 후에도 링크를 찾지 못한다면, 아키텍처에 따라 시스템 라이브러리 경로에 심볼릭 링크를 생성할 수 있습니다. 64비트 환경에서는 다음 명령을 실행합니다.
+```bash
+sudo ln -s /usr/lib/x86_64-linux-gnu/libjpeg.so /usr/lib
+sudo ln -s /usr/lib/x86_64-linux-gnu/libfreetype.so /usr/lib
+sudo ln -s /usr/lib/x86_64-linux-gnu/libz.so /usr/lib
+```
+32비트 환경에서는 `i386` 경로와 `libfreetype.so.6`을 사용합니다. 링크 생성 후 동일하게 `python -m pip install --no-cache-dir -I pillow` 명령으로 패키지를 다시 빌드합니다.
+
+## 추가 참고사항
+
+현재는 PIL 대신 Pillow 패키지를 사용하는 것을 권장합니다. 기존 PIL이 설치되어 있다면 먼저 제거해야 합니다.
+```bash
+python -m pip uninstall PIL
+```
+<Callout type="warning">
+환경 변경 명령은 대상 시스템에 영구 영향을 미치므로 주의가 필요합니다. 기존 설정이 보존되도록 테스트 환경에서 먼저 적용해 보시기 바랍니다.
+</Callout>
+
+## 출처
+
+- StackOverflow: [Python Image Library fails with message "decoder JPEG not available" - PIL](https://stackoverflow.com/questions/8915296/python-image-library-fails-with-message-decoder-jpeg-not-available-pil) — 작성자: Ravi(질문), Rolo(답변) (CC BY-SA)
