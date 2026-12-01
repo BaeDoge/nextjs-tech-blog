@@ -1,0 +1,67 @@
+---
+title: "[Troubleshooting] Performance degradation in requests_futures-based asynchronous downloads"
+publishedAt: "2026-12-01"
+summary: "Resolves the bottleneck caused by `requests_futures` lazy evaluation and sequential file saving using `concurrent.futures`-based parallel processing."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Initial connection requests to multiple URLs using `requests_futures.sessions.FuturesSession` are distributed in parallel, but reading actual data chunks and saving them to disk runs sequentially on the main thread. As a result, saving the second file waits for the first file's chunk reading and writing to complete, causing the overall download speed to degrade to levels similar to synchronous execution.
+```python
+from requests_futures.sessions import FuturesSession
+import time
+
+def sequential_download(urls, dest_dir):
+    session = FuturesSession()
+    futures = [session.get(url) for url in urls]
+    # 초기 요청은 병렬이나 실제 청크 읽기는 메인 스레드에서 순차 실행
+    for future in futures:
+        response = future.result()
+        with open(dest_dir / 'file.bin', 'wb') as f:
+            for chunk in response.iter_content(1024):
+                f.write(chunk)
+        time.sleep(0.5)
+```
+
+## Cause
+
+Python's `requests` library releases the GIL during I/O operations like network reads or file writes, enabling thread-based parallel processing. However, `requests_futures` only handles asynchronous request creation and is designed to process `iter_content()` iteration on the returned response objects in the main thread. Consequently, only initial requests are distributed in parallel, while actual data streaming and disk saving are serialized synchronously, creating a bottleneck.
+
+## Solution
+
+Combine the standard `requests` library with `concurrent.futures.ThreadPoolExecutor` to process requests and file saving in parallel. Performing `requests.get()` calls and chunk-based file writes for individual URLs concurrently in each thread effectively overlaps I/O wait times.
+```python
+import requests
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+def download_file(url, dest_dir, chunk_size=1024):
+    response = requests.get(url, stream=True)
+    response.raise_for_status()
+    dest_path = Path(dest_dir) / Path(url).name
+    with open(dest_path, 'wb') as f:
+        for chunk in response.iter_content(chunk_size=chunk_size):
+            f.write(chunk)
+
+def parallel_download(urls, dest_dir, max_workers=17):
+    Path(dest_dir).mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(download_file, url, dest_dir) for url in urls]
+        for future in futures:
+            future.result()
+```
+
+## Alternative Solutions
+
+If higher throughput is required, consider the `multi-part` request method, which splits a single request into multiple segments for parallel downloading. While this maximizes network bandwidth utilization, it complicates file segment reassembly and error recovery logic, making it unsuitable for general scripts. A dual-thread structure separating request and write threads is also possible, but due to increased implementation complexity, applying the basic thread pool approach is more efficient.
+
+## Additional Notes
+
+`iter_content()` uses lazy evaluation, so actual network traffic does not occur until the iterator is consumed. Since `requests_futures` does not support asynchronous processing of these streaming responses, `concurrent.futures` or a combination of `asyncio` and `aiohttp` is more suitable for stream-based downloads. Using `pathlib` when creating file save paths safely handles OS-dependent path separators.
+> [!NOTE] Beware of lazy evaluation
+> `iter_content()` uses lazy evaluation, so actual network traffic does not occur until the iterator is consumed.
+
+## Sources
+
+- StackOverflow: [Efficiently download files asynchronously with requests](https://stackoverflow.com/questions/48628510/efficiently-download-files-asynchronously-with-requests) — Author: user2650277(question), nitely(answer) (CC BY-SA)

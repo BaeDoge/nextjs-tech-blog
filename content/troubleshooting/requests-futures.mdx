@@ -1,0 +1,67 @@
+---
+title: "[트러블슈팅] requests_futures 기반 비동기 다운로드 성능 저하"
+publishedAt: "2026-12-01"
+summary: "`requests_futures`의 지연 평가와 순차적 파일 저장으로 인한 병목을 `concurrent.futures` 기반 병렬 처리로 해결하는 방법입니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+`requests_futures.sessions.FuturesSession`을 사용하여 다중 URL에 대한 초기 연결 요청은 병렬로 분산되나, 실제 데이터 청크를 읽어 디스크에 저장하는 과정은 메인 스레드에서 순차적으로 실행됩니다. 이로 인해 두 번째 파일의 저장 작업은 첫 번째 파일의 청크 읽기 및 쓰기 완료까지 대기하게 되어 전체 다운로드 속도가 동기 방식과 유사하게 저하됩니다.
+```python
+from requests_futures.sessions import FuturesSession
+import time
+
+def sequential_download(urls, dest_dir):
+    session = FuturesSession()
+    futures = [session.get(url) for url in urls]
+    # 초기 요청은 병렬이나 실제 청크 읽기는 메인 스레드에서 순차 실행
+    for future in futures:
+        response = future.result()
+        with open(dest_dir / 'file.bin', 'wb') as f:
+            for chunk in response.iter_content(1024):
+                f.write(chunk)
+        time.sleep(0.5)
+```
+
+## 원인
+
+Python의 `requests` 라이브러리는 네트워크 읽기나 파일 쓰기 같은 I/O 작업 중 GIL을 해제하므로 스레드 기반 병렬 처리가 가능합니다. 그러나 `requests_futures`는 비동기 요청 생성만 담당하고, 반환된 응답 객체의 `iter_content()` 순회를 메인 스레드에서 처리하도록 설계되어 있습니다. 따라서 초기 요청만 병렬로 분산될 뿐, 실제 데이터 스트리밍과 디스크 저장 과정은 동기적으로 직렬화되어 병목이 발생합니다.
+
+## 해결 방법
+
+정규 `requests` 라이브러리와 `concurrent.futures.ThreadPoolExecutor`를 결합하여 요청과 파일 저장 작업을 병렬로 처리해야 합니다. 각 스레드에서 개별 URL에 대한 `requests.get()` 호출과 청크 단위 파일 쓰기를 동시에 수행하면 I/O 대기 시간을 효과적으로 겹칠 수 있습니다.
+```python
+import requests
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+def download_file(url, dest_dir, chunk_size=1024):
+    response = requests.get(url, stream=True)
+    response.raise_for_status()
+    dest_path = Path(dest_dir) / Path(url).name
+    with open(dest_path, 'wb') as f:
+        for chunk in response.iter_content(chunk_size=chunk_size):
+            f.write(chunk)
+
+def parallel_download(urls, dest_dir, max_workers=17):
+    Path(dest_dir).mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(download_file, url, dest_dir) for url in urls]
+        for future in futures:
+            future.result()
+```
+
+## 다른 해결 방법
+
+더 높은 처리량이 필요할 경우, 단일 요청을 여러 세그먼트로 분할하여 병렬로 다운로드하는 `multi-part` 요청 방식을 고려할 수 있습니다. 이 방식은 네트워크 대역폭을 최대한 활용하지만, 파일 세그먼트 재조립과 오류 복구 로직이 복잡해지므로 일반적인 스크립트에는 권장되지 않습니다. 또한 요청 스레드와 쓰기 스레드를 분리하는 이중 스레드 구조도 가능하나, 구현 난이도가 높아지므로 우선 기본 스레드 풀 방식을 적용하는 것이 효율적입니다.
+
+## 추가 참고사항
+
+`iter_content()`는 지연 평가 특성을 가지므로 이터레이터가 소모되지 않는 한 실제 네트워크 트래픽이 발생하지 않습니다. `requests_futures`는 이러한 스트리밍 응답의 비동기 처리를 지원하지 않으므로 스트림 기반 다운로드에는 `concurrent.futures` 또는 `asyncio`와 `aiohttp` 조합이 더 적합합니다. 파일 저장 경로 생성 시 `pathlib`을 활용하면 OS 종속적인 경로 분리자를 안전하게 처리할 수 있습니다.
+> [!NOTE] 지연 평가 특성에 주의하십시오
+> `iter_content()`는 지연 평가 특성을 가지므로 이터레이터가 소모되지 않는 한 실제 네트워크 트래픽이 발생하지 않습니다.
+
+## 출처
+
+- StackOverflow: [Efficiently download files asynchronously with requests](https://stackoverflow.com/questions/48628510/efficiently-download-files-asynchronously-with-requests) — 작성자: user2650277(질문), nitely(답변) (CC BY-SA)
