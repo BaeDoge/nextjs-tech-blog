@@ -1,0 +1,52 @@
+---
+title: "[코딩테스트] LeetCode 771 보석과 돌"
+publishedAt: "2026-12-01"
+summary: "보석과 돌 문자열을 입력받아 대소문자를 구분하여 보석에 해당하는 돌의 개수를 계산하는 알고리즘을 정리한다."
+tag: "Algorithm"
+---
+
+## 문제
+
+보석 종류를 나타내는 문자열 `jewels`와 보유한 돌의 종류를 나타내는 문자열 `stones`가 주어진다. `stones`의 각 문자는 보유한 돌 하나를 의미하며, 이 중 `jewels`에 포함된 돌의 총 개수를 구해야 한다. 문자 비교는 대소문자를 엄격히 구분하며 `a`와 `A`는 서로 다른 종류로 처리된다. 두 문자열의 길이는 1 이상 50 이하이며 모든 문자는 영문 대소문자로 구성된다. `jewels`의 문자는 모두 고유하다.
+
+## 접근 방법
+
+`stones`의 각 문자를 순회하면서 보석 목록에 포함되는지 확인하면 된다. 보석 목록을 해시 세트에 저장하면 각 돌의 조회 시간이 상수 시간이 되어 탐색 효율이 향상된다. 해시 세트 구축에는 `jewels`의 길이만큼의 시간이 소요되며 `stones`를 한 번 순회하는 데에도 상수 시간 연산이 반복된다. 따라서 전체 시간 복잡도는 두 문자열 길이의 합에 비례하여 선형 시간이 된다. 공간 복잡도는 고유 보석 문자 수에 비례하는 상수 공간을 차지한다.
+
+## 풀이
+
+해시 세트를 활용하여 보석 여부를 빠르게 판별하는 코드를 구현한다. `set` 함수를 통해 보석 문자열을 집합으로 변환한 후 `stones`의 각 문자가 세트에 존재하면 카운터를 증가시킨다. 구현 시 입력 타입과 반환 타입을 명확히 구분하여 가독성을 높인다.
+
+```python
+def numJewelsInStones(jewels: str, stones: str) -> int:
+    jewel_set = set(jewels)
+    count = 0
+    for stone in stones:
+        if stone in jewel_set:
+            count += 1
+    return count
+```
+
+시간 복잡도는 `jewels`와 `stones`의 길이를 각각 J, S라고 할 때 O(J + S)이다. 해시 세트 구축에 O(J), 순회 및 조회에 O(S)가 소요된다. 공간 복잡도는 고유 보석 문자 수인 O(J)이다.
+
+## 다른 풀이 방법
+
+해시 세트 대신 문자열의 `count` 메서드를 직접 활용하는 방법도 가능하다. `jewels`의 각 문자를 기준으로 `stones`에서 해당 문자가 등장하는 횟수를 합산하는 방식이다. 이 방법은 추가 자료 구조를 생성하지 않아 공간 복잡도를 줄일 수 있으나 내부적으로 `stones`를 여러 번 순회하므로 시간 복잡도가 증가한다.
+
+```python
+def numJewelsInStones_brute(jewels: str, stones: str) -> int:
+    count = 0
+    for jewel in jewels:
+        count += stones.count(jewel)
+    return count
+```
+
+시간 복잡도는 O(J * S)이며, 공간 복잡도는 O(1)이다. J와 S가 모두 50 이하로 제한되어 있어 두 방법 모두 문제 조건을 만족하나, 해시 세트 방식이 탐색 효율성에서 우위를 점한다.
+
+## 추가 참고사항
+
+Python의 `str.count` 메서드는 부분 문자열이 아닌 단일 문자 검색 시에도 전체 문자열을 스캔하므로 중복 탐색이 발생할 수 있다. 제약 조건에서 `jewels`의 문자가 모두 고유하다고 명시되었으므로 중복 제거 로직을 생략할 수 있다. 테스트 시 대소문자 구분 여부와 최소 길이 제약 조건을 반드시 검증해야 한다. LeetCode 실행 환경에서는 함수 시그니처가 `def numJewelsInStones(self, jewels: str, stones: str) -> int:`로 정의되므로 클래스 내부에 구현 시 `self` 인자를 추가해야 한다.
+
+## 출처
+
+- LeetCode: [LeetCode 771 - Jewels and Stones](https://leetcode.com/problems/jewels-and-stones/)

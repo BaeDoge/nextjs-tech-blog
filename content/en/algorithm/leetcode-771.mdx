@@ -1,0 +1,52 @@
+---
+title: "[Coding Test] LeetCode 771 Jewels and Stones"
+publishedAt: "2026-12-01"
+summary: "This note outlines an algorithm to count the number of stones that are also jewels from two input strings, strictly distinguishing case."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given a string `jewels` representing the types of jewels and a string `stones` representing the types of stones you have, each character in `stones` represents one stone. You need to find the total number of stones that are also jewels. Character comparison is case-sensitive, meaning `a` and `A` are treated as different types. The lengths of both strings are between 1 and 50, and all characters consist of English uppercase and lowercase letters. All characters in `jewels` are unique.
+
+## Approach
+
+Iterate through each character in `stones` and check if it is in the list of jewels. Storing the jewel list in a hash set reduces the lookup time for each stone to constant time, improving search efficiency. Building the hash set takes time proportional to the length of `jewels`, and iterating through `stones` involves repeated constant-time operations. Therefore, the overall time complexity is linear, proportional to the sum of the lengths of the two strings. The space complexity occupies constant space proportional to the number of unique jewel characters.
+
+## Solution
+
+Implement code that quickly determines whether a stone is a jewel using a hash set. Convert the jewel string to a set using the `set` function, then increment a counter if each character in `stones` exists in the set. Clearly distinguish input and return types during implementation to improve readability.
+
+```python
+def numJewelsInStones(jewels: str, stones: str) -> int:
+    jewel_set = set(jewels)
+    count = 0
+    for stone in stones:
+        if stone in jewel_set:
+            count += 1
+    return count
+```
+
+The time complexity is O(J + S), where J and S are the lengths of `jewels` and `stones`, respectively. Building the hash set takes O(J), and iteration and lookup take O(S). The space complexity is O(J), proportional to the number of unique jewel characters.
+
+## Alternative Approaches
+
+Alternatively, you can directly use the string `count` method instead of a hash set. This method sums the occurrences of each character from `jewels` in `stones`. This approach reduces space complexity by avoiding additional data structures, but increases time complexity because it iterates through `stones` multiple times internally.
+
+```python
+def numJewelsInStones_brute(jewels: str, stones: str) -> int:
+    count = 0
+    for jewel in jewels:
+        count += stones.count(jewel)
+    return count
+```
+
+The time complexity is O(J * S), and the space complexity is O(1). Since both J and S are limited to 50 or less, both methods satisfy the problem constraints, but the hash set approach is superior in search efficiency.
+
+## Additional Notes
+
+Python's `str.count` method scans the entire string even when searching for a single character, which can lead to redundant searches. Since the constraints specify that all characters in `jewels` are unique, deduplication logic can be omitted. During testing, you must verify case sensitivity and the minimum length constraint. In the LeetCode execution environment, the function signature is defined as `def numJewelsInStones(self, jewels: str, stones: str) -> int:`, so you must add the `self` argument when implementing it inside a class.
+
+## Sources
+
+- LeetCode: [LeetCode 771 - Jewels and Stones](https://leetcode.com/problems/jewels-and-stones/)
