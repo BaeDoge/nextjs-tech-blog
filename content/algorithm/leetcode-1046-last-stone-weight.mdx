@@ -1,21 +1,31 @@
 ---
 title: "[코딩테스트] LeetCode 1046 Last Stone Weight"
 publishedAt: "2026-12-01"
-summary: "가장 무거운 두 돌을 충돌시켜 남은 돌의 무게를 구하는 과정을 구현한다."
+summary: "매 라운드에서 가장 무거운 두 돌을 선택하는 과정을 최대 힙으로 구현하고 시간 복잡도를 분석합니다."
 tag: "Algorithm"
 ---
 
 ## 문제
 
-정수 배열 `stones`가 주어지며, 각 요소는 돌의 무게를 나타냅니다. 매 턴마다 가장 무거운 두 돌을 선택하여 충돌시킵니다. 두 돌의 무게를 `x`, `y` (`x <= y`)라고 할 때, 두 무게가 같으면 두 돌 모두 파괴되고, 다르면 무게가 `y - x`인 돌만 남습니다. 게임을 반복하면 최대 하나의 돌이 남거나 모든 돌이 파괴됩니다. 남은 돌의 무게를 반환하고, 돌이 모두 파괴되었으면 `0`을 반환합니다. 입력 배열의 길이는 `1` 이상 `30` 이하이며, 각 돌의 무게는 `1` 이상 `1000` 이하입니다.
+정수 배열 `stones`가 주어집니다. 매 턴마다 가장 무거운 두 돌을 골라 충돌시키며, 두 무게가 같으면 모두 사라지고 다르면 무게 차이만큼의 돌이 남습니다. 돌이 하나만 남거나 모두 사라졌을 때 남은 돌의 무게를 반환하는 문제입니다.
+
+<Callout type="info" title="문제에서 중요한 조건">매 라운드마다 가장 무거운 두 값을 선택해야 합니다. 따라서 단순히 배열을 한 번 순회하는 방식보다는, 최댓값을 반복해서 꺼낼 수 있는 자료구조가 필요합니다.</Callout>
 
 ## 접근 방법
 
-매번 가장 무거운 두 돌을 선택해야 하므로 우선순위 큐를 사용하는 것이 적합합니다. Python의 `heapq` 모듈은 최소 힙만 제공하므로, 돌의 무게에 음수를 곱해 최대 힙으로 동작하도록 구현합니다. 힙에서 두 개의 최대 값을 추출한 후 차이를 계산하고, 결과가 `0`이 아니면 다시 힙에 삽입합니다. 돌이 하나만 남거나 힙이 비면 반복을 종료하고 남은 값을 반환합니다. 이 방식은 매 단계 `O(log N)`의 삽입과 삭제를 수행하므로 전체 시간 복잡도는 `O(N log N)`입니다. 공간 복잡도는 힙의 크기에 비례하는 `O(N)`입니다.
+가장 큰 값을 반복해서 꺼내야 하므로 우선순위 큐를 사용하는 것이 적합합니다. Python의 `heapq`는 최소 힙을 제공하므로 각 돌의 무게에 음수를 붙여 최대 힙처럼 사용할 수 있습니다.
+
+처리 흐름은 다음과 같습니다.
+
+<Steps>
+  <Step title="최대 힙 구성">각 돌의 무게에 음수를 붙이고 `heapify`로 힙을 구성합니다.</Step>
+  <Step title="가장 무거운 두 돌 추출">`heappop`을 두 번 호출해 실제 무게가 큰 두 돌을 가져옵니다.</Step>
+  <Step title="충돌 결과 계산">두 무게가 다르면 차이를 계산하고, 0보다 클 때만 힙에 다시 추가합니다.</Step>
+  <Step title="남은 무게 반환">힙에 값이 하나 남으면 부호를 되돌려 반환하고, 비어 있으면 0을 반환합니다.</Step>
+</Steps>
 
 ## 풀이
 
-힙을 초기화한 후 반복문을 통해 두 돌의 충돌 과정을 구현합니다. 충돌 결과가 `0`이 아닌 경우에만 힙에 재삽입하여 불필요한 연산을 줄입니다.
 ```python
 import heapq
 from typing import List
@@ -23,25 +33,59 @@ from typing import List
 def lastStoneWeight(stones: List[int]) -> int:
     max_heap = [-stone for stone in stones]
     heapq.heapify(max_heap)
-    
+
     while len(max_heap) > 1:
-        y = -heapq.heappop(max_heap)
-        x = -heapq.heappop(max_heap)
-        if x != y:
-            heapq.heappush(max_heap, -(y - x))
-            
+        heaviest = -heapq.heappop(max_heap)
+        second = -heapq.heappop(max_heap)
+
+        if heaviest != second:
+            heapq.heappush(max_heap, -(heaviest - second))
+
     return -max_heap[0] if max_heap else 0
 ```
-위 코드의 시간 복잡도는 매 반복마다 힙 연산이 이루어지므로 `O(N log N)`이며, 공간 복잡도는 `O(N)`입니다.
+
+각 라운드에서 힙 원소를 최대 두 번 제거하고, 무게 차이가 0보다 클 때 한 번 삽입합니다. 힙의 크기는 최대 입력 길이인 `N`을 넘지 않으므로 전체 시간 복잡도는 `O(N log N)`, 공간 복잡도는 `O(N)`입니다.
+
+<StatGrid>
+  <Stat value="O(N log N)" label="시간 복잡도" detail="힙 삽입·삭제를 최대 N회 수행합니다." />
+  <Stat value="O(N)" label="공간 복잡도" detail="입력값을 최대 힙에 복사해 보관합니다." />
+</StatGrid>
 
 ## 다른 풀이 방법
 
-우선순위 큐 대신 매 턴마다 배열을 정렬하여 가장 큰 두 값을 추출하는 방법도 가능합니다. 배열 길이가 `30`으로 매우 작으므로 `O(N^2 log N)`의 시간 복잡도라도 실용적인 제한 내에서 동작합니다. 구현은 간단하나 매 반복마다 정렬 오버헤드가 발생하여 힙 기반 접근법보다 효율성이 낮습니다. 이 방법은 추가 메모리 구조를 사용하지 않고 배열 내 연산만으로 처리할 수 있다는 장점이 있습니다.
+매 라운드마다 배열을 정렬한 뒤 가장 큰 두 값을 꺼내는 방법도 있습니다. 입력 크기가 작다면 구현이 직관적이지만, 돌이 남아 있는 동안 정렬을 반복하므로 힙 방식보다 불필요한 정렬 작업이 많습니다.
+
+```python
+def lastStoneWeight_sorting(stones: List[int]) -> int:
+    remaining = stones[:]
+
+    while len(remaining) > 1:
+        remaining.sort()
+        heaviest = remaining.pop()
+        second = remaining.pop()
+
+        if heaviest != second:
+            remaining.append(heaviest - second)
+
+    return remaining[0] if remaining else 0
+```
+
+정렬 기반 구현은 매 라운드 최대 O(N log N)의 정렬을 반복하므로 최악의 경우 O(N² log N) 시간이 필요합니다. 별도의 힙 구조를 만들지는 않지만, 정렬 구현이 사용하는 임시 메모리까지 포함한 공간 사용량은 Python 정렬 구현에 따라 달라질 수 있습니다.
+
+<Compare>
+  <ComparePanel title="최대 힙" tone="good">
+    최댓값 두 개를 매번 효율적으로 추출합니다. 입력 크기가 커져도 O(N log N) 시간으로 처리할 수 있어 일반적으로 권장합니다.
+  </ComparePanel>
+  <ComparePanel title="반복 정렬" tone="info">
+    코드가 직관적이고 작은 입력에서는 충분할 수 있습니다. 다만 매 라운드 정렬을 다시 수행하므로 전체 처리 비용이 커집니다.
+  </ComparePanel>
+</Compare>
 
 ## 추가 참고사항
 
-`heapq` 모듈은 최소 힙만 제공하므로 최대 힙 구현 시 모든 값에 음수를 적용하는 표준 관례를 따릅니다. 문제 제약 조건에서 `stones.length`가 최대 `30`이므로 정렬 기반 풀이도 통과하나, 일반적인 경우를 고려할 때 힙 접근법이 권장됩니다. 돌의 무게 차이가 `0`인 경우 힙에 값을 추가하지 않아 불필요한 연산을 방지할 수 있습니다.
+`heapq`는 최소 힙이므로 음수 변환을 사용할 때는 값을 꺼낼 때와 다시 삽입할 때 부호를 일관되게 처리해야 합니다. 또한 두 돌의 무게가 같아 충돌 결과가 0이라면 힙에 다시 넣지 않아도 됩니다.
 
 ## 출처
 
-- LeetCode: [LeetCode 1046 - Last Stone Weight](https://leetcode.com/problems/last-stone-weight/)
+- LeetCode: [1046. Last Stone Weight](https://leetcode.com/problems/last-stone-weight/)
+- Python 공식 문서: [heapq — Heap queue algorithm](https://docs.python.org/3/library/heapq.html)

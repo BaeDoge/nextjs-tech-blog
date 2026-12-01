@@ -1,63 +1,90 @@
 ---
-title: "[트러블슈팅] Pandas 컬럼 NaN 포함 시 정수형 변환 오류"
+title: "[트러블슈팅] pandas NaN 포함 컬럼의 정수형 변환 오류"
 publishedAt: "2026-12-01"
-summary: "NaN이 포함된 Pandas 컬럼을 정수형으로 변환할 때 발생하는 오류와 해결 방법을 설명합니다."
+summary: "결측값이 포함된 pandas 정수형 컬럼을 안전하게 변환하는 방법과 nullable Int64 및 float64의 차이를 설명합니다."
 tag: "Troubleshooting"
 ---
 
 ## 현상
 
-CSV 파일을 읽거나 기존 데이터프레임의 컬럼을 `int` 데이터형으로 변환하려고 하면 누락된 값으로 인해 처리가 중단됩니다. `pd.read_csv` 함수에서 `dtype` 파라미터를 지정하거나, 읽은 후 `astype` 메서드를 호출하면 오류가 발생합니다.
+CSV를 읽거나 기존 DataFrame의 컬럼을 정수형으로 변환할 때 결측값이 포함되어 있으면 형 변환 오류가 발생할 수 있습니다.
+
 ```python
-df = pd.read_csv("data.csv", dtype={"id": int})
-```
-```text
-Integer column has NA values
-```
-```python
+import pandas as pd
+
 df = pd.read_csv("data.csv")
-df[["id"]] = df[["id"]].astype(int)
+df["id"] = df["id"].astype("int64")
 ```
-```text
-Cannot convert NA to integer
-```
+
+컬럼에 결측값이 있다면 `IntCastingNaNError` 또는 정수형 변환 관련 오류가 발생할 수 있습니다.
 
 ## 원인
 
-Pandas의 기존 표준 정수형 데이터 타입은 `NaN`을 표현할 수 있는 내부 구조를 지원하지 않습니다. 데이터에 누락된 값이 존재할 경우 정수형 캐스팅은 타입 시스템의 제약으로 인해 실패합니다.
+NumPy 기반의 일반 정수형 `int64`는 `NaN`을 표현할 수 없습니다. 반면 CSV에서 결측값으로 읽힌 컬럼은 `NaN`을 포함할 수 있으므로, 해당 컬럼을 일반 정수형으로 변환하면 값의 표현 범위가 맞지 않아 오류가 발생합니다.
+
+최근 pandas에서는 결측값을 보존할 수 있는 nullable 정수 확장 타입인 `Int64`를 제공합니다. 첫 글자가 대문자인 `Int64`와 NumPy 정수 타입인 소문자 `int64`는 서로 다른 타입입니다.
+
+<Callout type="info" title="정확한 식별자 컬럼이라면">ID, 주문번호, 계좌번호처럼 정수값의 정확성이 중요한 컬럼에는 단순히 `float64`로 바꾸기보다 nullable 정수형 `Int64`를 먼저 검토하는 것이 좋습니다.</Callout>
 
 ## 해결 방법
 
-Pandas는 정수형 대신 `float` 데이터형을 사용하여 `NaN`을 자연스럽게 표현하는 것을 권장합니다. 컬럼의 데이터형을 `float64`로 변경하면 누락된 값을 포함한 전체 데이터 변환이 정상적으로 완료됩니다.
+pandas의 nullable 정수형 `Int64`를 사용하면 정수값을 유지하면서 결측값을 `pd.NA`로 표현할 수 있습니다.
+
 ```python
-df["id"] = df["id"].astype(float)
+import pandas as pd
+
+df = pd.read_csv("data.csv")
+df["id"] = df["id"].astype("Int64")
+
+print(df["id"].dtype)
 ```
-```text
-0    1.0
-1    2.0
-2    NaN
-3    4.0
-Name: id, dtype: float64
+
+CSV를 처음 읽을 때부터 데이터 타입을 지정할 수도 있습니다.
+
+```python
+df = pd.read_csv(
+    "data.csv",
+    dtype={"id": "Int64"},
+)
 ```
+
+<Steps>
+  <Step title="결측값 확인">`df["id"].isna().sum()`으로 결측값 개수를 확인합니다.</Step>
+  <Step title="nullable 정수형 변환">`astype("Int64")`로 정수값과 결측값을 함께 보존합니다.</Step>
+  <Step title="결과 검증">`df["id"].dtype`와 `df["id"].isna()`를 확인합니다.</Step>
+</Steps>
 
 ## 다른 해결 방법
 
-정수형 표현이 반드시 필요한 경우, `NaN` 값을 특정 정수 값으로 치환한 후 변환합니다. 이 경우 데이터의 누락 정보가 실제 정수 값으로 오인될 수 있으므로 주의가 필요합니다.
+계산 목적상 소수점 연산이 필요하거나 정수의 정확성을 유지할 필요가 없다면 `float64`를 사용할 수 있습니다.
+
 ```python
-df["id"] = df["id"].fillna(-1).astype(int)
+df["id"] = df["id"].astype("float64")
 ```
-```text
-0    1
-1    2
-2   -1
-3    4
-Name: id, dtype: int64
+
+결측값이 업무적으로 의미가 없고 대체값이 명확하게 정해져 있다면 `fillna`로 값을 채운 뒤 정수형으로 변환하는 방법도 있습니다.
+
+```python
+df["id"] = df["id"].fillna(-1).astype("int64")
 ```
+
+<Compare>
+  <ComparePanel title="nullable Int64" tone="good">
+    정수값을 정확히 유지하면서 결측값 `pd.NA`를 보존합니다. 식별자나 정수형 데이터에 우선 고려할 수 있습니다.
+  </ComparePanel>
+  <ComparePanel title="float64" tone="info">
+    `NaN`을 표현할 수 있지만 큰 정수는 부동소수점 표현 한계로 정확성이 손실될 수 있습니다.
+  </ComparePanel>
+  <ComparePanel title="결측값 대체" tone="neutral">
+    업무 규칙상 안전한 대체값이 있을 때만 사용합니다. `-1`이 실제 데이터로 등장할 수 있다면 잘못된 값으로 해석될 수 있습니다.
+  </ComparePanel>
+</Compare>
 
 ## 추가 참고사항
 
-정수형 컬럼에 `NaN`을 포함하려는 시도는 Pandas의 초기 타입 시스템 한계에서 기인합니다. 원문에서는 이를 Pandas의 "gotcha"로 지적하며, 누락 값을 포함한 정수형 처리를 위해 부동소수점 타입을 사용하는 것을 일반적인 해결책으로 제시합니다.
+nullable 정수형은 dtype 이름을 `"Int64"`처럼 대문자 `I`로 지정합니다. 결측값이 포함된 정수 데이터를 처리할 때는 pandas 버전과 사용 중인 연산이 extension dtype을 지원하는지도 함께 확인하는 것이 좋습니다.
 
 ## 출처
 
-- StackOverflow: [Convert Pandas column containing NaNs to dtype `int`](https://stackoverflow.com/questions/21287624/convert-pandas-column-containing-nans-to-dtype-int) — 작성자: Zhubarb(질문), Andy Hayden(답변) (CC BY-SA)
+- StackOverflow: [Convert Pandas column containing NaNs to dtype int](https://stackoverflow.com/questions/21287624/convert-pandas-column-containing-nans-to-dtype-int) (CC BY-SA)
+- pandas 공식 문서: [Nullable integer data type](https://pandas.pydata.org/docs/user_guide/integer_na.html)
