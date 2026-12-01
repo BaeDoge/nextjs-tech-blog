@@ -1,0 +1,56 @@
+---
+title: "[Troubleshooting] Keras String List One-Hot Encoding Error"
+publishedAt: "2026-12-01"
+summary: "This note explains how to resolve the integer conversion error that occurs when passing a string list directly to Keras's `to_categorical` function."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Passing a list of strings directly to Keras's `to_categorical` function causes an integer conversion error. Running the code below raises the `ValueError: invalid literal for int() with base 10: '&lt;s&gt;'` exception.
+```python
+from keras.utils import to_categorical
+
+code = ['&lt;s&gt;', 'are', 'defined', 'in', 'the']
+to_categorical(code)
+```
+
+## Cause
+
+The Keras `to_categorical` function only converts already integer-encoded data to one-hot encoding. Passing a string list directly causes an exception because the function fails to handle non-integer strings like `&lt;s&gt;` during internal forced conversion to integers.
+
+## Solution
+
+First, integer-encode the string list before passing it to `to_categorical`. Map the strings to indices using a dictionary, then pass the converted integer list to the Keras function to execute correctly.
+```python
+from keras.utils import to_categorical
+
+code = ['&lt;s&gt;', 'are', 'defined', 'in', 'the']
+integer_mapping = {x: i for i, x in enumerate(code)}
+vec = [integer_mapping[word] for word in code]
+
+to_categorical(vec)
+```
+
+## Alternative Solutions
+
+You can also use `scikit-learn`'s `LabelEncoder` to integer-encode the strings. Initialize the `LabelEncoder`, generate an integer array using the `fit_transform` method, and pass the result to `to_categorical` to achieve the same output.
+```python
+from sklearn.preprocessing import LabelEncoder
+from keras.utils import to_categorical
+import numpy as np
+
+code = np.array(['&lt;s&gt;', 'are', 'defined', 'in', 'the'])
+label_encoder = LabelEncoder()
+vec = label_encoder.fit_transform(code)
+
+to_categorical(vec)
+```
+
+## Additional Notes
+
+> **Callout** The manual mapping approach assigns indices based on the order of appearance, so data order may affect model training. `LabelEncoder` automatically converts unique strings to integers. Both methods ultimately require passing an integer array to `to_categorical`.
+
+## Sources
+
+- StackOverflow: [How can I one hot encode a list of strings with Keras?](https://stackoverflow.com/questions/56227671/how-can-i-one-hot-encode-a-list-of-strings-with-keras) — Author: Shamoon(question), C.Nivs(answer) (CC BY-SA)

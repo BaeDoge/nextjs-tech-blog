@@ -1,0 +1,56 @@
+---
+title: "[트러블슈팅] 케라스 문자열 리스트 원핫인코딩 에러"
+publishedAt: "2026-12-01"
+summary: "케라스의 to_categorical 함수에 문자열 리스트를 직접 전달할 때 발생하는 정수 변환 오류를 해결하는 방법을 정리합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+문자열로 구성된 리스트를 케라스의 `to_categorical` 함수에 직접 전달하면 정수 변환 오류가 발생합니다. 아래 코드와 같이 실행할 때 `ValueError: invalid literal for int() with base 10: '&lt;s&gt;'` 예외가 출력됩니다.
+```python
+from keras.utils import to_categorical
+
+code = ['&lt;s&gt;', 'are', 'defined', 'in', 'the']
+to_categorical(code)
+```
+
+## 원인
+
+케라스의 `to_categorical` 함수는 이미 정수로 인코딩된 데이터만 원핫 인코딩으로 변환할 수 있습니다. 문자열 리스트를 직접 입력하면 내부에서 정수형으로 강제 변환하는 과정에서 `&lt;s&gt;`와 같은 비정수 문자열을 처리하지 못해 예외가 발생합니다.
+
+## 해결 방법
+
+문자열 리스트를 먼저 정수 인코딩한 후 `to_categorical`에 전달해야 합니다. 사전 형식으로 문자열과 인덱스를 매핑한 뒤, 변환된 정수 리스트를 케라스 함수에 입력하면 정상적으로 동작합니다.
+```python
+from keras.utils import to_categorical
+
+code = ['&lt;s&gt;', 'are', 'defined', 'in', 'the']
+integer_mapping = {x: i for i, x in enumerate(code)}
+vec = [integer_mapping[word] for word in code]
+
+to_categorical(vec)
+```
+
+## 다른 해결 방법
+
+`scikit-learn`의 `LabelEncoder`를 활용하여 문자열을 정수 인코딩할 수도 있습니다. `LabelEncoder`를 초기화하고 `fit_transform` 메서드로 정수 배열을 생성한 뒤, 결과값을 `to_categorical`에 전달하면 동일한 결과를 얻을 수 있습니다.
+```python
+from sklearn.preprocessing import LabelEncoder
+from keras.utils import to_categorical
+import numpy as np
+
+code = np.array(['&lt;s&gt;', 'are', 'defined', 'in', 'the'])
+label_encoder = LabelEncoder()
+vec = label_encoder.fit_transform(code)
+
+to_categorical(vec)
+```
+
+## 추가 참고사항
+
+> **Callout** 수동 매핑 방식은 문자열의 등장 순서대로 인덱스를 할당하므로, 데이터의 순서가 모델 학습에 영향을 줄 수 있습니다. `LabelEncoder`는 고유한 문자열을 자동으로 정수화하며, 두 방법 모두 최종적으로 정수형 배열을 `to_categorical`에 전달해야 합니다.
+
+## 출처
+
+- StackOverflow: [How can I one hot encode a list of strings with Keras?](https://stackoverflow.com/questions/56227671/how-can-i-one-hot-encode-a-list-of-strings-with-keras) — 작성자: Shamoon(질문), C.Nivs(답변) (CC BY-SA)
