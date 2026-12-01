@@ -1,0 +1,43 @@
+---
+title: "[Troubleshooting] pandas Index Filtering Error"
+publishedAt: "2026-12-01"
+summary: "Resolves the \"Truth Value Ambiguous\" error that occurs when filtering a pandas DataFrame index with a list."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+An error occurs when attempting to extract rows based on whether the pandas DataFrame index values are in a list. Running the following code raises an exception:
+```python
+Filter_df = df[df.index in my_list]
+```
+The execution produces the following error message:
+```text
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all().
+```
+
+## Cause
+
+`df.index` is a pandas `Index` object with an array structure. Applying the `in` operator directly returns a boolean array of comparison results for each index element. pandas cannot interpret this array as a single truth value, resulting in an ambiguous truth value error.
+
+## Solution
+
+Use the `Index.isin()` method to explicitly check for list membership. This method returns a boolean array, making it compatible with DataFrame boolean indexing.
+```python
+Filter_df = df[df.index.isin(my_list)]
+```
+
+## Alternative Solutions
+
+You can explicitly perform label-based indexing using `df.loc`. This provides more intuitive syntax when index lookup is the primary goal.
+```python
+Filter_df = df.loc[df.index.isin(my_list)]
+```
+
+## Additional Notes
+
+`isin()` is a vectorized operation that performs efficiently even with large datasets. The `in` operator targets scalar values or standard sequences and should not be applied directly as a boolean condition within pandas structures.
+
+## Sources
+
+- StackOverflow: [Filter data frame based on index value in Python](https://stackoverflow.com/questions/53482760/filter-data-frame-based-on-index-value-in-python) — Author: RGRGRG(question), Ala Tarighati(answer) (CC BY-SA)

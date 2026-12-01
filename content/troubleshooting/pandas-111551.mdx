@@ -1,0 +1,43 @@
+---
+title: "[트러블슈팅] pandas 인덱스 필터링 오류"
+publishedAt: "2026-12-01"
+summary: "pandas DataFrame 인덱스를 리스트로 필터링할 때 발생하는 Truth Value Ambiguous 오류를 해결한다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+pandas DataFrame의 인덱스 값을 기준으로 리스트에 포함된 행만 추출하려 할 때 오류가 발생합니다. 다음 코드를 실행하면 예외가 발생합니다.
+```python
+Filter_df = df[df.index in my_list]
+```
+실행 결과로 다음 오류 메시지가 출력됩니다.
+```text
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all().
+```
+
+## 원인
+
+`df.index`는 배열 구조를 가진 pandas `Index` 객체입니다. `in` 연산자를 직접 적용하면 각 인덱스 요소에 대한 비교 결과가 부울 배열로 반환됩니다. pandas는 이 배열을 단일 참값으로 해석할 수 없으므로 애매한 참값 오류를 발생시킵니다.
+
+## 해결 방법
+
+`Index.isin()` 메서드를 사용하여 리스트 포함 여부를 명시적으로 비교합니다. 이 메서드는 부울 배열을 반환하여 데이터프레임 부울 인덱싱과 호환됩니다.
+```python
+Filter_df = df[df.index.isin(my_list)]
+```
+
+## 다른 해결 방법
+
+`df.loc`을 사용하여 레이블 기반 인덱싱을 명시적으로 수행할 수 있습니다. 인덱스 조회가 주된 목적일 때 더 직관적인 문법을 제공합니다.
+```python
+Filter_df = df.loc[df.index.isin(my_list)]
+```
+
+## 추가 참고사항
+
+`isin()`은 벡터화된 연산으로 대용량 데이터에서도 효율적으로 동작합니다. `in` 연산자는 스칼라 값이나 일반 시퀀스를 대상으로 하며 pandas 구조체 내부에서 부울 조건으로 직접 적용하지 않습니다.
+
+## 출처
+
+- StackOverflow: [Filter data frame based on index value in Python](https://stackoverflow.com/questions/53482760/filter-data-frame-based-on-index-value-in-python) — 작성자: RGRGRG(질문), Ala Tarighati(답변) (CC BY-SA)
