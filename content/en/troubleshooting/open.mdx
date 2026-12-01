@@ -1,0 +1,50 @@
+---
+title: "[Troubleshooting] open() File Read Encoding Mismatch Error"
+publishedAt: "2026-12-01"
+summary: "Explains how to resolve a UnicodeDecodeError caused by a mismatch between the default and actual file encodings when reading a file."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+The program stops due to an encoding mapping failure when reading a text file with the `open()` function.
+```python
+with open("data.txt") as f:
+    text = f.read()
+```
+Running the code produces the following error:
+```text
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x90 in position 2907500: character maps to <undefined>
+```
+This occurs on Windows when the default encoding for `open()` is set to the system (charmap), which differs from the file's actual encoding.
+
+## Cause
+
+On Windows, `open()` uses a charmap codec based on the OS locale by default. If a file is saved in UTF-8 or another encoding but the `encoding` parameter is not specified, a byte mapping failure occurs. Starting with Python 3.15, PEP 686 changes the default encoding to UTF-8, which can cause similar errors when reading cp949 files. Even with the same code and file, differing default encoding settings in the execution environment can trigger decoding failures.
+
+## Solution
+
+Specify the `encoding` parameter in the `open()` call to match the file's actual encoding.
+```python
+with open("data.txt", encoding="utf-8") as f:
+    text = f.read()
+```
+Accurately specifying the file's encoding eliminates encoding and decoding mapping errors. This is the standard solution that works regardless of Python version or operating system.
+
+## Alternative Solutions
+
+If you need to handle decoding errors without stopping execution, use the `errors` parameter.
+```python
+text = raw_bytes.decode("utf-8", errors="ignore")
+```
+`'ignore'` skips erroneous bytes, `'replace'` inserts replacement characters, and `'backslashreplace'` converts them to escape sequences. To temporarily maintain previous behavior in Python 3.15 environments, you can set the `PYTHONUTF8=0` environment variable.
+
+## Additional Notes
+
+If the file's actual encoding is unknown, it is safer to auto-detect it using the `chardet` library and apply it to the `encoding` parameter. Omitting `encoding` in the code causes behavior to vary by OS locale and Python version, so always explicitly specify the encoding for portable code. You can check the current Python environment encoding settings using the `python -c "import sys,locale; print(sys.flags.utf8_mode, locale.getpreferredencoding(False))"` command.
+
+## Sources
+
+- StackOverflow: [UnicodeDecodeError: 'charmap' codec can't decode byte X in position Y: character maps to &lt;undefined&gt;](https://stackoverflow.com/questions/9233027/unicodedecodeerror-charmap-codec-cant-decode-byte-x-in-position-y-character) — Author: Eden Crow(question), Lennart Regebro(answer) (CC BY-SA)
+- Tistory: [UnicodeDecodeError utf-8 codec can't decode byte, 파이썬 3.15 cp949 5단계 해결](https://itrainbowm.tistory.com/158) — Author: 배우고 나누고 배우고 정리하고
+- Tistory: [\[python\] UnicodeDecodeError: 'utf-8' codec can't decode byte 해결 방법](https://thxxyj.tistory.com/28) — Author: 기록하는습관을기르자
