@@ -15,10 +15,10 @@ const CATEGORY_BY_TAG = new Map([
 ]);
 
 const TITLE_RULES = [
-  { category: "algorithm", pattern: /^\\[(?:코딩테스트|알고리즘|coding test|algorithm)\]/i },
-  { category: "troubleshooting", pattern: /^\\[(?:트러블슈팅|troubleshooting)\]/i },
-  { category: "paper", pattern: /^\\[(?:논문리뷰|논문 리뷰|paper review)\]/i },
-  { category: "opensource", pattern: /^\\[(?:오픈소스 분석|open source analysis)\]/i },
+  { category: "algorithm", pattern: /^\[(?:코딩테스트|알고리즘|coding test|algorithm)\]/i },
+  { category: "troubleshooting", pattern: /^\[(?:트러블슈팅|troubleshooting)\]/i },
+  { category: "paper", pattern: /^\[(?:논문리뷰|논문 리뷰|paper review)\]/i },
+  { category: "opensource", pattern: /^\[(?:오픈소스 분석|open source analysis)\]/i },
 ];
 
 const categories = ["algorithm", "troubleshooting", "paper", "opensource"];
