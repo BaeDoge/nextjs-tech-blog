@@ -1,0 +1,61 @@
+---
+title: "[Troubleshooting] Django Migration id Field Integer Conversion Error"
+publishedAt: "2026-12-01"
+summary: "Resolve an issue where integer conversion fails during Django migration because a string default value is assigned to the id field."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+A `ValueError` occurs when running Django migrations. Specifically, string conversion fails when `int(value)` is called inside the `get_prep_value` method in `django/db/models/fields/__init__.py`. The error is output during the application of the `ccapp.0009_auto_20191207_2148` migration.
+```python
+value = 'Processing'
+int(value)
+```
+```text
+ValueError: invalid literal for int() with base 10: 'Processing'
+...
+File "/.../django/db/models/fields/__init__.py", line 1768, in get_prep_value
+    return int(value)
+```
+
+## Cause
+
+This happens because a string `'Processing'` was set as the `default` value for an integer field in the migration file. When applying migrations, Django attempts to convert the field's initial value to an integer type to apply it to the database. If a string is passed, the default integer conversion function fails.
+
+## Solution
+
+Open the migration file directly and change the type of the `default` parameter from a string to an integer. After making the change, re-running the migration will apply it successfully without errors.
+```python
+# Before modifying field definition in migration file
+migrations.AddField(
+    model_name='ccapp',
+    name='id',
+    field=models.IntegerField(default='Processing'),
+)
+
+# After modifying field definition in migration file
+migrations.AddField(
+    model_name='ccapp',
+    name='id',
+    field=models.IntegerField(default=0),
+)
+```
+```text
+Operations to perform:
+  Apply all migrations: ...
+Running migrations:
+  Applying ccapp.0009_auto_20191207_2148... OK
+```
+
+## Alternative Solutions
+
+Modify the `default` value of the field to an integer in `models.py`, then run `python manage.py makemigrations` to generate a new migration file. Deleting and regenerating existing migration files can affect existing data dependencies, so apply this approach with caution.
+
+## Additional Notes
+
+Django integer fields (`IntegerField`, `AutoField`, etc.) must always have an integer or `None` as their default value. When editing migration files directly, it is recommended to clearly record the change history in your version control system.
+
+## Sources
+
+- StackOverflow: [ValueError: Field 'id' expected a number but got 'Processing'](https://stackoverflow.com/questions/59266635/valueerror-field-id-expected-a-number-but-got-processing) — Author: srvqaqa(question), srvqaqa(answer) (CC BY-SA)

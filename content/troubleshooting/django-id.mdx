@@ -1,0 +1,61 @@
+---
+title: "[트러블슈팅] Django 마이그레이션 시 id 필드 정수 변환 오류"
+publishedAt: "2026-12-01"
+summary: "Django 마이그레이션 실행 중 id 필드에 문자열 기본값이 할당되어 정수 변환이 실패하는 문제를 해결한다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+Django 마이그레이션 실행 시 `ValueError`가 발생한다. 구체적으로 `django/db/models/fields/__init__.py` 내부의 `get_prep_value` 메서드에서 `int(value)` 호출 시 문자열 변환이 실패한다. 오류는 `ccapp.0009_auto_20191207_2148` 마이그레이션 적용 단계에서 출력된다.
+```python
+value = 'Processing'
+int(value)
+```
+```text
+ValueError: invalid literal for int() with base 10: 'Processing'
+...
+File "/.../django/db/models/fields/__init__.py", line 1768, in get_prep_value
+    return int(value)
+```
+
+## 원인
+
+마이그레이션 파일에서 정수형 필드에 문자열 `'Processing'`을 `default` 값으로 설정했기 때문이다. Django는 마이그레이션 적용 시 필드 초기값을 데이터베이스에 적용하기 위해 정수 타입으로 변환하려고 시도하며, 이때 문자열이 전달되면 기본 정수 변환 함수가 실패한다.
+
+## 해결 방법
+
+해당 마이그레이션 파일을 직접 열어 `default` 매개변수의 타입을 문자열에서 정수로 변경한다. 변경 후 마이그레이션을 다시 실행하면 오류 없이 정상적으로 적용된다.
+```python
+# migration 파일 내 필드 정의 수정 전
+migrations.AddField(
+    model_name='ccapp',
+    name='id',
+    field=models.IntegerField(default='Processing'),
+)
+
+# migration 파일 내 필드 정의 수정 후
+migrations.AddField(
+    model_name='ccapp',
+    name='id',
+    field=models.IntegerField(default=0),
+)
+```
+```text
+Operations to perform:
+  Apply all migrations: ...
+Running migrations:
+  Applying ccapp.0009_auto_20191207_2148... OK
+```
+
+## 다른 해결 방법
+
+`models.py`에서 해당 필드의 `default` 값을 정수로 수정한 후, `python manage.py makemigrations` 명령을 실행하여 새로운 마이그레이션 파일을 생성한다. 기존 마이그레이션 파일을 삭제하고 재생성하는 방식은 기존 데이터 의존성에 영향을 줄 수 있으므로 신중하게 적용해야 한다.
+
+## 추가 참고사항
+
+Django의 정수형 필드(`IntegerField`, `AutoField` 등)에는 반드시 정수 또는 `None`을 기본값으로 지정해야 한다. 마이그레이션 파일을 직접 수정할 경우 버전 관리 시스템에서 변경 이력을 명확히 기록하는 것이 권장된다.
+
+## 출처
+
+- StackOverflow: [ValueError: Field 'id' expected a number but got 'Processing'](https://stackoverflow.com/questions/59266635/valueerror-field-id-expected-a-number-but-got-processing) — 작성자: srvqaqa(질문), srvqaqa(답변) (CC BY-SA)
