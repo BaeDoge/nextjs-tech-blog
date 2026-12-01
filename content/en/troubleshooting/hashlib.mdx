@@ -1,0 +1,55 @@
+---
+title: "[Troubleshooting] Resolving hashlib Unicode Encoding Error"
+publishedAt: "2026-12-01"
+summary: "This guide explains how to resolve the encoding type error that occurs when passing strings from text files directly to a hash object in Python 3."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+In Python 3, calling `hashlib.md5().update(line)` after reading a file in text mode (`"r"`) with `open()` raises a `TypeError`. The following minimal code reproduces the error:
+```python
+import hashlib
+
+m = hashlib.md5()
+line = "test_string\n"
+m.update(line)
+```
+```text
+Traceback (most recent call last):
+  File "script.py", line 5, in <module>
+    m.update(line)
+TypeError: Unicode-objects must be encoded before hashing
+```
+
+## Cause
+
+The `hashlib` module in Python 3 requires the hashing target to be of type `bytes`. Opening a file in text mode (`"r"`) or using strings creates `str` (Unicode) objects. Passing these directly to the `update()` method causes a type mismatch exception.
+
+## Solution
+
+Specify the `encoding` argument when opening the file, or encode the string to `bytes` before updating the hash. Specifying the encoding ensures data is passed as the `bytes` type expected by `hashlib`.
+```python
+wordlistfile = open(wordlist, "r", encoding='utf-8')
+```
+```python
+m.update(line.encode('utf-8'))
+```
+
+## Alternative Solutions
+
+Opening the file in binary mode (`"rb"`) makes `line` a `bytes` object, which is compatible with `hashlib`. In this case, use byte literals when removing line breaks.
+```python
+wordlistfile = open(wordlist, "rb")
+for line in wordlistfile:
+    line = line.replace(b"\n", b"")
+    m.update(line)
+```
+
+## Additional Notes
+
+`hashlib.md5().hexdigest()` returns a `str` type, so verify type matching in hash comparison logic when using binary mode. `'abc' != b'abc'`. Using `line.strip()` is more stable than `line.replace("\n", "")` for both `str` and `bytes`. Since the target hash file is compared against `hexdigest()` output, opening it in text mode (`"r"`) is appropriate.
+
+## Sources
+
+- StackOverflow: [How to correct TypeError: Unicode-objects must be encoded before hashing?](https://stackoverflow.com/questions/7585307/how-to-correct-typeerror-unicode-objects-must-be-encoded-before-hashing) — Author: JohnnyFromBF(question), cwallenpoole(answer) (CC BY-SA)

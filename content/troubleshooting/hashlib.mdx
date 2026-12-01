@@ -1,0 +1,55 @@
+---
+title: "[트러블슈팅] hashlib 유니코드 인코딩 오류 해결"
+publishedAt: "2026-12-01"
+summary: "Python 3에서 텍스트 파일의 문자열을 해시 객체에 직접 전달할 때 발생하는 인코딩 타입 오류를 해결하는 방법입니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+Python 3 환경에서 `open()`으로 파일을 텍스트 모드(`"r"`)로 읽은 후, `hashlib.md5().update(line)`를 호출하면 `TypeError`가 발생합니다. 아래는 오류를 재현하는 최소 코드입니다.
+```python
+import hashlib
+
+m = hashlib.md5()
+line = "test_string\n"
+m.update(line)
+```
+```text
+Traceback (most recent call last):
+  File "script.py", line 5, in <module>
+    m.update(line)
+TypeError: Unicode-objects must be encoded before hashing
+```
+
+## 원인
+
+Python 3의 `hashlib` 모듈은 해싱 대상이 `bytes` 타입이어야 합니다. 텍스트 모드(`"r"`)로 파일을 열거나 문자열을 사용할 경우 `str`(유니코드) 객체가 생성되므로, 이를 `update()` 메서드에 직접 전달하면 타입 불일치로 인해 예외가 발생합니다.
+
+## 해결 방법
+
+파일 열 때 `encoding` 인자를 명시하거나, 해시 업데이트 전 문자열을 `bytes`로 인코딩합니다. 인코딩을 지정하면 `hashlib`가 예상한 `bytes` 타입으로 데이터를 전달할 수 있습니다.
+```python
+wordlistfile = open(wordlist, "r", encoding='utf-8')
+```
+```python
+m.update(line.encode('utf-8'))
+```
+
+## 다른 해결 방법
+
+파일 열 때 바이너리 모드(`"rb"`)를 사용하면 `line`이 `bytes` 객체가 되며 `hashlib`와 호환됩니다. 이 경우 줄바꿈 제거 시 바이트 리터럴을 사용합니다.
+```python
+wordlistfile = open(wordlist, "rb")
+for line in wordlistfile:
+    line = line.replace(b"\n", b"")
+    m.update(line)
+```
+
+## 추가 참고사항
+
+`hashlib.md5().hexdigest()`는 `str` 타입을 반환하므로, 바이너리 모드 사용 시 해시 비교 로직에서 타입 일치를 확인해야 합니다. `'abc' != b'abc'`입니다. 줄바꿈 제거는 `line.replace("\n", "")`보다 `line.strip()`를 사용하는 것이 `str`과 `bytes` 모두에서 안정적입니다. 비교 대상인 해시 파일은 `hexdigest()` 출력값과 비교하므로 텍스트 모드(`"r"`)로 여는 것이 적절합니다.
+
+## 출처
+
+- StackOverflow: [How to correct TypeError: Unicode-objects must be encoded before hashing?](https://stackoverflow.com/questions/7585307/how-to-correct-typeerror-unicode-objects-must-be-encoded-before-hashing) — 작성자: JohnnyFromBF(질문), cwallenpoole(답변) (CC BY-SA)
