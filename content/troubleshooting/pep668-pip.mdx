@@ -1,58 +1,86 @@
 ---
-title: "[트러블슈팅] PEP668 외부 관리 환경 pip 설치 오류"
+title: "[트러블슈팅] PEP 668 외부 관리 환경 pip 설치 오류"
 publishedAt: "2026-12-01"
-summary: "Debian 기반 Linux 배포판에서 PEP 668 정책으로 인한 pip 사용자 패키지 설치 차단 현상과 pyenv를 이용한 격리 환경 구성 방법을 정리합니다."
+summary: "Debian·Ubuntu 계열의 외부 관리 Python 환경에서 pip 설치가 차단될 때 가상환경과 pipx로 해결하는 방법을 정리합니다."
 tag: "Troubleshooting"
 ---
 
 ## 현상
 
-Ubuntu 24.04 환경에서 `pip install --user` 명령 실행 시 설치가 즉시 차단됩니다. 시스템 Python의 패키지 관리 경로를 확인하면 외부 관리 정책이 적용되어 있음을 확인할 수 있습니다.
+Ubuntu 등 Debian 계열 Linux에서 시스템 Python에 `pip install` 또는 `pip install --user`를 실행하면 설치가 차단되고 `externally-managed-environment` 오류가 발생할 수 있습니다.
+
 ```bash
-pip install setuptools --user
+python3 -m pip install --user requests
 ```
+
+대표적인 오류 메시지는 다음과 같습니다.
+
 ```text
 error: externally-managed-environment
-× This environment is externally managed
-╰─> To install Python packages system-wide, try apt install
-    python3-xyz, where xyz is the package you are trying to
-    install.
+This environment is externally managed
 ```
-```python
-import site
-print(site.getusersitepackages())
-```
-```text
-/home/username/.local/lib/python3.11/site-packages
-```
+
+<Callout type="warning" title="주의">오류를 우회하기 위해 `--break-system-packages`를 바로 사용하지 마세요. 배포판이 관리하는 Python 패키지와 시스템 도구 사이에 충돌을 만들 수 있습니다.</Callout>
 
 ## 원인
 
-Debian 및 Ubuntu 계열 배포판이 PEP 668을 적용하여 시스템 Python 패키지와 사용자 설치 패키지 간의 충돌을 방지하고 있습니다. `pip`는 기본 설정에서 `--user` 및 전역 설치를 차단하며, 운영체제와 Python 설치를 보호하기 위해 외부 관리 환경임을 알립니다.
+PEP 668은 운영체제 패키지 관리자가 관리하는 Python 환경에 pip가 임의로 패키지를 설치해 시스템 패키지와 충돌하는 상황을 줄이기 위한 규칙입니다. 외부 관리 환경으로 표시된 Python에서는 기본적으로 시스템 영역을 변경하는 pip 설치가 제한됩니다.
+
+패키지를 설치하려는 목적에 따라 가상환경 또는 애플리케이션 격리 도구를 사용하는 것이 올바른 해결 방법입니다.
 
 ## 해결 방법
 
-`pyenv`, `conda`, `miniforge`와 같은 서드파티 도구를 사용하여 시스템 Python과 분리된 독립적인 Python 환경을 구축합니다. `pyenv`를 설치하면 시스템 `pip` 경로와 별개로 `~/.pyenv/shims/pip` 경로가 우선 실행되어 기존과 동일한 `pip install` 명령을 안전하게 사용할 수 있습니다.
+프로젝트에서 사용할 라이브러리를 설치하려면 `venv`로 프로젝트 전용 가상환경을 만드는 방법을 권장합니다.
+
 ```bash
-pyenv install 3.11.5
-pyenv global 3.11.5
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install requests
 ```
-```python
-import sys
-print(sys.executable)
-```
-```text
-/home/john/.pyenv/versions/3.11.5/bin/python
+
+<Steps>
+  <Step title="가상환경 생성">프로젝트 루트에서 `python3 -m venv .venv`를 실행합니다.</Step>
+  <Step title="가상환경 활성화">Linux/macOS에서는 `source .venv/bin/activate`를 실행합니다.</Step>
+  <Step title="패키지 설치">활성화된 환경에서 `python -m pip install <package>`를 사용합니다.</Step>
+  <Step title="실행 경로 확인">`python -c "import sys; print(sys.executable)"`로 .venv 내부 Python이 선택됐는지 확인합니다.</Step>
+</Steps>
+
+Windows PowerShell에서는 다음 명령으로 가상환경을 활성화할 수 있습니다.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install requests
 ```
 
 ## 다른 해결 방법
 
-`python3 -m venv` 명령으로 프로젝트 단위 가상 환경을 생성하여 사용할 수 있습니다. 애플리케이션 단위로 패키지를 설치하려면 `pipx` 명령을 활용하여 격리된 환경을 자동으로 관리할 수 있습니다.
+설치 목적에 따라 도구를 구분하면 환경을 더 깔끔하게 유지할 수 있습니다.
+
+<Compare>
+  <ComparePanel title="venv" tone="good">
+    **프로젝트 라이브러리**
+
+    프로젝트별로 독립된 패키지 환경을 만들 때 적합합니다. Python 표준 라이브러리만으로 사용할 수 있습니다.
+  </ComparePanel>
+  <ComparePanel title="pipx" tone="info">
+    **CLI 애플리케이션**
+
+    `black`, `ruff` 같은 Python 기반 명령행 도구를 각각 격리된 환경에 설치할 때 적합합니다.
+  </ComparePanel>
+  <ComparePanel title="pyenv" tone="neutral">
+    **Python 버전 관리**
+
+    프로젝트나 사용자별로 Python 인터프리터 버전을 전환해야 할 때 사용합니다. 패키지 격리는 여전히 venv 등으로 구성합니다.
+  </ComparePanel>
+</Compare>
 
 ## 추가 참고사항
 
-`--break-system-packages` 옵션은 시스템 Python 설치를 손상시킬 수 있으므로 권장되지 않습니다. PEP 668은 Debian 기반 Linux 배포판의 기본 `pip` 동작에 적용됩니다. 개발 환경 구성 시 시스템 Python과 사용자 Python 경로를 명확히 분리하는 것이 유지보수에 유리합니다.
+가상환경 안에서는 `python -m pip`를 사용하면 현재 선택된 인터프리터와 pip의 연결을 명확히 할 수 있습니다. 가상환경을 비활성화하려면 `deactivate`를 실행하면 됩니다.
+
+`--break-system-packages`는 배포판이 관리하는 영역을 변경할 수 있는 예외 옵션입니다. 필요한 사유와 영향 범위를 충분히 확인하지 않았다면 프로젝트 가상환경을 사용하는 편이 안전합니다.
 
 ## 출처
 
-- StackOverflow: [What's the correct way to use user local python environment under PEP668?](https://stackoverflow.com/questions/77676556/whats-the-correct-way-to-use-user-local-python-environment-under-pep668) — 작성자: PaleNeutron(질문), PaleNeutron(답변) (CC BY-SA)
+- StackOverflow: [What's the correct way to use user local python environment under PEP668?](https://stackoverflow.com/questions/77676556/whats-the-correct-way-to-use-user-local-python-environment-under-pep668) — 작성자: PaleNeutron(질문 및 답변) (CC BY-SA)
+- Python Packaging User Guide: [Externally Managed Environments](https://packaging.python.org/en/latest/specifications/externally-managed-environments/)

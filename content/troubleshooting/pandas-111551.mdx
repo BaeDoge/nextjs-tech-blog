@@ -1,43 +1,85 @@
 ---
-title: "[트러블슈팅] pandas 인덱스 필터링 오류"
+title: "[트러블슈팅] pandas Index 리스트 포함 여부 필터링 오류"
 publishedAt: "2026-12-01"
-summary: "pandas DataFrame 인덱스를 리스트로 필터링할 때 발생하는 Truth Value Ambiguous 오류를 해결한다."
+summary: "DataFrame의 인덱스를 리스트에 포함된 값으로 필터링할 때 발생하는 참값 모호성 오류를 Index.isin으로 해결합니다."
 tag: "Troubleshooting"
 ---
 
 ## 현상
 
-pandas DataFrame의 인덱스 값을 기준으로 리스트에 포함된 행만 추출하려 할 때 오류가 발생합니다. 다음 코드를 실행하면 예외가 발생합니다.
+DataFrame의 인덱스 중 특정 리스트에 포함된 값만 남기려고 아래처럼 작성하면 `ValueError`가 발생할 수 있습니다.
+
 ```python
-Filter_df = df[df.index in my_list]
+filtered_df = df[df.index in my_list]
 ```
-실행 결과로 다음 오류 메시지가 출력됩니다.
+
+오류 메시지는 다음과 같습니다.
+
 ```text
-ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all().
+ValueError: The truth value of an array with more than one element is ambiguous.
+Use a.any() or a.all()
 ```
 
 ## 원인
 
-`df.index`는 배열 구조를 가진 pandas `Index` 객체입니다. `in` 연산자를 직접 적용하면 각 인덱스 요소에 대한 비교 결과가 부울 배열로 반환됩니다. pandas는 이 배열을 단일 참값으로 해석할 수 없으므로 애매한 참값 오류를 발생시킵니다.
+`in`은 일반적으로 컨테이너 안에 특정 객체가 있는지 확인하는 단일 참·거짓 연산입니다. 하지만 위 식에서는 리스트의 각 원소와 배열 구조를 가진 `df.index`를 비교하는 과정에서 여러 값의 비교 결과가 만들어질 수 있습니다.
+
+Python은 이 결과를 하나의 참·거짓으로 판단해야 하지만, 여러 원소를 가진 배열은 어떤 기준으로 참이라고 해석해야 하는지 알 수 없습니다. 따라서 pandas의 인덱스 포함 여부를 검사할 때는 단일 값의 멤버십 연산 대신 벡터화된 메서드를 사용해야 합니다.
 
 ## 해결 방법
 
-`Index.isin()` 메서드를 사용하여 리스트 포함 여부를 명시적으로 비교합니다. 이 메서드는 부울 배열을 반환하여 데이터프레임 부울 인덱싱과 호환됩니다.
+`Index.isin()`은 각 인덱스 값이 전달한 리스트에 포함되는지 검사하고, 행과 길이가 일치하는 Boolean 배열을 반환합니다. 이 결과를 DataFrame의 불리언 인덱싱에 적용하면 됩니다.
+
 ```python
-Filter_df = df[df.index.isin(my_list)]
+import pandas as pd
+
+df = pd.DataFrame(
+    {"name": ["Kim", "Lee", "Park", "Choi"]},
+    index=[101, 102, 103, 104],
+)
+
+my_list = [101, 103]
+mask = df.index.isin(my_list)
+filtered_df = df.loc[mask]
+
+print(filtered_df)
 ```
+
+```text
+      name
+101    Kim
+103   Park
+```
+
+<Callout type="success" title="권장 패턴">`df.loc[df.index.isin(my_list)]`처럼 작성하면 인덱스 레이블 기준의 필터링 의도를 코드에서 바로 확인할 수 있습니다.</Callout>
 
 ## 다른 해결 방법
 
-`df.loc`을 사용하여 레이블 기반 인덱싱을 명시적으로 수행할 수 있습니다. 인덱스 조회가 주된 목적일 때 더 직관적인 문법을 제공합니다.
+필터링 대상이 인덱스가 아니라 일반 컬럼이라면 `Series.isin()`을 사용하면 됩니다. 예를 들어 `status` 컬럼 값이 목록에 포함된 행만 추출할 수 있습니다.
+
 ```python
-Filter_df = df.loc[df.index.isin(my_list)]
+allowed_status = ["active", "pending"]
+filtered_df = df.loc[df["status"].isin(allowed_status)]
 ```
+
+<Compare>
+  <ComparePanel title="잘못된 패턴" tone="bad">
+    `df.index in my_list`
+
+    인덱스 객체 전체를 일반 `in` 멤버십 식에 넣어 행별 불리언 마스크를 만들 수 없습니다.
+  </ComparePanel>
+  <ComparePanel title="올바른 패턴" tone="good">
+    `df.index.isin(my_list)`
+
+    인덱스의 각 원소를 비교한 Boolean 마스크를 반환하므로 행 필터링에 사용할 수 있습니다.
+  </ComparePanel>
+</Compare>
 
 ## 추가 참고사항
 
-`isin()`은 벡터화된 연산으로 대용량 데이터에서도 효율적으로 동작합니다. `in` 연산자는 스칼라 값이나 일반 시퀀스를 대상으로 하며 pandas 구조체 내부에서 부울 조건으로 직접 적용하지 않습니다.
+`Index.isin`의 결과는 DataFrame의 행 순서에 맞춰 정렬된 마스크입니다. 인덱스 레이블을 기준으로 조회하려는 경우 `loc`을 사용하고, 정수 위치를 기준으로 조회하려는 경우에는 `iloc`을 사용해야 합니다.
 
 ## 출처
 
 - StackOverflow: [Filter data frame based on index value in Python](https://stackoverflow.com/questions/53482760/filter-data-frame-based-on-index-value-in-python) — 작성자: RGRGRG(질문), Ala Tarighati(답변) (CC BY-SA)
+- pandas 공식 문서: [Index.isin](https://pandas.pydata.org/docs/reference/api/pandas.Index.isin.html)
