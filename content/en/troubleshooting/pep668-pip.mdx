@@ -1,0 +1,58 @@
+---
+title: "[Troubleshooting] PEP 668 Externally Managed Environment pip Installation Error"
+publishedAt: "2026-12-01"
+summary: "Summarizes the pip user package installation block caused by the PEP 668 policy on Debian-based Linux distributions and how to set up an isolated environment using pyenv."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Running `pip install --user` on Ubuntu 24.04 immediately blocks the installation. Checking the system Python package management path confirms that the external management policy is applied.
+```bash
+pip install setuptools --user
+```
+```text
+error: externally-managed-environment
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+```
+```python
+import site
+print(site.getusersitepackages())
+```
+```text
+/home/username/.local/lib/python3.11/site-packages
+```
+
+## Cause
+
+Debian and Ubuntu-based distributions apply PEP 668 to prevent conflicts between system Python packages and user-installed packages. By default, `pip` blocks `--user` and global installations, notifying users of the externally managed environment to protect the OS and Python installation.
+
+## Solution
+
+Use third-party tools like `pyenv`, `conda`, or `miniforge` to build an isolated Python environment separate from the system Python. Installing `pyenv` prioritizes the `~/.pyenv/shims/pip` path over the system `pip` path, allowing you to safely use the standard `pip install` command.
+```bash
+pyenv install 3.11.5
+pyenv global 3.11.5
+```
+```python
+import sys
+print(sys.executable)
+```
+```text
+/home/john/.pyenv/versions/3.11.5/bin/python
+```
+
+## Alternative Solutions
+
+You can create and use project-level virtual environments using the `python3 -m venv` command. To install packages per application, use the `pipx` command to automatically manage isolated environments.
+
+## Additional Notes
+
+The `--break-system-packages` option is not recommended as it may damage the system Python installation. PEP 668 applies to the default `pip` behavior on Debian-based Linux distributions. Clearly separating system Python and user Python paths during development environment setup is beneficial for maintenance.
+
+## Sources
+
+- StackOverflow: [What's the correct way to use user local python environment under PEP668?](https://stackoverflow.com/questions/77676556/whats-the-correct-way-to-use-user-local-python-environment-under-pep668) — Author: PaleNeutron(question), PaleNeutron(answer) (CC BY-SA)

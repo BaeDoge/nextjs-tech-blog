@@ -1,0 +1,58 @@
+---
+title: "[트러블슈팅] PEP668 외부 관리 환경 pip 설치 오류"
+publishedAt: "2026-12-01"
+summary: "Debian 기반 Linux 배포판에서 PEP 668 정책으로 인한 pip 사용자 패키지 설치 차단 현상과 pyenv를 이용한 격리 환경 구성 방법을 정리합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+Ubuntu 24.04 환경에서 `pip install --user` 명령 실행 시 설치가 즉시 차단됩니다. 시스템 Python의 패키지 관리 경로를 확인하면 외부 관리 정책이 적용되어 있음을 확인할 수 있습니다.
+```bash
+pip install setuptools --user
+```
+```text
+error: externally-managed-environment
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+```
+```python
+import site
+print(site.getusersitepackages())
+```
+```text
+/home/username/.local/lib/python3.11/site-packages
+```
+
+## 원인
+
+Debian 및 Ubuntu 계열 배포판이 PEP 668을 적용하여 시스템 Python 패키지와 사용자 설치 패키지 간의 충돌을 방지하고 있습니다. `pip`는 기본 설정에서 `--user` 및 전역 설치를 차단하며, 운영체제와 Python 설치를 보호하기 위해 외부 관리 환경임을 알립니다.
+
+## 해결 방법
+
+`pyenv`, `conda`, `miniforge`와 같은 서드파티 도구를 사용하여 시스템 Python과 분리된 독립적인 Python 환경을 구축합니다. `pyenv`를 설치하면 시스템 `pip` 경로와 별개로 `~/.pyenv/shims/pip` 경로가 우선 실행되어 기존과 동일한 `pip install` 명령을 안전하게 사용할 수 있습니다.
+```bash
+pyenv install 3.11.5
+pyenv global 3.11.5
+```
+```python
+import sys
+print(sys.executable)
+```
+```text
+/home/john/.pyenv/versions/3.11.5/bin/python
+```
+
+## 다른 해결 방법
+
+`python3 -m venv` 명령으로 프로젝트 단위 가상 환경을 생성하여 사용할 수 있습니다. 애플리케이션 단위로 패키지를 설치하려면 `pipx` 명령을 활용하여 격리된 환경을 자동으로 관리할 수 있습니다.
+
+## 추가 참고사항
+
+`--break-system-packages` 옵션은 시스템 Python 설치를 손상시킬 수 있으므로 권장되지 않습니다. PEP 668은 Debian 기반 Linux 배포판의 기본 `pip` 동작에 적용됩니다. 개발 환경 구성 시 시스템 Python과 사용자 Python 경로를 명확히 분리하는 것이 유지보수에 유리합니다.
+
+## 출처
+
+- StackOverflow: [What's the correct way to use user local python environment under PEP668?](https://stackoverflow.com/questions/77676556/whats-the-correct-way-to-use-user-local-python-environment-under-pep668) — 작성자: PaleNeutron(질문), PaleNeutron(답변) (CC BY-SA)
