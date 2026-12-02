@@ -1,0 +1,112 @@
+---
+title: "[Coding Test] ..."
+publishedAt: "2026-12-02"
+summary: "one sentence"
+tag: "Algorithm"
+---
+
+## Problem
+
+A 2D grid of size `row x col` is given, where 0 represents water and 1 represents land. Grid cells are connected horizontally and vertically, and the entire grid is surrounded by water. There is exactly one island, and any internal lakes are not connected to the outside water. Since each cell is a square with a side length of 1, calculate and return the total perimeter of the island. The number of rows and columns is at most 100, and cell values are either 0 or 1.
+
+<Callout type="tip" title="Input/Output Characteristics">
+The input grid always contains a single connected land area, and the grid boundaries are always water. The return value represents the integer perimeter length.
+</Callout>
+
+## Approach
+
+Each land cell initially has 4 sides. When two land cells are adjacent horizontally or vertically, the shared edge pair is excluded from the perimeter, so you only need to account for **shared edges between neighboring cells** exactly once. The total perimeter can be calculated by subtracting twice the number of adjacent land pairs from four times the number of land cells.
+
+<StatGrid>
+<Stat value="O(R x C)" label="Time Complexity" detail="Single pass proportional to grid size"></Stat>
+<Stat value="O(1)" label="Space Complexity" detail="No additional memory used"></Stat>
+</StatGrid>
+
+This approach does not use additional space for recursive calls or visitation tracking, efficiently determining adjacency using only index access.
+
+## Solution
+
+Iterate through the grid and add 4 to the base perimeter whenever a land cell is found. If both the cell above and the cell to the left are land, subtract 2 for each to account for the **shared edges**. Repeating this process yields an accurate perimeter without double-counting.
+
+```python
+from typing import List
+
+def islandPerimeter(grid: List[List[int]]) -> int:
+    perimeter = 0
+    rows = len(grid)
+    cols = len(grid[0])
+    
+    for i in range(rows):
+        for j in range(cols):
+            if grid[i][j] == 1:
+                perimeter += 4
+                if i > 0 and grid[i - 1][j] == 1:
+                    perimeter -= 2
+                if j > 0 and grid[i][j - 1] == 1:
+                    perimeter -= 2
+                    
+    return perimeter
+```
+
+This code iterates through the entire grid once, resulting in a time complexity of O(R x C). It does not use additional arrays or recursive stacks, so the space complexity is O(1).
+
+## Alternative Approaches
+
+Depth-First Search (DFS) can be used to visit all land cells of the island and calculate the perimeter. Check the four directions (up, down, left, right) of the current cell and count the **number of exposed edges** facing water or the grid boundary, then sum them up. This method naturally accumulates the count of exposed edges while traversing all adjacent land cells.
+
+<Compare>
+<ComparePanel title="Iterative Approach" tone="good">
+No additional space is used and there is no recursive overhead. Index operations handle adjacency, guaranteeing constant time complexity and minimal memory usage.
+</ComparePanel>
+<ComparePanel title="DFS/BFS Approach" tone="neutral">
+Requires a recursive call stack or visited array, which can increase space complexity to O(R x C). Function call overhead exists, but it is useful for learning graph traversal logic.
+</ComparePanel>
+</Compare>
+
+```python
+from typing import List
+
+def islandPerimeter_dfs(grid: List[List[int]]) -> int:
+    rows = len(grid)
+    cols = len(grid[0])
+    visited = set()
+    
+    def dfs(r: int, c: int) -> int:
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:
+            return 1
+        if (r, c) in visited:
+            return 0
+            
+        visited.add((r, c))
+        perimeter = 0
+        perimeter += dfs(r + 1, c)
+        perimeter += dfs(r - 1, c)
+        perimeter += dfs(r, c + 1)
+        perimeter += dfs(r, c - 1)
+        return perimeter
+    
+    for i in range(rows):
+        for j in range(cols):
+            if grid[i][j] == 1:
+                return dfs(i, j)
+    return 0
+```
+
+The DFS implementation returns 1 whenever it encounters a grid boundary or a water cell, counting an exposed edge. Due to recursive depth and visited set management, the space complexity is O(R x C), and the time complexity is O(R x C).
+
+## Additional Notes
+
+<Checklist>
+- [ ] A 1x1 grid input correctly returns a base perimeter of 4.
+- [ ] Checking only the top and left neighbors ensures each shared edge is subtracted exactly once.
+- [ ] The algorithm functions identically regardless of internal lake constraints, as it does not consider external connectivity.
+- [ ] With grid sizes up to 100x100, both methods perform well enough for real-time processing.
+</Checklist>
+
+<Callout type="warning" title="Preventing Mistakes">
+Checking both bottom and right neighbors will subtract each shared edge twice, causing errors. You must check only one direction or clearly distinguish the DFS recursive conditions.
+</Callout>
+
+## Sources
+
+- LeetCode: [LeetCode 463 - Island Perimeter](https://leetcode.com/problems/island-perimeter/)

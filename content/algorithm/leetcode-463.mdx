@@ -1,0 +1,112 @@
+---
+title: "[코딩테스트] LeetCode 463 섬의 둘레 계산"
+publishedAt: "2026-12-02"
+summary: "이차원 격자에서 육지 셀의 인접 관계를 분석하여 섬의 전체 둘레를 구하는 알고리즘을 설명합니다."
+tag: "Algorithm"
+---
+
+## 문제
+
+0은 물, 1은 육지를 나타내는 `row x col` 크기의 이차원 격자가 주어집니다. 격자 셀은 상하좌우로 연결되며 격자 전체는 물로 둘러싸여 있습니다. 정확히 하나의 섬이 존재하며, 섬 내부 호수는 외부 물과 연결되지 않습니다. 각 셀은 한 변의 길이가 1인 정사각형이므로 섬의 전체 둘레를 계산하여 반환해야 합니다. 행과 열의 길이는 100 이하이며 셀 값은 0 또는 1입니다.
+
+<Callout type="tip" title="입출력 특성">
+입력 격자는 반드시 단일 연결된 육지 영역을 포함하며, 격자 경계는 항상 물입니다. 반환값은 정수형 둘레 길이를 나타냅니다.
+</Callout>
+
+## 접근 방법
+
+각 육지 셀은 기본으로 4개의 변을 가집니다. 두 육지 셀이 상하좌우로 인접할 경우 공유하는 변 한 쌍이 둘레에서 제외되므로, **이웃 셀 간 공유 변**을 정확히 한 번만 처리하면 됩니다. 전체 둘레는 육지 셀 개수에 4를 곱한 값에서 인접한 육지 쌍 수에 2를 곱한 값을 차감하여 구할 수 있습니다.
+
+<StatGrid>
+<Stat value="O(R x C)" label="시간 복잡도" detail="격자 크기에 비례한 한 번 순회"></Stat>
+<Stat value="O(1)" label="공간 복잡도" detail="추가 메모리 사용 없음"></Stat>
+</StatGrid>
+
+이 방식은 재귀 호출이나 방문 기록을 위한 추가 공간을 사용하지 않으며, 인덱스 접근만으로 인접 관계를 효율적으로 판별합니다.
+
+## 풀이
+
+격자를 순회하면서 육지 셀을 발견할 때마다 기본 둘레 4를 더합니다. 현재 셀의 위쪽과 왼쪽 셀이 모두 육지일 경우 각각 2를 빼서 **공유 변**을 처리합니다. 이를 반복하면 중복 없이 정확한 둘레를 계산할 수 있습니다.
+
+```python
+from typing import List
+
+def islandPerimeter(grid: List[List[int]]) -> int:
+    perimeter = 0
+    rows = len(grid)
+    cols = len(grid[0])
+    
+    for i in range(rows):
+        for j in range(cols):
+            if grid[i][j] == 1:
+                perimeter += 4
+                if i > 0 and grid[i - 1][j] == 1:
+                    perimeter -= 2
+                if j > 0 and grid[i][j - 1] == 1:
+                    perimeter -= 2
+                    
+    return perimeter
+```
+
+이 코드는 격자 전체를 한 번 순회하므로 시간 복잡도는 O(R x C)입니다. 추가 배열이나 재귀 스택을 사용하지 않아 공간 복잡도는 O(1)입니다.
+
+## 다른 풀이 방법
+
+깊이 우선 탐색(DFS)을 활용하여 섬의 모든 육지 셀을 방문하며 둘레를 계산할 수 있습니다. 현재 셀의 상하좌우 네 방향을 확인하여 물 또는 격자 경계와 마주하는 **노출된 변의 개수**를 세어 합산합니다. 이 방법은 인접한 육지 셀을 모두 탐색하는 과정에서 자연스럽게 노출된 변의 개수를 누적합니다.
+
+<Compare>
+<ComparePanel title="반복문 기반 접근" tone="good">
+추가 공간 사용이 없고 재귀 오버헤드가 없습니다. 인덱스 연산만으로 인접 관계를 처리하여 상수 시간 복잡도와 최소 메모리를 보장합니다.
+</ComparePanel>
+<ComparePanel title="DFS/BFS 기반 접근" tone="neutral">
+재귀 호출 스택이나 방문 배열이 필요하여 공간 복잡도가 O(R x C)로 증가할 수 있습니다. 함수 호출 오버헤드가 있으나 그래프 탐색 로직을 학습하는 데 유용합니다.
+</ComparePanel>
+</Compare>
+
+```python
+from typing import List
+
+def islandPerimeter_dfs(grid: List[List[int]]) -> int:
+    rows = len(grid)
+    cols = len(grid[0])
+    visited = set()
+    
+    def dfs(r: int, c: int) -> int:
+        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:
+            return 1
+        if (r, c) in visited:
+            return 0
+            
+        visited.add((r, c))
+        perimeter = 0
+        perimeter += dfs(r + 1, c)
+        perimeter += dfs(r - 1, c)
+        perimeter += dfs(r, c + 1)
+        perimeter += dfs(r, c - 1)
+        return perimeter
+    
+    for i in range(rows):
+        for j in range(cols):
+            if grid[i][j] == 1:
+                return dfs(i, j)
+    return 0
+```
+
+DFS 구현은 격자 경계나 물 셀을 만날 때마다 1을 반환하여 노출된 변을 카운트합니다. 재귀 깊이와 방문 집합 관리로 인해 공간 복잡도는 O(R x C)이며, 시간 복잡도는 O(R x C)입니다.
+
+## 추가 참고사항
+
+<Checklist>
+- [ ] 1x1 격자 입력 시 기본 둘레 4가 정확히 반환됩니다.
+- [ ] 인접 셀을 위쪽과 왼쪽만 확인하면 공유 변이 정확히 한 번만 제외됩니다.
+- [ ] 섬 내부 호수 제약이 있더라도 알고리즘은 외부 연결 여부를 고려하지 않으므로 동일하게 동작합니다.
+- [ ] 격자 크기가 최대 100x100이므로 두 방법 모두 실시간 처리에 충분한 성능을 보입니다.
+</Checklist>
+
+<Callout type="warning" title="실수 방지">
+아래쪽과 오른쪽 이웃을 모두 확인하면 각 공유 변이 두 번 차감되어 오차가 발생합니다. 반드시 한 방향만 체크하거나 DFS의 재귀 조건을 명확히 구분해야 합니다.
+</Callout>
+
+## 출처
+
+- LeetCode: [LeetCode 463 - Island Perimeter](https://leetcode.com/problems/island-perimeter/)
