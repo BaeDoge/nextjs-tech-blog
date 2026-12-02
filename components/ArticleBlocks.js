@@ -1,11 +1,25 @@
 import React from 'react';
 
 const VARIANTS = new Set(['info', 'tip', 'warning', 'success', 'important']);
+const CALLOUT_META = {
+  info: { label: 'KEY POINT', mark: 'i' },
+  tip: { label: 'TIP', mark: '✦' },
+  warning: { label: 'CAUTION', mark: '!' },
+  success: { label: 'CHECKED', mark: '✓' },
+  important: { label: 'IMPORTANT', mark: '◆' },
+};
 
 export function Callout({ type = 'info', title, children }) {
   const variant = VARIANTS.has(type) ? type : 'info';
+  const meta = CALLOUT_META[variant];
   return <aside className={`mdx-callout mdx-callout--${variant}`} role="note">
-    {title && <strong className="mdx-callout-title">{title}</strong>}
+    <div className="mdx-callout-heading">
+      <span className="mdx-callout-mark" aria-hidden="true">{meta.mark}</span>
+      <div className="mdx-callout-heading-text">
+        <span className="mdx-callout-kicker">{meta.label}</span>
+        {title && <strong className="mdx-callout-title">{title}</strong>}
+      </div>
+    </div>
     <div className="mdx-callout-body">{children}</div>
   </aside>;
 }
@@ -37,7 +51,7 @@ export function Compare({ children }) {
 }
 
 export function ComparePanel({ title, tone = 'neutral', children }) {
-  const color = ['good', 'bad', 'neutral'].includes(tone) ? tone : 'neutral';
+  const color = ['good', 'bad', 'info', 'neutral'].includes(tone) ? tone : 'neutral';
   return <section className={`mdx-compare-panel mdx-compare-panel--${color}`}>{title && <h4>{title}</h4>}<div>{children}</div></section>;
 }
 

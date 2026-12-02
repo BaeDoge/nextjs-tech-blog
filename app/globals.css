@@ -189,11 +189,21 @@
 }
 
 /* Reusable MDX visual blocks */
-.prose .mdx-callout{display:block;margin:24px 0;padding:17px 19px;border:1px solid #dfe9dc;border-left:4px solid #8caf75;border-radius:12px;background:#f7faf5;color:#405044}
-.prose .mdx-callout--tip,.prose .mdx-callout--success{border-color:#dcebd5;border-left-color:#70a45f;background:#f3f9ef}
-.prose .mdx-callout--warning{border-color:#f0e3c7;border-left-color:#d6a34b;background:#fffaf0}
-.prose .mdx-callout--important{border-color:#f0d9d6;border-left-color:#c9786e;background:#fff7f6}
-.prose .mdx-callout-title{display:block;margin-bottom:5px;color:#26372c;font-size:13px}
+.prose .mdx-callout{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:13px;margin:28px 0;padding:19px 21px;border:1px solid #d8e7d3;border-left:5px solid #77a66a;border-radius:15px;background:linear-gradient(120deg,#f5faf2 0%,#fff 100%);color:#34483a;box-shadow:0 8px 22px rgba(40,72,46,.07)}
+.prose .mdx-callout--tip{border-color:#d9e8f5;border-left-color:#5f91bb;background:linear-gradient(120deg,#f0f7fc 0%,#fff 100%)}
+.prose .mdx-callout--success{border-color:#d5e9df;border-left-color:#4e9a76;background:linear-gradient(120deg,#f0f8f3 0%,#fff 100%)}
+.prose .mdx-callout--warning{border-color:#f0e0c0;border-left-color:#d6a044;background:linear-gradient(120deg,#fff8e9 0%,#fff 100%)}
+.prose .mdx-callout--important{border-color:#efd9d5;border-left-color:#c56e65;background:linear-gradient(120deg,#fff3f1 0%,#fff 100%)}
+.prose .mdx-callout-heading{grid-column:1/-1;display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.prose .mdx-callout-mark{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d6e5d0;border-radius:9px;background:#e9f3e4;color:#47733d;font:800 14px var(--mono)}
+.prose .mdx-callout--tip .mdx-callout-mark{border-color:#d8e6f1;background:#e5f0f9;color:#4f7fa8}
+.prose .mdx-callout--success .mdx-callout-mark{border-color:#d2e7db;background:#e4f3e9;color:#3d8764}
+.prose .mdx-callout--warning .mdx-callout-mark{border-color:#eddfbf;background:#fff0cf;color:#9b6a18}
+.prose .mdx-callout--important .mdx-callout-mark{border-color:#efd7d2;background:#fde8e4;color:#a9584f}
+.prose .mdx-callout-heading-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prose .mdx-callout-kicker{color:#7b8a7b;font:700 9px var(--mono);letter-spacing:1px}
+.prose .mdx-callout-title{display:block;color:#26372c;font-size:14px;line-height:1.45}
+.prose .mdx-callout-body{grid-column:2;min-width:0}
 .prose .mdx-callout-body>:first-child{margin-top:0}.prose .mdx-callout-body>:last-child{margin-bottom:0}
 .prose .mdx-badge{display:inline-flex;align-items:center;vertical-align:middle;margin:0 3px;padding:2px 8px;border:1px solid #e2e8e3;border-radius:999px;background:#f5f7f5;color:#5b675f;font-size:10px;font-weight:700;line-height:1.7;white-space:nowrap}
 .prose .mdx-badge--green{background:#eff8e9;border-color:#d8eacb;color:#47743d}.prose .mdx-badge--blue{background:#eff5ff;border-color:#dbe6fa;color:#476b9d}.prose .mdx-badge--amber{background:#fff7e8;border-color:#f0e3c7;color:#8b682f}.prose .mdx-badge--red{background:#fff0ee;border-color:#f0d8d4;color:#9c554b}
