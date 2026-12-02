@@ -1,0 +1,62 @@
+---
+title: "[Coding Test] LeetCode 867 Transpose Matrix"
+publishedAt: "2026-12-02"
+summary: "This problem requires computing the transpose of a 2D integer array by swapping its rows and columns."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given a 2D integer array `matrix`, return its transpose. The transpose is an operation that flips the matrix over its main diagonal, constructed by swapping the row and column indices of the original matrix. According to the constraints, the number of rows `m` and columns `n` are each between 1 and 1000, and the total number of elements `m * n` is at most 100,000. Each element's value is an integer between -1 billion and 1 billion.
+<Callout type="info" title="Input/Output Constraints Check">Since the input array can be up to 1000x1000, a direct index access approach using nested loops is efficient. Even with a wide range of element values, only integer comparisons and assignments are performed, so data type overflow does not need to be considered.</Callout>
+
+## Approach
+
+The core of constructing a transpose matrix is moving the value from `matrix[i][j]` in the original array to `result[j][i]` in the result array. First, determine the number of rows `m` and columns `n` of the input array. The result array's dimensions will be `n` rows by `m` columns. Then, iterate `i` from 0 to `m-1` and `j` from 0 to `n-1` to move the values. This process visits each element exactly once, resulting in **linear time complexity**.
+<StatGrid>
+<Stat value="O(m × n)" label="Time Complexity" detail="Visit each element once"></Stat>
+<Stat value="O(m × n)" label="Space Complexity" detail="Store result array"></Stat>
+</StatGrid>
+
+## Solution
+
+This implementation creates an array to store the result using explicit nested loops, then fills it by swapping indices. It directly implements the basic structure without using Python list comprehensions or built-in functions to clearly demonstrate the underlying mechanism.
+```python
+def transpose(matrix: list[list[int]]) -> list[list[int]]:
+    m: int = len(matrix)
+    n: int = len(matrix[0])
+    result: list[list[int]] = [[0] * m for _ in range(n)]
+    
+    for i in range(m):
+        for j in range(n):
+            result[j][i] = matrix[i][j]
+            
+    return result
+```
+The code above reads each element of the input array exactly once and assigns it to the correct position in the result array. Since it uses **direct index access via nested loops**, it guarantees predictable performance.
+
+## Alternative Approaches
+
+Using Python's built-in `zip` function makes it easy to swap rows and columns. `zip(*matrix)` groups each column of the input array into a tuple, which can be converted back to a list to complete the transpose matrix.
+```python
+def transpose_zip(matrix: list[list[int]]) -> list[list[int]]:
+    return [list(row) for row in zip(*matrix)]
+```
+<Compare>
+<ComparePanel title="Direct Index Access" tone="good">Beneficial for learning clear algorithmic structures or porting to other languages. Memory allocation patterns are predictable.</ComparePanel>
+<ComparePanel title="Using Built-in zip Function" tone="info">Offers high code readability and shorter implementation time. Uses iterators internally, allowing Python-specific optimizations to apply.</ComparePanel>
+</Compare>
+The `zip`-based approach also processes every element exactly once, resulting in a time complexity of `O(m × n)` and additional space complexity of `O(m × n)`.
+
+## Additional Notes
+
+Since transpose operations can change the matrix dimensions, you must explicitly specify the row and column order in reverse when creating the result array. The constraints guarantee that both `m` and `n` are at least 1, so no special handling for empty arrays or `None` inputs is required.
+<Callout type="warning" title="Common Mistakes Checklist">
+- Verify that the number of rows is specified first using `range(n)` when creating the result array.
+- Do not confuse the index swap order: `result[j][i] = matrix[i][j]`.
+- If `list[list[int]]` type hints are unsupported in Python 3.9 or earlier, change them to `List[List[int]]` or remove them.
+</Callout>
+
+## Sources
+
+- LeetCode: [LeetCode 867 - Transpose Matrix](https://leetcode.com/problems/transpose-matrix/)
