@@ -1,0 +1,76 @@
+---
+title: "[Coding Test] LeetCode 1464 Maximum Product of Two Elements in an Array"
+publishedAt: "2026-12-02"
+summary: "This note outlines an algorithm to find the maximum product of (element - 1) for the two largest values in an integer array."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given an integer array `nums`, you must select two distinct indices `i` and `j` to return the maximum value of `(nums[i] - 1) * (nums[j] - 1)`. The array length is at least 2, and each element's value ranges from 1 to 1000. You can verify the input and output using the official examples.
+
+| Input (`nums`) | Output | Explanation |
+|---|---|---|
+| `[3,4,5,2]` | `12` | `(4-1) * (5-1) = 12` |
+| `[1,5,4,5]` | `16` | `(5-1) * (5-1) = 16` |
+| `[3,7]` | `12` | `(3-1) * (7-1) = 12` |
+
+## Approach
+
+To maximize the result of `(nums[i] - 1) * (nums[j] - 1)`, `nums[i]` and `nums[j]` must be the two largest values in the array. Therefore, the problem can be solved by scanning the array to find the largest and second-largest values. While sorting is an option due to the small array size, finding the top two values in a single pass is more efficient.
+
+<Callout type="info">
+A key constraint is that all elements are at least 1. This ensures that `nums[i] - 1` is always non-negative, meaning the product will never be negative.
+</Callout>
+
+## Solution
+
+Iterate through the array once while simultaneously updating the largest value (`max1`) and the second-largest value (`max2`). If a new element is greater than `max1`, shift the current `max1` to `max2` and set the new element as `max1`. If it is smaller than `max1` but larger than `max2`, update `max2`. After completing the iteration, apply the formula to return the result.
+
+```python
+from typing import List
+
+def maxProduct(nums: List[int]) -> int:
+    max1 = max2 = 0
+    for num in nums:
+        if num > max1:
+            max2 = max1
+            max1 = num
+        elif num > max2:
+            max2 = num
+    return (max1 - 1) * (max2 - 1)
+```
+
+<StatGrid>
+<Stat label="Time Complexity">O(N)</Stat>
+<Stat label="Space Complexity">O(1)</Stat>
+</StatGrid>
+
+## Alternative Approaches
+
+This method sorts the array in descending order and selects the first two elements. The `sort()` method is implemented as a built-in function, making the code very concise. However, the time complexity increases due to the comparison and movement operations during sorting.
+
+```python
+from typing import List
+
+def maxProduct_sort(nums: List[int]) -> int:
+    nums.sort(reverse=True)
+    return (nums[0] - 1) * (nums[1] - 1)
+```
+
+<ComparePanel>
+<Compare label="Single Pass" description="O(N) time, O(1) space">
+It scans the array once to find the two maximum values. As data size grows, it is significantly faster than the sorting approach.
+</Compare>
+<Compare label="Sorting" description="O(N log N) time, O(1) or O(N) space">
+Uses the built-in sort function for concise code. Performance differences are negligible for small arrays, but it is unsuitable for large datasets.
+</Compare>
+</ComparePanel>
+
+## Additional Notes
+
+The algorithm works correctly even when multiple duplicate maximum values exist. For example, if the input is `[5, 5]`, `max1` becomes 5. Since the second 5 equals `max1`, it is assigned to `max2` via the `elif` condition. Consequently, `(5-1) * (5-1) = 16` is calculated accurately. The constraint guarantees `nums.length` is at least 2, ensuring `max1` and `max2` will always hold valid values after initialization.
+
+## Sources
+
+- LeetCode: [LeetCode 1464 - Maximum Product of Two Elements in an Array](https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/)
