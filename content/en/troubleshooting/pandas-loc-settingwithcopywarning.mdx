@@ -1,0 +1,53 @@
+---
+title: "[Troubleshooting] SettingWithCopyWarning Occurs When Using Pandas .loc"
+publishedAt: "2026-12-02"
+summary: "This note explains how to resolve the persistent `SettingWithCopyWarning` when adding a column via `.loc` after operations like `dropna()`."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Assigning a new column via `.loc` to a DataFrame filtered with `dropna()` triggers a `SettingWithCopyWarning`. The warning persists despite using `.loc`, and although the intended column is created, the warning message is printed during execution.
+```python
+import numpy as np
+import pandas as pd
+
+np.random.seed(2016)
+train = pd.DataFrame(np.random.choice([np.nan, 1, 2], size=(10, 3)),
+                     columns=['Age', 'SibSp', 'Parch'])
+complete = train.dropna()
+complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+```
+text
+SettingWithCopyWarning: A value is trying to be set on a copy of a slice from a DataFrame...
+
+## Cause
+
+The `dropna()` method may return a copy of the original DataFrame. Pandas activates an internal copy flag on the returned object to prevent warnings. When a column assignment operation runs in this state, it warns that a copy is being modified, which does not affect the original DataFrame. Although `.loc` follows slice assignment syntax, the warning is still triggered if the object is classified as a copy.
+
+## Solution
+
+Since the warning stems from an intentional copy modification, globally disable Pandas' chained assignment warning setting. The `is_copy` attribute has been deprecated since pandas 0.24, making this global option change the recommended approach.
+```python
+import pandas as pd
+pd.options.mode.chained_assignment = None
+```
+Applying this setting prevents `SettingWithCopyWarning` from occurring in the current session.
+
+## Alternative Solutions
+
+If modifying global settings is undesirable, you can explicitly call the `copy()` method after filtering to break the copy chain.
+```python
+complete = train.dropna()
+complete = complete.copy()
+complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+```
+This approach clearly marks the object as an independent copy, preventing the warning. However, it may increase memory usage and copy time for very large DataFrames.
+
+## Additional Notes
+
+Previously, you could directly disable the warning flag by setting `complete.is_copy = False`, but this was removed from the official API in pandas 0.24. Directly manipulating the private `_is_copy` attribute is also discouraged. If you are certain that modifying the copy will not affect the original data, changing the global option remains the most concise solution.
+
+## Sources
+
+- StackOverflow: [Pandas still getting SettingWithCopyWarning even after using .loc](https://stackoverflow.com/questions/38809796/pandas-still-getting-settingwithcopywarning-even-after-using-loc) — Author: Huey(question), unutbu(answer) (CC BY-SA)
