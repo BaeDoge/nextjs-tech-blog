@@ -1,53 +1,92 @@
 ---
 title: "[트러블슈팅] Pandas .loc 사용 시 SettingWithCopyWarning 발생"
 publishedAt: "2026-12-02"
-summary: "`dropna` 등의 연산 후 `.loc`으로 컬럼을 추가해도 `SettingWithCopyWarning`이 지속될 때 이를 제거하는 방법을 정리합니다."
+summary: "필터링한 DataFrame을 수정할 때 발생하는 SettingWithCopyWarning의 의미와 pandas 버전별 안전한 수정 방법을 정리합니다."
 tag: "Troubleshooting"
 ---
 
 ## 현상
 
-`dropna()` 메서드로 필터링한 데이터프레임에 `.loc`을 사용하여 새 컬럼을 할당하면 `SettingWithCopyWarning`이 발생합니다. `.loc`을 사용했음에도 경고가 사라지지 않으며, 코드 실행 시 의도한 컬럼 생성은 이루어지지만 경고 메시지가 출력됩니다.
+`dropna()` 등으로 행을 필터링한 뒤 새 컬럼을 추가하면 pandas 2.x 환경에서 `SettingWithCopyWarning`이 발생할 수 있습니다. `.loc`을 사용했는데도 경고가 나타나면, 단순히 대입 문법만 바꾸기보다 **수정하려는 대상이 원본인지 별도 DataFrame인지** 먼저 구분해야 합니다.
+
 ```python
 import numpy as np
 import pandas as pd
 
 np.random.seed(2016)
-train = pd.DataFrame(np.random.choice([np.nan, 1, 2], size=(10, 3)),
-                     columns=['Age', 'SibSp', 'Parch'])
+train = pd.DataFrame(
+    np.random.choice([np.nan, 1, 2], size=(10, 3)),
+    columns=["Age", "SibSp", "Parch"],
+)
+
 complete = train.dropna()
-complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+complete.loc[:, "AgeGt15"] = complete["Age"] > 15
 ```
-text
-SettingWithCopyWarning: A value is trying to be set on a copy of a slice from a DataFrame...
+
+<Callout type="warning" title="경고를 전역으로 숨기는 것은 해결책이 아닙니다">
+`pd.options.mode.chained_assignment = None`은 경고 표시를 숨길 뿐, 어떤 객체를 수정하는지에 대한 모호함을 해결하지 않습니다. 먼저 원본을 수정할지, 필터링한 독립 객체를 수정할지 결정하세요.
+</Callout>
 
 ## 원인
 
-`dropna()` 메서드는 원본 데이터프레임의 복사본을 반환할 수 있습니다. Pandas는 경고를 방지하기 위해 반환된 객체에 내부 복사 플래그를 활성화합니다. 이 상태에서 컬럼 할당 연산이 실행되면, 원본 데이터프레임에 영향을 주지 않는 복사본 수정을 경고합니다. `.loc` 사용은 슬라이스 할당 문법을 지키지만, 객체가 복사본으로 분류된 상태라면 경고는 동일하게 트리거됩니다.
+pandas 2.x에서는 일부 인덱싱·필터링 결과가 원본의 뷰인지 복사본인지 코드만으로 명확하지 않을 수 있습니다. 이 상태에서 파생된 객체를 수정하면 원본에도 반영되는지 예측하기 어려워 `SettingWithCopyWarning`이 발생할 수 있습니다.
+
+`.loc`은 행·열을 명시적으로 선택하는 올바른 대입 문법이지만, 이미 만들어진 파생 DataFrame의 소유 관계까지 바꾸지는 않습니다.
 
 ## 해결 방법
 
-경고의 원인이 의도된 복사본 수정이므로, Pandas의 체이닝 할당 경고 설정을 전역적으로 비활성화합니다. pandas 0.24 버전 이후 `is_copy` 속성이 비권장되었으므로, 전역 옵션 변경이 권장되는 방법입니다.
+필터링한 결과를 **원본과 분리된 데이터로 사용하려는 경우**에는 `copy()`로 의도를 명확하게 표현합니다.
+
+<Steps>
+  <Step title="필터링 결과를 명시적으로 복사">`dropna().copy()`를 사용해 독립적으로 수정할 DataFrame을 만듭니다.</Step>
+  <Step title="복사한 객체에 대입">복사한 `complete` 객체에 `.loc`으로 새 컬럼을 할당합니다.</Step>
+  <Step title="원본과 결과를 각각 확인">`train`은 유지되고 `complete`에만 새 컬럼이 생기는지 확인합니다.</Step>
+</Steps>
+
 ```python
-import pandas as pd
-pd.options.mode.chained_assignment = None
+complete = train.dropna().copy()
+complete.loc[:, "AgeGt15"] = complete["Age"] > 15
 ```
-이 설정을 적용하면 해당 세션에서 `SettingWithCopyWarning`이 발생하지 않습니다.
 
-## 다른 해결 방법
+이 방식은 원본을 보존하면서 필터링된 데이터만 별도로 다룰 때 적합합니다. 반대로 **원본 `train` 자체를 수정하려는 경우**에는 필터 조건과 대입을 한 번의 `.loc` 연산으로 작성합니다.
 
-전역 설정 변경이 부담스럽다면, 필터링 후 명시적으로 `copy()` 메서드를 호출하여 복사본 체이닝을 끊는 방법을 사용할 수 있습니다.
 ```python
-complete = train.dropna()
-complete = complete.copy()
-complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+mask = train[["Age", "SibSp", "Parch"]].notna().all(axis=1)
+train.loc[mask, "AgeGt15"] = train.loc[mask, "Age"] > 15
 ```
-이 방법은 객체가 독립된 복사본임을 명확히 하며 경고가 발생하지 않습니다. 다만, 데이터프레임이 매우 클 경우 메모리 사용량과 복사 시간이 증가할 수 있습니다.
 
-## 추가 참고사항
+## 다른 방법 비교
 
-과거에는 `complete.is_copy = False`로 경고 플래그를 직접 비활성화할 수 있었으나, pandas 0.24 버전 이후 공식 API에서 제외되었습니다. private 속성인 `_is_copy`를 직접 조작하는 것도 비권장됩니다. 복사본 수정이 원본 데이터에 영향을 미치지 않음을 확신할 경우 전역 옵션 변경이 가장 간결한 해결책입니다.
+어떤 객체를 수정할지에 따라 권장 코드가 달라집니다.
+
+<Compare>
+  <ComparePanel title="필터링 결과만 수정" tone="good">
+    `complete = train.dropna().copy()`
+
+    원본 `train`은 그대로 두고, 별도의 `complete` 객체에 컬럼을 추가합니다. 독립적인 후속 분석에 적합합니다.
+  </ComparePanel>
+  <ComparePanel title="원본 DataFrame 수정">
+    `train.loc[mask, "AgeGt15"] = ...`
+
+    원본에서 조건에 맞는 행을 직접 선택해 대입합니다. 필터링 결과를 별도 변수로 만든 뒤 다시 수정하는 단계를 피할 수 있습니다.
+  </ComparePanel>
+</Compare>
+
+## 버전별 참고사항
+
+pandas 3.0부터는 Copy-on-Write가 기본 동작이며, 인덱싱이나 메서드로 얻은 객체는 사용자 관점에서 원본과 독립된 복사본처럼 동작합니다. 이 버전에서는 기존 `SettingWithCopyWarning`이 제거되었고, 파생 객체를 수정해도 원본이 함께 바뀌지 않습니다.
+
+따라서 pandas 3.0에서는 원본을 변경하려면 원본 객체에 직접 `.loc`으로 대입해야 합니다. 별도 결과를 수정하려는 목적이라면 파생 객체를 그대로 사용해도 됩니다.
+
+<Checklist>
+- [ ] pandas 버전을 먼저 확인합니다.
+- [ ] 원본을 수정할지 별도 결과를 수정할지 결정합니다.
+- [ ] 별도 결과라면 `copy()`를 사용하고, 원본이라면 원본에 직접 `.loc`으로 대입합니다.
+- [ ] 경고를 숨기는 전역 옵션 변경을 실제 해결책으로 사용하지 않습니다.
+</Checklist>
 
 ## 출처
 
 - StackOverflow: [Pandas still getting SettingWithCopyWarning even after using .loc](https://stackoverflow.com/questions/38809796/pandas-still-getting-settingwithcopywarning-even-after-using-loc) — 작성자: Huey(질문), unutbu(답변) (CC BY-SA)
+- pandas 공식 문서: [Copy-on-Write](https://pandas.pydata.org/docs/user_guide/copy_on_write.html)
+- pandas 공식 문서: [DataFrame.copy](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.copy.html)

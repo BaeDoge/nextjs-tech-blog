@@ -1,13 +1,20 @@
 ---
-title: "[Troubleshooting] Resolving matplotlib Open Figure Count Warning"
+title: "[Troubleshooting] Resolve matplotlib Open Figure Count Warnings"
 publishedAt: "2026-12-02"
-summary: "This note explains the cause of memory warnings when repeatedly creating figures in matplotlib and provides proper disposal methods."
+summary: "Close matplotlib Figure objects explicitly to avoid accumulating open figures in repeated plotting tasks."
 tag: "Troubleshooting"
 ---
 
 ## Symptom
 
-Scripts that repeatedly call `plt.subplots()` to create figures output the `RuntimeWarning: More than 20 figures have been opened.` warning. The warning persists even after removing variable references with `fig.clear()` and `del fig` following `fig.savefig()`, despite the code flow showing only one figure open at a time.
+Repeated calls to `plt.subplots()` can produce the following warning.
+
+```text
+RuntimeWarning: More than 20 figures have been opened.
+Figures created through the pyplot interface are retained until explicitly closed.
+```
+
+The warning may continue even after calling `fig.clear()` and `del fig`.
 
 ```python
 import matplotlib.pyplot as plt
@@ -15,24 +22,28 @@ import matplotlib.pyplot as plt
 for _ in range(25):
     fig, ax = plt.subplots()
     ax.plot([1, 2, 3])
-    fig.savefig('temp.png')
+    fig.savefig("temp.png")
     fig.clear()
     del fig
 ```
 
-Running the above code repeatedly outputs the following warning to standard output.
-
-```text
-RuntimeWarning: More than 20 figures have been opened. Figures created through the pyplot interface (`matplotlib.pyplot.figure`) are retained until explicitly closed and may consume too much memory.
-```
+<Callout type="warning" title="clear() and del do not close a Figure">
+`fig.clear()` removes the contents of a Figure, while `del fig` removes the local variable reference. To unregister a Figure from pyplot's management, call **`plt.close(fig)`**.
+</Callout>
 
 ## Cause
 
-The `del fig` command only removes the developer's local variable reference. The `pyplot` state machine internally references the figure object, preventing it from being released from actual memory. Since `pyplot` maintains references to track the currently active figure, the garbage collector cannot reclaim the object even after the developer deletes the variable. Consequently, the warning triggers when the number of internally unclosed figures exceeds 20.
+`pyplot` tracks created Figure objects internally. Removing the variable or clearing the axes does not necessarily remove the Figure from pyplot's registry. Repeating the creation process can therefore accumulate open figures and trigger the warning.
 
 ## Solution
 
-Instead of creating new figure objects, explicitly close them through the `pyplot` state machine. The following code demonstrates safely disposing of created figures under the management of `plt.close(fig)`.
+Close the Figure immediately after saving it.
+
+<Steps>
+  <Step title="Create the Figure">Use `plt.subplots()` to create the Figure and Axes.</Step>
+  <Step title="Plot and save">Draw the data and save the output with `fig.savefig()`.</Step>
+  <Step title="Close the Figure">Call `plt.close(fig)` to remove that Figure from pyplot's registry.</Step>
+</Steps>
 
 ```python
 import matplotlib.pyplot as plt
@@ -40,32 +51,36 @@ import matplotlib.pyplot as plt
 for _ in range(25):
     fig, ax = plt.subplots()
     ax.plot([1, 2, 3])
-    fig.savefig('temp.png')
+    fig.savefig("temp.png")
     plt.close(fig)
 ```
 
-`plt.close(fig)` removes a specific figure instance from the `pyplot` state machine, enabling garbage collection.
+<Callout type="success" title="A reliable pattern for repeated plotting">
+When a Figure is no longer needed, **close it immediately**. Use `plt.close(fig)` to close only the specific Figure.
+</Callout>
 
-## Alternative Solutions
+## Alternative: Reuse the same Figure
 
-You can also reuse the figure window by initializing only the internal data. This approach is useful when reducing overhead from window creation and disposal.
+If the goal is to draw several plots in the same window, clearing the Axes is appropriate because the Figure itself is intentionally reused.
 
-```python
-import matplotlib.pyplot as plt
+<Compare>
+  <ComparePanel title="plt.close(fig)" tone="good">
+    Removes a Figure from pyplot's registry. Use it after saving an image or when the Figure is no longer needed.
+  </ComparePanel>
+  <ComparePanel title="ax.clear()">
+    Keeps the Figure and Axes objects but removes the plotted content. Use it when the same Figure will display another dataset.
+  </ComparePanel>
+</Compare>
 
-fig, ax = plt.subplots()
-for i in range(10):
-    ax.clear()
-    ax.plot([1, 2, 3], [i, i*2, i*3])
-    fig.savefig(f'output_{i}.png')
-    plt.pause(0.01)
-```
+## Additional notes
 
-`ax.clear()` clears only the data of the currently active axis while preserving others. Using `plt.clf()` initializes all axes in the current figure, but the window itself remains open for reuse in subsequent plots.
+Use `plt.close("all")` to close every open Figure in the current session. This can also close windows managed by other parts of the program, so `plt.close(fig)` is safer when you only intend to close one object.
 
-## Additional Notes
-
-To close all open figures immediately, use `plt.close('all')`. However, this command instantly disposes of all figure objects in the current session, so exercise caution when managing figures across multiple windows simultaneously. To minimize memory consumption, maintaining a pattern of calling `plt.close(fig)` immediately after figure creation is the most stable approach.
+<Checklist>
+- [ ] Close each Figure after saving or displaying it when it is no longer needed.
+- [ ] Do not rely on deleting a variable or calling `fig.clear()` to close the Figure.
+- [ ] Use `ax.clear()` only when the same Figure is intentionally reused.
+</Checklist>
 
 ## Sources
 
