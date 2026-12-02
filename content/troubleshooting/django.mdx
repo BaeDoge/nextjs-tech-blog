@@ -1,0 +1,43 @@
+---
+title: "[트러블슈팅] Django 폼 체크박스 미선택 오류 해결"
+publishedAt: "2026-12-02"
+summary: "Django 폼의 체크박스 미선택으로 발생하는 MultiValueDictKeyError를 get 메서드로 안전하게 처리하는 방법을 설명합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+Django 뷰에서 `request.POST['is_private']`와 같이 직접 키를 접근하여 폼 데이터를 추출할 때, 체크박스가 선택되지 않아 해당 데이터가 전송되지 않으면 `MultiValueDictKeyError` 예외가 발생합니다. 이는 데이터베이스 저장 로직 실행 전 폼 데이터 처리 단계에서 즉시 중단되는 현상으로 이어집니다.
+```python
+is_private = request.POST['is_private']
+```
+
+## 원인
+
+Django의 `request.POST`는 `MultiValueDict` 타입으로, 존재하지 않는 키를 대괄호로 직접 접근하면 키가 누락된 경우 예외를 던지도록 설계되었습니다. 체크박스 입력 요소는 사용자가 선택하지 않을 경우 HTTP 요청 본문에 값이 포함되지 않으므로, 해당 키를 직접 참조하면 키 누락 예외가 발생합니다.
+
+## 해결 방법
+
+키가 누락될 경우 기본값을 반환하는 `get` 메서드를 사용하여 예외를 사전에 방지할 수 있습니다. 이 메서드는 표준 사전 객체와 `MultiValueDict` 모두에서 지원되며, 키가 존재하지 않을 때 지정된 기본값을 반환합니다.
+```python
+is_private = request.POST.get('is_private', False)
+```
+
+## 다른 해결 방법
+
+키의 존재 여부를 명시적으로 확인한 후 접근하는 방법도 있습니다. `in` 연산자를 사용하여 키가 사전에 포함되어 있는지 검증한 후 값을 추출하면, 키 누락 시 별도의 기본값 설정 없이 코드 흐름을 제어할 수 있습니다. 다만, 조건 분기가 길어질 수 있으므로 단순 값 추출에는 `get` 메서드가 더 간결합니다.
+```python
+if 'is_private' in request.POST:
+    is_private = request.POST['is_private']
+else:
+    is_private = False
+```
+
+## 추가 참고사항
+
+`get` 메서드는 기본값으로 `None`을 생략할 수 있으나, 체크박스나 선택형 입력의 경우 명시적으로 `False`를 지정하는 것이 타입 일관성에 유리합니다. 전체 폼 처리 로직에서 키 기반 접근을 줄이고 `get` 메서드를 표준 패턴으로 적용하면 데이터 누락에 대한 견고성을 높일 수 있습니다.
+> Callout: `request.POST.get()` 메서드는 키가 존재하지 않을 때 `None`을 반환하지만, 부울 값을 기대하는 폼 필드에는 명시적인 기본값을 지정하는 것이 안전합니다.
+
+## 출처
+
+- StackOverflow: [django MultiValueDictKeyError error, how do I deal with it](https://stackoverflow.com/questions/5895588/django-multivaluedictkeyerror-error-how-do-i-deal-with-it) — 작성자: dotty(질문), adamnfish(답변) (CC BY-SA)
