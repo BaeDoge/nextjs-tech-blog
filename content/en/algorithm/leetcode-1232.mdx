@@ -1,0 +1,69 @@
+---
+title: "[Coding Test] LeetCode 1232 Check If It Is a Straight Line"
+publishedAt: "2026-12-02"
+summary: "This note outlines an algorithm and mathematical verification method to determine if all points in a coordinate array lie on a single straight line."
+tag: "Algorithm"
+---
+
+## Problem
+
+The `coordinates` array represents points on an `XY` plane. You must implement a function that checks whether all points in the array lie on a single straight line. The input array length is at least 2, and coordinates range from `-10^4` to `10^4`. There are no duplicate points, and each point is provided in `[x, y]` format.
+
+## Approach
+
+For three points to be collinear, the slopes of the two line segments connecting them must be identical. That is, `(y2 - y1) / (x2 - x1)` must equal `(y3 - y2) / (x3 - x2)`. Since division by zero occurs with vertical lines, we convert this to a multiplication-based verification. Using the formula `(y2 - y1) * (x3 - x2) = (y3 - y2) * (x2 - x1)` allows us to **consistently handle both vertical and horizontal lines without distinction**. By iterating through the array and verifying that every set of three adjacent points satisfies this equation, we can determine if all points form a straight line.
+
+<StatGrid>
+<Stat value="O(N)" label="Time Complexity" detail="Single pass through the array"></Stat>
+<Stat value="O(1)" label="Space Complexity" detail="Uses only two variables"></Stat>
+</StatGrid>
+
+<Callout type="tip" title="Mathematical Stability of Slope Comparison">
+Using multiplication comparison instead of division eliminates the need to explicitly handle zero denominators and completely avoids floating-point precision errors.
+</Callout>
+
+## Solution
+
+Calculate the base vector differences using the first two points, then verify the relationship with all subsequent points using the multiplication comparison formula. Iterate through the array, returning `False` immediately if any point fails the condition, and return `True` after the loop completes.
+
+```python
+class Solution:
+    def checkStraightLine(self, coordinates: list[list[int]]) -> bool:
+        x0, y0 = coordinates[0]
+        x1, y1 = coordinates[1]
+        
+        dx = x1 - x0
+        dy = y1 - y0
+        
+        for i in range(2, len(coordinates)):
+            x, y = coordinates[i]
+            if (y - y1) * dx != dy * (x - x1):
+                return False
+                
+        return True
+```
+
+This code iterates through the array exactly once, proportional to its length, resulting in **O(N)** time complexity. No additional data structures are used, yielding **O(1)** space complexity. Python's arbitrary-precision integers prevent overflow even when the product of coordinate differences reaches up to `4 * 10^8`.
+
+## Alternative Approaches
+
+Another method fixes the first point as a reference and compares the slope relationship between it and all other points. This approach directly compares every point to the reference rather than checking adjacent triplets, resulting in a slightly simpler code structure.
+
+<Compare>
+<ComparePanel title="Adjacent Triplet Comparison" tone="good">
+No variable updates are required, and only the relationship with the previous point needs to be checked, ensuring contiguous memory access. This is the most common implementation.
+</ComparePanel>
+<ComparePanel title="Fixed Reference Point Comparison" tone="info">
+All points are compared to the first point, making the logic intuitive. However, it references the first coordinates on every iteration, resulting in a different indexing access pattern.
+</ComparePanel>
+</Compare>
+
+Both methods share the same mathematical principle and identical time and space complexity. Choose based on implementation preference.
+
+## Additional Notes
+
+The multiplication comparison formula accurately reflects sign changes even when coordinates are negative or at boundary values, preventing errors. Tests must explicitly verify vertical lines, horizontal lines, and minimum input sizes. Since the algorithm's core objective is **avoiding floating-point operations**, slope verification using integer multiplication is the optimal method for guaranteeing precision.
+
+## Sources
+
+- LeetCode: [LeetCode 1232 - Check If It Is a Straight Line](https://leetcode.com/problems/check-if-it-is-a-straight-line/)
