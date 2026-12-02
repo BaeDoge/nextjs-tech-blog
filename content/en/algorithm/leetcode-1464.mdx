@@ -1,75 +1,91 @@
 ---
 title: "[Coding Test] LeetCode 1464 Maximum Product of Two Elements in an Array"
 publishedAt: "2026-12-02"
-summary: "This note outlines an algorithm to find the maximum product of (element - 1) for the two largest values in an integer array."
+summary: "Find the two largest values in one pass and compare the solution with sorting."
 tag: "Algorithm"
 ---
 
 ## Problem
 
-Given an integer array `nums`, you must select two distinct indices `i` and `j` to return the maximum value of `(nums[i] - 1) * (nums[j] - 1)`. The array length is at least 2, and each element's value ranges from 1 to 1000. You can verify the input and output using the official examples.
+Given an integer array `nums`, choose two distinct indices `i` and `j` to maximize:
+
+`(nums[i] - 1) * (nums[j] - 1)`
+
+The array contains at least two elements, and every value is between 1 and 1000.
 
 | Input (`nums`) | Output | Explanation |
-|---|---|---|
-| `[3,4,5,2]` | `12` | `(4-1) * (5-1) = 12` |
-| `[1,5,4,5]` | `16` | `(5-1) * (5-1) = 16` |
-| `[3,7]` | `12` | `(3-1) * (7-1) = 12` |
+|---|---:|---|
+| `[3,4,5,2]` | 12 | `(5-1) * (4-1)` |
+| `[1,5,4,5]` | 16 | `(5-1) * (5-1)` |
+| `[3,7]` | 12 | `(7-1) * (3-1)` |
+
+<Callout type="info" title="Why do the two largest values work?">
+Every element is at least 1, so `nums[i] - 1` is non-negative. **The product is maximized by choosing the two largest elements.**
+</Callout>
 
 ## Approach
 
-To maximize the result of `(nums[i] - 1) * (nums[j] - 1)`, `nums[i]` and `nums[j]` must be the two largest values in the array. Therefore, the problem can be solved by scanning the array to find the largest and second-largest values. While sorting is an option due to the small array size, finding the top two values in a single pass is more efficient.
+There is no need to sort the array. Track the largest and second-largest values while scanning the input. When a new value exceeds the current maximum, move the previous maximum into the second position.
 
-<Callout type="info">
-A key constraint is that all elements are at least 1. This ensures that `nums[i] - 1` is always non-negative, meaning the product will never be negative.
-</Callout>
+<Steps>
+  <Step title="Initialize two maximum values">Start `max1` and `max2` at 0. The constraints guarantee that all input values are positive.</Step>
+  <Step title="Update while scanning">If a value is greater than `max1`, shift the previous maximum to `max2`. Otherwise, update `max2` when the value is larger than it.</Step>
+  <Step title="Calculate the product">After the scan, return `(max1 - 1) * (max2 - 1)`.</Step>
+</Steps>
 
 ## Solution
-
-Iterate through the array once while simultaneously updating the largest value (`max1`) and the second-largest value (`max2`). If a new element is greater than `max1`, shift the current `max1` to `max2` and set the new element as `max1`. If it is smaller than `max1` but larger than `max2`, update `max2`. After completing the iteration, apply the formula to return the result.
 
 ```python
 from typing import List
 
 def maxProduct(nums: List[int]) -> int:
     max1 = max2 = 0
+
     for num in nums:
         if num > max1:
             max2 = max1
             max1 = num
         elif num > max2:
             max2 = num
+
     return (max1 - 1) * (max2 - 1)
 ```
 
+**The time complexity is O(N)** for one pass through the array. Only two values are stored, so extra space is O(1).
+
 <StatGrid>
-<Stat label="Time Complexity">O(N)</Stat>
-<Stat label="Space Complexity">O(1)</Stat>
+  <Stat value="O(N)" label="Time complexity" detail="One comparison pass." />
+  <Stat value="O(1)" label="Space complexity" detail="Two scalar variables." />
 </StatGrid>
 
-## Alternative Approaches
+## Alternative approach
 
-This method sorts the array in descending order and selects the first two elements. The `sort()` method is implemented as a built-in function, making the code very concise. However, the time complexity increases due to the comparison and movement operations during sorting.
+Sort a copy of the array in descending order and select its first two elements.
 
 ```python
-from typing import List
-
-def maxProduct_sort(nums: List[int]) -> int:
-    nums.sort(reverse=True)
-    return (nums[0] - 1) * (nums[1] - 1)
+def maxProduct_sort(nums: list[int]) -> int:
+    ordered = sorted(nums, reverse=True)
+    return (ordered[0] - 1) * (ordered[1] - 1)
 ```
 
-<ComparePanel>
-<Compare label="Single Pass" description="O(N) time, O(1) space">
-It scans the array once to find the two maximum values. As data size grows, it is significantly faster than the sorting approach.
-</Compare>
-<Compare label="Sorting" description="O(N log N) time, O(1) or O(N) space">
-Uses the built-in sort function for concise code. Performance differences are negligible for small arrays, but it is unsuitable for large datasets.
-</Compare>
-</ComparePanel>
+Sorting is concise, but it requires O(N log N) time and O(N) extra space for the new sorted list.
 
-## Additional Notes
+<Compare>
+  <ComparePanel title="Single pass" tone="good">
+    Uses O(N) time and O(1) extra space. It is the preferred approach when only the two largest values are needed.
+  </ComparePanel>
+  <ComparePanel title="Sorting">
+    Produces an ordered copy that can be reused for other operations. It performs more work than necessary when only two values are required.
+  </ComparePanel>
+</Compare>
 
-The algorithm works correctly even when multiple duplicate maximum values exist. For example, if the input is `[5, 5]`, `max1` becomes 5. Since the second 5 equals `max1`, it is assigned to `max2` via the `elif` condition. Consequently, `(5-1) * (5-1) = 16` is calculated accurately. The constraint guarantees `nums.length` is at least 2, ensuring `max1` and `max2` will always hold valid values after initialization.
+## Additional notes
+
+Duplicate maximum values must also be handled. With `[5, 5]`, the first 5 becomes `max1` and the second 5 becomes `max2`. The result is therefore 16.
+
+<Callout type="tip" title="Do not lose duplicate maximum values">
+The `elif num > max2` condition is still evaluated when `num == max1`. This is what allows the second occurrence of the maximum value to fill `max2`.
+</Callout>
 
 ## Sources
 

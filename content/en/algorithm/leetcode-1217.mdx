@@ -1,61 +1,86 @@
 ---
 title: "[Coding Test] LeetCode 1217 Minimum Cost to Move Chips"
 publishedAt: "2026-12-02"
-summary: "This note explains a greedy algorithm that counts chips at odd and even positions to calculate the minimum movement cost."
+summary: "Use chip parity to solve the minimum movement cost with a greedy algorithm, then compare two implementation styles."
 tag: "Algorithm"
 ---
 
 ## Problem
 
-The `position` array contains `n` chip locations. The goal is to move all chips to the same position. Moving a position by ±2 costs 0, while moving by ±1 costs 1. Given the initial array of chip positions, return the minimum cost to gather all chips at the same position. Constraints: array length is between 1 and 100, and each position value can be up to 10^9.
+An integer array `position` contains the initial locations of chips. Moving a chip by ±2 costs 0, while moving it by ±1 costs 1. Return the minimum total cost required to move all chips to the same location.
+
+The array length is between 1 and 100, and each position can be as large as 10^9.
+
+<Callout type="tip" title="The key is parity, not the position value">
+Moving by ±2 preserves parity. Chips at odd positions can move freely among odd positions, and the same is true for even positions. **Only the smaller parity group needs to cross to the other group.**
+</Callout>
 
 ## Approach
 
-Analyzing the cost structure reveals the core rule. Moving a position by ±2 costs 0, allowing free movement between positions of the same parity. A cost of 1 is only incurred when moving between odd and even positions. Therefore, gathering all chips at positions of a single parity is optimal, and the required cost equals the number of chips at the opposite parity. Iterating through the array once to count chips at odd and even positions yields the minimum cost as the smaller of the two counts.
+The movement cost depends on whether a position is odd or even. Chips with the same parity can be gathered without paying a cost, while crossing from one parity group to the other costs 1 per chip.
+
+<Steps>
+  <Step title="Split chips by parity">Classify each chip using the remainder after division by 2.</Step>
+  <Step title="Count both groups">Count chips at odd positions in one pass. Subtract that count from the array length to get the even-position count.</Step>
+  <Step title="Move the smaller group">Choose the smaller count as the minimum number of chips that must cross between parity groups.</Step>
+</Steps>
 
 ## Solution
 
-The complete Python implementation is as follows. Iterate through the array to count chips at odd positions, then subtract this from the total length to get the count at even positions. Finally, return the smaller of the two counts.
+Iterate through `position` once, count the chips at odd positions, and derive the even count from the total length.
 
 ```python
 from typing import List
 
 def minCostToMoveChips(position: List[int]) -> int:
     odd_count = 0
+
     for pos in position:
         if pos % 2 != 0:
             odd_count += 1
+
     even_count = len(position) - odd_count
     return min(odd_count, even_count)
 ```
 
-The code performs a single pass over the input array of length N. Parity checks and counter increments take constant time, resulting in O(N) time complexity. Only two variables are used, yielding O(1) space complexity.
+**The time complexity is O(N)** because every chip is inspected once. Only two counters are used, so the extra space complexity is O(1).
 
-## Alternative Approaches
+<StatGrid>
+  <Stat value="O(N)" label="Time complexity" detail="One pass through the input." />
+  <Stat value="O(1)" label="Space complexity" detail="Only two counters." />
+</StatGrid>
 
-Another approach calculates the count of chips at odd positions in a single line using built-in functions and generator expressions. This simplifies conditional branching and improves code readability.
+## Alternative approach
+
+A generator expression with `sum()` can count odd positions more concisely.
 
 ```python
-from typing import List
-
-def minCostToMoveChips_v2(position: List[int]) -> int:
+def minCostToMoveChips_v2(position: list[int]) -> int:
     odd_count = sum(1 for pos in position if pos % 2 != 0)
     even_count = len(position) - odd_count
     return min(odd_count, even_count)
 ```
 
-Both approaches maintain O(N) time complexity and O(1) space complexity. The first solution uses an explicit loop to clearly show the logic flow, while the second leverages Python's built-in operations for conciseness. Given the constraint that position values can reach 10^9, array-based counting using positions as indices is memory-inefficient. Thus, the parity-based greedy approach remains the only optimal solution.
+Both implementations have the same time and space complexity.
 
-## Additional Notes
+<Compare>
+  <ComparePanel title="Explicit loop" tone="good">
+    Makes the parity check and counter update visible. It is convenient when stepping through the logic or debugging intermediate values.
+  </ComparePanel>
+  <ComparePanel title="Generator expression">
+    Expresses the counting operation in one line. It is concise when the only required result is the number of odd positions.
+  </ComparePanel>
+</Compare>
 
-Because position values range up to 10^9, directly creating or sorting arrays based on positions can cause memory or time limit exceeded errors. Instead, focus on the mathematical property of parity rather than the magnitude of the values. The cost structure (0 for ±2, 1 for ±1) reduces this to a simple classification problem, eliminating the need for graph traversal or dynamic programming. This is a classic greedy algorithm case where analyzing the local cost structure is sufficient to find the global optimum. During testing, always verify edge cases such as an array length of 1 or scenarios where all chips are already at positions of the same parity.
+## Additional notes
 
-<Callout type="info">
-**Constraints and Notes**
-- The length of `position` is between 1 and 100.
-- Each position value can be up to 10^9, so avoid creating arrays based on positions.
-- If all chips are already at positions of the same parity, the movement cost is 0.
-</Callout>
+Position values can reach 10^9, so allocating an array indexed by the position itself would waste memory. The useful property is **parity**, not the magnitude of each value.
+
+<Checklist>
+- [ ] A single chip produces a cost of 0.
+- [ ] Chips already sharing the same parity produce a cost of 0.
+- [ ] Equal odd and even group sizes are handled correctly.
+</Checklist>
 
 ## Sources
 

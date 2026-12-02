@@ -1,53 +1,88 @@
 ---
-title: "[Troubleshooting] SettingWithCopyWarning Occurs When Using Pandas .loc"
+title: "[Troubleshooting] SettingWithCopyWarning with Pandas .loc"
 publishedAt: "2026-12-02"
-summary: "This note explains how to resolve the persistent `SettingWithCopyWarning` when adding a column via `.loc` after operations like `dropna()`."
+summary: "Understand why filtering a DataFrame can trigger SettingWithCopyWarning and choose a safe mutation pattern for each pandas version."
 tag: "Troubleshooting"
 ---
 
 ## Symptom
 
-Assigning a new column via `.loc` to a DataFrame filtered with `dropna()` triggers a `SettingWithCopyWarning`. The warning persists despite using `.loc`, and although the intended column is created, the warning message is printed during execution.
+After filtering rows with `dropna()` and adding a column, pandas 2.x may emit `SettingWithCopyWarning`. Even if `.loc` is used, the warning can remain. The key question is whether the code intends to modify the original DataFrame or an independent result.
+
 ```python
 import numpy as np
 import pandas as pd
 
 np.random.seed(2016)
-train = pd.DataFrame(np.random.choice([np.nan, 1, 2], size=(10, 3)),
-                     columns=['Age', 'SibSp', 'Parch'])
+train = pd.DataFrame(
+    np.random.choice([np.nan, 1, 2], size=(10, 3)),
+    columns=["Age", "SibSp", "Parch"],
+)
+
 complete = train.dropna()
-complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+complete.loc[:, "AgeGt15"] = complete["Age"] > 15
 ```
-text
-SettingWithCopyWarning: A value is trying to be set on a copy of a slice from a DataFrame...
+
+<Callout type="warning" title="Hiding the warning is not a fix">
+`pd.options.mode.chained_assignment = None` only suppresses the warning. It does not clarify which DataFrame should be changed. Decide first whether the original or the filtered result is the target.
+</Callout>
 
 ## Cause
 
-The `dropna()` method may return a copy of the original DataFrame. Pandas activates an internal copy flag on the returned object to prevent warnings. When a column assignment operation runs in this state, it warns that a copy is being modified, which does not affect the original DataFrame. Although `.loc` follows slice assignment syntax, the warning is still triggered if the object is classified as a copy.
+In pandas 2.x, some indexing and filtering results may behave as views or copies depending on the operation. Mutating a derived object can therefore make it unclear whether the original DataFrame will also change. `.loc` is the correct explicit assignment syntax, but it does not change the ownership of a DataFrame that was already derived from another object.
 
 ## Solution
 
-Since the warning stems from an intentional copy modification, globally disable Pandas' chained assignment warning setting. The `is_copy` attribute has been deprecated since pandas 0.24, making this global option change the recommended approach.
+When the filtered result should be an **independent DataFrame**, make that intent explicit with `copy()`.
+
+<Steps>
+  <Step title="Create an explicit copy">Use `dropna().copy()` to create a separate object for subsequent changes.</Step>
+  <Step title="Assign to the copied object">Add the new column to `complete` with `.loc`.</Step>
+  <Step title="Check both objects">Verify that `complete` has the new column while `train` remains unchanged.</Step>
+</Steps>
+
 ```python
-import pandas as pd
-pd.options.mode.chained_assignment = None
+complete = train.dropna().copy()
+complete.loc[:, "AgeGt15"] = complete["Age"] > 15
 ```
-Applying this setting prevents `SettingWithCopyWarning` from occurring in the current session.
 
-## Alternative Solutions
+If the intention is to modify the **original `train` DataFrame**, perform the selection and assignment in one `.loc` operation.
 
-If modifying global settings is undesirable, you can explicitly call the `copy()` method after filtering to break the copy chain.
 ```python
-complete = train.dropna()
-complete = complete.copy()
-complete.loc[:, 'AgeGt15'] = complete['Age'] > 15
+mask = train[["Age", "SibSp", "Parch"]].notna().all(axis=1)
+train.loc[mask, "AgeGt15"] = train.loc[mask, "Age"] > 15
 ```
-This approach clearly marks the object as an independent copy, preventing the warning. However, it may increase memory usage and copy time for very large DataFrames.
 
-## Additional Notes
+## Choosing the right pattern
 
-Previously, you could directly disable the warning flag by setting `complete.is_copy = False`, but this was removed from the official API in pandas 0.24. Directly manipulating the private `_is_copy` attribute is also discouraged. If you are certain that modifying the copy will not affect the original data, changing the global option remains the most concise solution.
+<Compare>
+  <ComparePanel title="Modify an independent result" tone="good">
+    `complete = train.dropna().copy()`
+
+    Keeps `train` unchanged and adds the new column only to `complete`. Use this for a separate analysis dataset.
+  </ComparePanel>
+  <ComparePanel title="Modify the original DataFrame">
+    `train.loc[mask, "AgeGt15"] = ...`
+
+    Assigns values directly to matching rows in `train` without creating and then modifying an intermediate subset.
+  </ComparePanel>
+</Compare>
+
+## Version-specific notes
+
+Starting with pandas 3.0, Copy-on-Write is the default behavior. Objects returned by indexing or methods behave as independent copies from the user's perspective, and the old `SettingWithCopyWarning` is removed. Modifying a derived DataFrame does not modify the original.
+
+Therefore, with pandas 3.0, modify the original through a direct `.loc` assignment when that is the intended target. A filtered result can be modified independently.
+
+<Checklist>
+- [ ] Check the installed pandas version.
+- [ ] Decide whether the original or a filtered result should change.
+- [ ] Use `copy()` for a separately modified result, or assign directly to the original with `.loc`.
+- [ ] Do not disable the warning globally as a substitute for fixing the mutation target.
+</Checklist>
 
 ## Sources
 
 - StackOverflow: [Pandas still getting SettingWithCopyWarning even after using .loc](https://stackoverflow.com/questions/38809796/pandas-still-getting-settingwithcopywarning-even-after-using-loc) — Author: Huey(question), unutbu(answer) (CC BY-SA)
+- pandas documentation: [Copy-on-Write](https://pandas.pydata.org/docs/user_guide/copy_on_write.html)
+- pandas documentation: [DataFrame.copy](https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.copy.html)
