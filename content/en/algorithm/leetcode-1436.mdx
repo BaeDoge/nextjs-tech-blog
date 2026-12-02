@@ -1,0 +1,62 @@
+---
+title: "[Coding Test] LeetCode 1436 Find Destination City"
+publishedAt: "2026-12-02"
+summary: "This note outlines an algorithm to find and return the unique destination city with no starting point in a list of directed paths, using set operations."
+tag: "Algorithm"
+---
+
+## Problem
+
+You are given an array of paths. Each element represents a pair of cities consisting of a departure city and a destination city. This structure is guaranteed to be a simple linear graph without cycles, containing exactly one destination city. You must find and return the **city that has never been used as a departure point**. The input array length is at most 100, and city names consist of English letters and spaces.
+
+## Approach
+
+<Callout type="tip" title="Key Insight">Since the graph is guaranteed to be a linear structure without cycles, there will be exactly one city that has never appeared as a departure point.</Callout> Iterate through all paths once. Store departure and destination cities in separate hash sets. Then, iterate through the destination set to find the city not present in the departure set. This approach leverages Python's optimized hash tables to guarantee constant-time lookups.
+<StatGrid>
+  <Stat value="O(N)" label="Time Complexity" detail="Single pass over the number of paths"></Stat>
+  <Stat value="O(N)" label="Space Complexity" detail="Storing the destination set"></Stat>
+</StatGrid>
+The **single set removal approach** is more memory efficient. Instead of maintaining a separate departure set, keep only the destination set and iterate through the paths to remove each departure city. The remaining element is the answer.
+
+## Solution
+
+Process the given paths using a loop. Compute the difference between the destination and departure sets, or directly query to find and return the city that satisfies the condition. The implementation is concise and naturally handles edge cases.
+```python
+from typing import List
+
+def destinationCity(paths: List[List[str]]) -> str:
+    sources = set()
+    destinations = set()
+    for src, dst in paths:
+        sources.add(src)
+        destinations.add(dst)
+    
+    for city in destinations:
+        if city not in sources:
+            return city
+```
+
+## Alternative Approaches
+
+<Compare>
+  <ComparePanel title="Set Difference Method" tone="good">Creates both destination and departure sets, then logically computes the difference. The code is highly clear and readable.</ComparePanel>
+  <ComparePanel title="Set Removal Method" tone="info">Stores all destinations in a set, then iterates through the paths to remove each departure city from the set. The remaining element is the answer.</ComparePanel>
+</Compare>
+The set removal approach manages state with a single set without creating additional sets. Both methods maintain identical O(N) time and space complexity.
+```python
+from typing import List
+
+def destinationCityAlternative(paths: List[List[str]]) -> str:
+    cities = {dst for _, dst in paths}
+    for src, _ in paths:
+        cities.discard(src)
+    return next(iter(cities))
+```
+
+## Additional Notes
+
+Since the input array length is at least 1, a return value always exists. City names may contain uppercase/lowercase letters and spaces, requiring care during string comparison, but hash sets handle this automatically. To improve stability during testing, verify against official examples as well as edge cases like a single path or multiple intermediate stops.
+
+## Sources
+
+- LeetCode: [LeetCode 1436 - Destination City](https://leetcode.com/problems/destination-city/)
