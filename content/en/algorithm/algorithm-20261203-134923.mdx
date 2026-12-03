@@ -1,0 +1,98 @@
+---
+title: "[Coding Test] Inverting a Binary Tree"
+publishedAt: "2026-12-03"
+summary: "Covers how to convert a binary tree into its symmetric structure by swapping left and right child pointers at each node."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given the root node of a binary tree as input, swap the left and right children at every node to invert the tree, then return the new root. The example represents the tree as an array in level-order traversal, with an empty array for an empty tree. Constraints specify 0 to 100 nodes, with node values ranging from -100 to 100. The core requirement is to reverse child references while maintaining the tree's structural symmetry.
+
+<Callout type="tip" title="Core Requirement">
+You must visit every node from root to leaf and **swap child nodes**, accounting for edge cases like empty trees or leaf nodes.
+</Callout>
+
+## Approach
+
+To solve this, traverse the tree and swap the left and right children of each node. The most intuitive approach is **Depth-First Search (DFS)** using **recursive calls**. If the current node is null, return `None`. Otherwise, recursively call the function on the right and left subtrees, then swap and assign the returned results. This bottom-up process naturally inverts the entire tree.
+
+<StatGrid>
+<Stat value="O(N)" label="Time Complexity" detail="Visits every node once"></Stat>
+<Stat value="O(H)" label="Space Complexity" detail="Depth of recursive call stack"></Stat>
+</StatGrid>
+
+Space complexity is proportional to the tree height `H`. For balanced trees, it is `O(log N)`, but for skewed trees, recursion depth reaches `N`, resulting in a worst-case `O(N)`. It offers excellent memory efficiency since no additional data structures are used.
+
+## Solution
+
+Implementing a recursive function to swap child nodes results in very concise code. Python's tuple unpacking allows switching left and right references in a single line without temporary variables. The implementation follows the platform's `TreeNode` type and includes the class definition for local execution.
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def invertTree(root: Optional[TreeNode]) -> Optional[TreeNode]:
+    if root is None:
+        return None
+    
+    root.left, root.right = invertTree(root.right), invertTree(root.left)
+    return root
+```
+
+This code visits every node exactly once, yielding a time complexity of `O(N)`. Space complexity is `O(H)` due to the call stack frames, worst-case `O(N)`. Its simplicity minimizes bug risk and ensures high readability.
+
+## Alternative Approaches
+
+Unlike the recursive approach, **Queue-based Breadth-First Search (BFS)** handles iteration using an explicit data structure. Enqueue the root node, then dequeue nodes until empty, swap their children, and enqueue the new children. This method avoids recursive call overhead and allows explicit memory control.
+
+<Compare>
+<ComparePanel title="Recursive DFS" tone="good">Excellent code conciseness, automatic call stack management</ComparePanel>
+<ComparePanel title="Iterative BFS" tone="info">Uses a queue, predictable memory usage</ComparePanel>
+</Compare>
+
+```python
+from typing import Optional
+from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def invertTreeBFS(root: Optional[TreeNode]) -> Optional[TreeNode]:
+    if root is None:
+        return None
+    
+    queue = deque([root])
+    while queue:
+        current = queue.popleft()
+        current.left, current.right = current.right, current.left
+        
+        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)
+            
+    return root
+```
+
+The BFS solution has a time complexity of `O(N)`, with a maximum queue size of `O(W)` (nodes at the widest level). It converges to `O(N/2)` for balanced trees but is noted as `O(N)` for implementation clarity. Unlike recursion, it avoids stack overflow risks and operates stably within system memory limits for large trees.
+
+## Additional Notes
+
+Inverting a tree is a structural modification handled as an in-place operation that directly modifies existing node references. Choose recursion when prioritizing code readability and maintainability, and iteration when operating under strict call limits or requiring precise memory control. Both methods preserve data integrity by only reversing references without altering node values.
+
+<Callout type="warning" title="Production Considerations">
+In environments with recursion depth limits, prioritize **queue-based traversal**. For trees exceeding 100 nodes, call stack optimization or an explicit stack replacement may be necessary.
+</Callout>
+
+## Sources
+
+- LeetCode: [LeetCode 226 - Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)

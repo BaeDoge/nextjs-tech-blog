@@ -1,0 +1,98 @@
+---
+title: "[코딩테스트] 이진 트리 거꾸로 뒤집기"
+publishedAt: "2026-12-03"
+summary: "이진 트리의 각 노드에서 좌우 자식 포인터를 교환하여 전체 트리를 대칭 구조로 변환하는 방법을 다룹니다."
+tag: "Algorithm"
+---
+
+## 문제
+
+이진 트리의 루트 노드가 입력으로 주어질 때, 트리의 모든 노드에서 좌측 자식과 우측 자식의 위치를 서로 바꾸어 뒤집은 후 새 루트 노드를 반환해야 합니다. 주어진 예시는 노드 값이 정수인 이진 트리를 레벨 순서로 표현한 배열 형태이며, 빈 트리의 경우 빈 배열이 입력됩니다. 제약 조건에 따라 노드 개수는 0에서 100 사이이며, 각 노드의 값은 -100에서 100 사이의 정수입니다. 트리의 구조적 대칭성을 유지하면서 자식 노드의 참조 방향을 전환하는 것이 핵심 요구사항입니다.
+
+<Callout type="tip" title="핵심 요구사항">
+루트부터 리프까지 모든 노드를 방문하여 **자식 노드 교환**을 수행해야 하며, 빈 트리나 단말 노드 처리 시 예외 상황을 고려해야 합니다.
+</Callout>
+
+## 접근 방법
+
+문제를 해결하기 위해서는 트리를 순회하면서 각 노드의 좌우 자식을 교체하면 됩니다. 가장 직관적인 방법은 **재귀 호출**을 이용하는 깊이 우선 탐색(DFS)입니다. 현재 노드가 존재하지 않으면 종료 조건을 만족하여 `None`을 반환하고, 존재할 경우 재귀적으로 우측 하위 트리와 좌측 하위 트리를 호출한 후 반환된 결과를 서로 교환하여 할당합니다. 이 과정은 하위 노드부터 상위 노드로 거슬러 올라가며 수행되므로 자연스럽게 전체 트리가 뒤집힙니다.
+
+<StatGrid>
+<Stat value="O(N)" label="시간 복잡도" detail="모든 노드를 한 번 방문"></Stat>
+<Stat value="O(H)" label="공간 복잡도" detail="재귀 호출 스택 깊이"></Stat>
+</StatGrid>
+
+공간 복잡도는 트리의 높이 `H`에 비례합니다. 균형 잡힌 트리의 경우 `O(log N)`이지만, 한쪽으로 치우친(skewed) 트리의 경우 재귀 깊이가 노드 개수 `N`에 도달하여 최악의 경우 `O(N)`이 됩니다. 추가적인 자료 구조를 사용하지 않으므로 메모리 효율이 우수합니다.
+
+## 풀이
+
+재귀 함수를 구현하여 자식 노드를 교환하는 코드는 매우 간결합니다. Python의 튜플 언패킹 기능을 활용하면 임시 변수 없이 한 줄로 좌우 참조를 전환할 수 있습니다. 플랫폼에서 제공하는 `TreeNode` 타입을 기준으로 구현하며, 로컬 실행을 위해 클래스 정의를 포함합니다.
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def invertTree(root: Optional[TreeNode]) -> Optional[TreeNode]:
+    if root is None:
+        return None
+    
+    root.left, root.right = invertTree(root.right), invertTree(root.left)
+    return root
+```
+
+이 코드는 모든 노드를 정확히 한 번씩 방문하므로 시간 복잡도는 `O(N)`입니다. 함수 호출 스택에 저장되는 프레임 수만큼 공간이 소모되므로 공간 복잡도는 `O(H)`이며, 최악의 경우 `O(N)`입니다. 구현이 단순하여 버그 발생 확률이 낮고 가독성이 뛰어납니다.
+
+## 다른 풀이 방법
+
+재귀적 접근과 달리 명시적인 자료 구조를 사용하여 반복문으로 처리하는 **큐 기반 너비 우선 탐색(BFS)**도 가능합니다. 큐에 루트 노드를 넣고, 큐가 빌 때까지 노드를 꺼내어 자식을 교환한 후 새로운 자식 노드를 큐에 추가합니다. 이 방식은 재귀 호출 오버헤드가 없고 메모리 사용량을 명시적으로 제어할 수 있다는 장점이 있습니다.
+
+<Compare>
+<ComparePanel title="재귀 DFS" tone="good">코드 간결성 우수, 호출 스택 자동 관리</ComparePanel>
+<ComparePanel title="반복 BFS" tone="info">큐 활용, 메모리 사용량 예측 가능</ComparePanel>
+</Compare>
+
+```python
+from typing import Optional
+from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def invertTreeBFS(root: Optional[TreeNode]) -> Optional[TreeNode]:
+    if root is None:
+        return None
+    
+    queue = deque([root])
+    while queue:
+        current = queue.popleft()
+        current.left, current.right = current.right, current.left
+        
+        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)
+            
+    return root
+```
+
+BFS 풀이의 시간 복잡도는 `O(N)`이며, 큐에 저장되는 최대 노드 수는 최대 레벨의 노드 개수만큼인 `O(W)`입니다. 균형 트리의 경우 `O(N/2)`에 수렴하지만 구현상 `O(N)`으로 표기합니다. 재귀 방식과 달리 호출 스택 오버플로우 위험이 없으며, 대규모 트리의 경우 시스템 메모리 제한 내에서 안정적으로 동작합니다.
+
+## 추가 참고사항
+
+트리를 뒤집는 작업은 구조적 변경이므로 기존 트리의 노드 참조를 직접 수정하는 제자리(in-place) 연산으로 처리됩니다. 알고리즘 선택 시 재귀 방식은 코드의 가독성과 유지보수성을 우선시할 때 적합하며, 반복 방식은 호출 제한이 엄격한 환경이나 메모리 사용량을 정밀하게 제어해야 할 때 유리합니다. 두 방법 모두 노드 값을 변경하지 않고 참조 방향만 전환하므로 데이터 무결성이 유지됩니다.
+
+<Callout type="warning" title="실무 적용 시 주의사항">
+재귀 깊이 제한이 있는 환경에서는 **큐 기반 순회**를 우선 고려해야 하며, 노드 개수가 100을 초과하는 경우 호출 스택 최적화나 명시적 스택 대체가 필요할 수 있습니다.
+</Callout>
+
+## 출처
+
+- LeetCode: [LeetCode 226 - Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)
