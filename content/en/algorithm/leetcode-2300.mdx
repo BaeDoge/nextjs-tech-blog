@@ -1,0 +1,66 @@
+---
+title: "[Coding Test] LeetCode 2300 Successful Potion Pairs"
+publishedAt: "2026-12-03"
+summary: "Covers an efficient method to calculate the number of potions that meet the success threshold when multiplied by each spell, using sorting and binary search."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given two integer arrays `spells` and `potions` of lengths `n` and `m`, respectively, along with an integer `success`. A pair is considered successful if the product of a spell and a potion is greater than or equal to `success`. Return an array of length `n` where each element represents the number of potions that form a successful pair with the corresponding spell. Constraints: `n` and `m` are at most 10^5, array elements are at most 10^5, and `success` is at most 10^10.
+
+## Approach
+
+For each spell `s`, we need to count the number of potions `p` such that `p >= ceil(success / s)`. A brute-force approach runs in O(n * m), which violates the constraints, so we must leverage **sorting and binary search**. By sorting the `potions` array in ascending order first, we can quickly locate the range of elements meeting the threshold. The length from the found index to the end of the sorted array directly gives the number of successful potion pairs for that spell.
+
+<StatGrid>
+<Stat value="O((N + M) log M)" label="Time Complexity" detail="Sorting potions and binary search per spell"></Stat>
+<Stat value="O(1)" label="Space Complexity" detail="Additional space during sorting (in-place basis)"></Stat>
+</StatGrid>
+
+## Solution
+
+We use Python's `bisect` module to find the first index in the sorted `potions` array that corresponds to `ceil(success / spell)`. The number of elements from this index to the end of the array is exactly the count of successful pairs. Ceiling division can be accurately calculated using the formula `(success + spell - 1) // spell`, which **avoids floating-point inaccuracies**.
+
+<Callout type="tip" title="Core Implementation Strategy">
+You must use binary search to **locate the first element at or above the threshold** in the sorted array in O(log M) time. This drastically reduces the overall search time from linear to logarithmic.
+</Callout>
+
+```python
+import bisect
+from typing import List
+
+def successfulPairs(spells: List[int], potions: List[int], success: int) -> List[int]:
+    potions.sort()
+    result = []
+    for spell in spells:
+        threshold = (success + spell - 1) // spell
+        idx = bisect.bisect_left(potions, threshold)
+        result.append(len(potions) - idx)
+    return result
+```
+
+## Alternative Approaches
+
+An alternative method uses **two pointers** on sorted `spells` and `potions` arrays. After sorting both arrays in ascending order, process the spells from largest to smallest while moving the potion pointer leftward. As spells become stronger, the minimum required potion value decreases, allowing the potion pointer to continuously shift left, which is efficient. However, since `spells` itself must be sorted, the time complexity increases to O(N log N + M log M). If the original order must be preserved, you need to manage indices alongside the values.
+
+<Compare>
+<ComparePanel title="Binary Search Approach" tone="good">
+No need to sort spells. Time complexity O((N + M) log M) makes it favorable for preserving original order.
+</ComparePanel>
+<ComparePanel title="Two Pointers Approach" tone="info">
+Requires sorting both spells and potions. Time complexity is O(N log N + M log M), and constant-time overhead may occur during iteration.
+</ComparePanel>
+</Compare>
+
+## Additional Notes
+
+Since `success` can reach up to 10^10, you must consider the 64-bit integer range during multiplication operations. Python natively supports arbitrary-precision integers, so overflow is not a concern. However, when calculating the threshold using integer division, **ceiling rounding is mandatory**. The formula `(success + spell - 1) // spell` ensures precise calculation.
+
+<Callout type="important" title="Edge Case Handling">
+You must **apply the ceiling division formula** to prevent threshold calculation errors when spell values are very small or success is extremely large. Additionally, if the input arrays are already sorted, you can optimize performance by skipping redundant sorting.
+</Callout>
+
+## Sources
+
+- LeetCode: [LeetCode 2300 - Successful Pairs of Spells and Potions](https://leetcode.com/problems/successful-pairs-of-spells-and-potions/)
