@@ -1,0 +1,70 @@
+---
+title: "[Troubleshooting] Windows Path Double Backslash Error"
+publishedAt: "2026-12-03"
+summary: "Resolves a `FileNotFoundError` triggered by specifying a double backslash in a file path on Windows."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+The following error occurs when opening directory files using `os.listdir` and `open` on Windows.
+```python
+import os
+
+def f(dir_from):
+    list_of_directory = os.listdir(dir_from)
+    for element in list_of_directory:
+        if os.path.isfile(os.path.join(dir_from, element)):
+            open(os.path.join(dir_from, element))
+
+f(r'E:\\dir')
+```
+Running the code produces the following exception:
+```text
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\dir\\.project'
+```
+Applying the `os.path.normpath` function does not resolve the issue, confirming a structural problem in the path string.
+
+## Cause
+
+Python's **raw strings do not interpret escape characters**. Therefore, `r'E:\\dir'` passes two backslash characters as-is rather than reducing them to one. Since the Windows file system separates paths with a single backslash or forward slash, **a double backslash is interpreted as a non-existent directory path**, causing an error at runtime. `os.path.normpath` cannot fix this because it does not alter an already malformed string structure.
+
+## Solution
+
+When using a raw string, only one backslash needs to be specified. The code below is a complete example modified with the correct path notation:
+```python
+import os
+
+def f(dir_from):
+    list_of_directory = os.listdir(dir_from)
+    for element in list_of_directory:
+        if os.path.isfile(os.path.join(dir_from, element)):
+            open(os.path.join(dir_from, element))
+
+f(r'E:\dir')
+```
+After the fix, the path is recognized with a single backslash without escape processing, allowing normal file access.
+
+## Alternative Solutions
+
+Python also supports forward slashes (`/`) as the default path separator on Windows, completely bypassing the backslash issue.
+<Compare>
+<ComparePanel title="Backslash Notation" tone="good">Keep the `r` prefix for the raw string but use only one backslash, writing it as `r'E:\dir'`.</ComparePanel>
+<ComparePanel title="Forward Slash Notation" tone="good">Use a forward slash like `'E:/dir'` to completely avoid escape character issues.</ComparePanel>
+</Compare>
+Using forward slashes ensures compatibility across all operating systems without requiring the `r` prefix or path normalization.
+
+## Additional Notes
+
+<Callout type="tip" title="Path Handling Optimization">
+For projects that frequently manipulate paths, using the `pathlib` module is recommended. `pathlib` automatically handles OS-specific path separators, preventing errors caused by string escape issues.
+</Callout>
+<Steps>
+<Step title="Step 1: Import pathlib">Import the module to create a path object.</Step>
+<Step title="Step 2: Manipulate Paths">Writing it as `Path('E:/dir')` automatically converts it to the system-appropriate path format.</Step>
+</Steps>
+This approach effectively improves code readability and eliminates platform dependencies.
+
+## Sources
+
+- StackOverflow: [Error with double backslash in Windows path in Python](https://stackoverflow.com/questions/22567785/error-with-double-backslash-in-windows-path-in-python) — Author: ggoha(question), user2555451(answer) (CC BY-SA)
