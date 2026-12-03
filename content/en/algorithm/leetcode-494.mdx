@@ -1,0 +1,71 @@
+---
+title: "[Coding Test] LeetCode 494 Target Sum"
+publishedAt: "2026-12-03"
+summary: "Assign signs to each number in an array to calculate the number of ways to reach a specific target sum."
+tag: "Algorithm"
+---
+
+## Problem
+
+Given an integer array `nums` and an integer `target`, assign either '+' or '-' to every element to form an expression. Return the number of expressions that evaluate to `target`. Constraints: array length is at most 20, sum of all elements is at most 1000, and `target` ranges from -1000 to 1000.
+
+## Approach
+
+The sign assignment problem can be efficiently solved by reducing it to a subset sum problem. Let `S` be the total sum of elements, `P` the sum of positive numbers, and `N` the sum of negative numbers. We have `P - N = target` and `P + N = S`. Solving these equations shows that **the sum of the target and total sum must be even**, and the target subset size `P` is fixed at `(target + S) // 2`. This problem can be redefined as a 0-1 knapsack problem selecting a subset of a specific size.
+<StatGrid>
+  <Stat value="O(N * P)" label="Time Complexity" detail="Array length multiplied by target sum"></Stat>
+  <Stat value="O(P)" label="Space Complexity" detail="Uses 1D DP array"></Stat>
+</StatGrid>
+
+## Solution
+
+Optimize memory usage by using a 1D DP array. `dp[i]` stores the number of subsets that sum to `i`, with the base case `dp[0]` initialized to 1. Iterate through each number and **traverse backwards to prevent reusing the same element**, applying the recurrence relation. After processing all elements, `dp[P]` holds the final answer.
+<Callout type="tip" title="Core Transformation Strategy">
+Reducing the sign problem to a subset sum problem significantly reduces the search space. Checking the parity condition between the target and total sum first quickly eliminates unnecessary calculations.
+</Callout>
+```python
+class Solution:
+    def findTargetSumWays(self, nums: list[int], target: int) -> int:
+        total_sum = sum(nums)
+        if (total_sum + target) % 2 != 0 or total_sum < abs(target):
+            return 0
+        subset_sum = (total_sum + target) // 2
+        dp = [0] * (subset_sum + 1)
+        dp[0] = 1
+        for num in nums:
+            for j in range(subset_sum, num - 1, -1):
+                dp[j] += dp[j - num]
+        return dp[subset_sum]
+```
+
+## Alternative Approaches
+
+A DFS approach combining recursive backtracking and memoization is also viable. At each index, choose '+' or '-', make a recursive call, and store already computed `(index, current_sum)` states in a dictionary to eliminate redundant calculations. While theoretically feasible for arrays up to length 20, **failing to apply memoization results in exponential time complexity**, which may cause timeout. Compared to the DP approach, it is more intuitive to implement but less stable in performance.
+<Compare>
+  <ComparePanel title="DP Subset Sum" tone="good">Time complexity is stable at polynomial level, and space optimization is straightforward.</ComparePanel>
+  <ComparePanel title="Backtracking DFS" tone="neutral">Intuitive to implement, but performance degrades without memoization.</ComparePanel>
+</Compare>
+```python
+class Solution:
+    def findTargetSumWaysDFS(self, nums: list[int], target: int) -> int:
+        memo = {}
+        def dfs(index: int, current_sum: int) -> int:
+            if index == len(nums):
+                return 1 if current_sum == target else 0
+            state = (index, current_sum)
+            if state in memo:
+                return memo[state]
+            add = dfs(index + 1, current_sum + nums[index])
+            sub = dfs(index + 1, current_sum - nums[index])
+            memo[state] = add + sub
+            return memo[state]
+        return dfs(0, 0)
+```
+
+## Additional Notes
+
+Given the constraints where the element sum is at most 1000, the DP array size is capped at 1000. If the target is negative, verify initial conditions by considering the absolute value relationship between the total sum and target. The **sign assignment problem** is typically solved by reducing it to a subset sum or knapsack problem. Accurately setting array index bounds and initial values ensures stable acceptance. The DFS method has a time complexity of O(N * S) based on the number of states, and a space complexity of O(N * S) accounting for the recursion stack and memoization table.
+
+## Sources
+
+- LeetCode: [LeetCode 494 - Target Sum](https://leetcode.com/problems/target-sum/)
