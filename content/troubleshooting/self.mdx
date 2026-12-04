@@ -1,0 +1,84 @@
+---
+title: "[트러블슈팅] 클래스 메서드 직접 호출 시 self 인자 누락 오류"
+publishedAt: "2026-10-23"
+summary: "인스턴스 생성 없이 클래스 이름으로 메서드를 호출하여 발생하는 self 인자 누락 오류를 해결하는 방법을 설명합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+클래스 내부에 정의된 인스턴스 메서드를 객체 생성 없이 클래스 이름만으로 호출하면 `self` 인자가 전달되지 않아 예외가 발생합니다. 다음 코드와 같이 `Pump.getPumps()`를 실행하면 인터프리터가 필수 인자를 누락한 것으로 인식합니다.
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump.getPumps()
+```
+```text
+Traceback (most recent call last):
+  File "test.py", line 7, in <module>
+    p = Pump.getPumps()
+TypeError: getPumps() missing 1 required positional argument: 'self'
+```
+
+![현상 스크린샷](/blogs/self-1.png)
+
+
+## 원인
+
+파이썬에서 인스턴스 메서드는 첫 번째 파라미터로 객체 자신을 받는 `self`를 명시적으로 선언합니다. 메서드를 호출할 때 인스턴스를 통해 접근하면 인터프리터가 자동으로 현재 객체를 `self`에 바인딩하지만, 클래스 이름으로 직접 호출할 경우 이 자동 전달 과정이 실행되지 않습니다. 따라서 `__init__`이 실행되지 않은 상태에서 메서드가 호출되면 **self 인자 누락 오류**가 발생합니다.
+<Callout type="warning" title="self 바인딩 규칙">파이썬은 인스턴스 메서드 호출 시 자동으로 첫 번째 인자에 객체를 전달합니다. 클래스 이름으로 직접 호출하면 이 자동 바인딩이 작동하지 않으므로 주의해야 합니다.</Callout>
+
+
+## 해결 방법
+
+클래스 메서드를 정상적으로 호출하려면 먼저 클래스를 인스턴스화하여 객체를 생성해야 합니다. 인스턴스를 생성하면 `__init__`이 실행되며, 이후 생성된 객체를 통해 메서드를 호출하면 `self`가 자동으로 전달됩니다.
+<Steps>
+<Step title="클래스 인스턴스 생성">`p = Pump()`로 객체를 먼저 생성합니다.</Step>
+<Step title="인스턴스를 통해 메서드 호출">`p.getPumps()` 형태로 호출하여 `self`를 자동으로 전달합니다.</Step>
+</Steps>
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump()
+result = p.getPumps()
+```
+
+
+## 다른 해결 방법
+
+인스턴스 메서드를 클래스 이름으로 호출해야 하는 특수한 상황이라면, 첫 번째 인자로 생성한 객체를 명시적으로 전달할 수 있습니다. 이 방식은 인터프리터의 자동 바인딩을 우회하는 것이므로 일반적인 인스턴스 메서드 설계 관행과는 다릅니다.
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump()
+result = Pump.getPumps(p)
+```
+
+
+## 추가 참고사항
+
+인스턴스를 통해 메서드를 호출할 때 불필요한 인자를 추가로 전달하면 `takes exactly 1 argument (2 given)` 오류가 발생할 수 있습니다. 이는 `self`가 이미 전달된 상태에서 호출 측이 또 다른 인자를 넘겨 파이썬이 이를 제1인자로 오해하여 오류가 발생합니다. 정적 메서드나 클래스 메서드가 필요한 경우 **`@staticmethod` 또는 `@classmethod` 데코레이터**를 사용하는 것이 올바른 접근법입니다.
+
+
+## 출처
+
+- StackOverflow: [Why do I get "TypeError: Missing 1 required positional argument: 'self'"?](https://stackoverflow.com/questions/17534345/why-do-i-get-typeerror-missing-1-required-positional-argument-self) — 작성자: DominicM(질문), Sukrit Kalra(답변) (CC BY-SA)
+- Tistory: [23.04.25 TIL - defaultdict, lambda, callable](https://spear-mans-dev.tistory.com/34) — 작성자: SpearMan's Dev
+- Velog: [[TDD] Test-Driven Development with Python 6장](https://velog.io/@woonmong/TDD-Test-Driven-Development-with-Python-6%EC%9E%A5)
+
+본문 이미지는 위 출처에서 가져왔습니다.

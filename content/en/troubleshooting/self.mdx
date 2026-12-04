@@ -1,0 +1,79 @@
+---
+title: "[Troubleshooting] Missing `self` Argument Error When Calling Class Method Directly"
+publishedAt: "2026-12-04"
+summary: "Explains how to resolve the missing `self` argument error that occurs when calling a method using the class name without creating an instance."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Calling an instance method defined within a class using only the class name without creating an object results in an exception because the `self` argument is not passed. Executing `Pump.getPumps()` as shown in the following code causes the interpreter to recognize a missing required argument.
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump.getPumps()
+```
+```text
+Traceback (most recent call last):
+  File "test.py", line 7, in <module>
+    p = Pump.getPumps()
+TypeError: getPumps() missing 1 required positional argument: 'self'
+```
+
+![Symptom screenshot](/blogs/self-1.png)
+
+## Cause
+
+In Python, instance methods explicitly declare `self` as the first parameter to receive the object itself. When calling a method through an instance, the interpreter automatically binds the current object to `self`. However, this automatic passing process does not occur when calling directly via the class name. Consequently, if a method is called before `__init__` has executed, a **missing `self` argument error** occurs.
+<Callout type="warning" title="self Binding Rule">Python automatically passes the object as the first argument when calling an instance method. Be cautious, as this automatic binding does not work when calling directly via the class name.</Callout>
+
+## Solution
+
+To call a class method properly, you must first instantiate the class to create an object. Creating an instance runs `__init__`, and subsequently calling the method through the created object automatically passes `self`.
+<Steps>
+<Step title="Instantiate the Class">Create the object first with `p = Pump()`.</Step>
+<Step title="Call Method via Instance">Call it as `p.getPumps()` to automatically pass `self`.</Step>
+</Steps>
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump()
+result = p.getPumps()
+```
+
+## Alternative Solutions
+
+In special cases where an instance method must be called using the class name, you can explicitly pass the created object as the first argument. This approach bypasses the interpreter's automatic binding and differs from standard instance method design conventions.
+```python
+class Pump:    
+    def __init__(self):
+        print("init")
+
+    def getPumps(self):
+        return []
+
+p = Pump()
+result = Pump.getPumps(p)
+```
+
+## Additional Notes
+
+Passing unnecessary extra arguments when calling a method through an instance can trigger a `takes exactly 1 argument (2 given)` error. This happens because `self` is already passed, and if the caller provides another argument, Python mistakenly treats it as the first argument, causing an error. If you need static or class methods, using **`@staticmethod` or `@classmethod` decorators** is the correct approach.
+
+## Sources
+
+- StackOverflow: [Why do I get "TypeError: Missing 1 required positional argument: 'self'"?](https://stackoverflow.com/questions/17534345/why-do-i-get-typeerror-missing-1-required-positional-argument-self) — Author: DominicM(question), Sukrit Kalra(answer) (CC BY-SA)
+- Tistory: [23.04.25 TIL - defaultdict, lambda, callable](https://spear-mans-dev.tistory.com/34) — Author: SpearMan's Dev
+- Velog: [\[TDD\] Test-Driven Development with Python 6장](https://velog.io/@woonmong/TDD-Test-Driven-Development-with-Python-6%EC%9E%A5)
+
+Images are taken from the sources above.
