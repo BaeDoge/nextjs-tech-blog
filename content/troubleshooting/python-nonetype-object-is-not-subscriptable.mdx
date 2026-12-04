@@ -1,0 +1,83 @@
+---
+title: "[트러블슈팅] list.sort() 반환값 할당 에러 해결"
+publishedAt: "2026-10-22"
+summary: "list.sort() 메서드의 반환값인 None을 변수에 할당하여 인덱싱 시 발생하는 TypeError를 해결하는 방법을 다룹니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+list.sort() 메서드의 반환값을 변수에 할당한 후 해당 변수를 인덱싱하려고 할 때 TypeError가 발생합니다. 참고 자료의 코드와 동일한 환경에서 다음 코드를 실행하면 에러가 재현됩니다.
+```python
+lista = [3, 1, 2]
+lista = lista.sort()
+a = lista[1] - lista[0]
+```
+실행 시 다음과 같은 스택 트레이스가 출력됩니다.
+<Terminal title="실행 예시">
+```text
+Traceback (most recent call last):
+  File "test.py", line 3, in <module>
+    a = lista[1] - lista[0]
+TypeError: 'NoneType' object is not subscriptable
+```
+</Terminal>
+
+
+## 원인
+
+<Callout type="warning" title="핵심 원인">
+list.sort() 메서드는 리스트를 제자리(in-place)로 정렬하며 반환값이 None입니다. 변수에 이 반환값을 할당하면 None 객체가 대입되므로, 이후 인덱싱 시 **서브스크립터블하지 않음** 에러가 발생합니다.
+</Callout>
+Python의 내장 리스트 정렬 메서드는 기존 객체를 직접 수정하는 방식으로 동작합니다. 따라서 lista = lista.sort() 구문은 정렬 결과 대신 None을 lista에 대입하게 됩니다. 이 상태에서는 None에 대한 인덱스 접근이 허용되지 않아 프로그램이 중단됩니다.
+
+
+## 해결 방법
+
+<Steps>
+<Step title="1단계 메서드 호출">
+list.sort() 메서드를 변수 할당 없이 직접 호출하여 리스트를 정렬합니다.
+</Step>
+<Step title="2단계 정렬된 리스트 사용">
+정렬이 완료된 후 기존 변수를 인덱싱하거나 계산에 활용합니다.
+</Step>
+</Steps>
+수정된 코드는 다음과 같습니다.
+```python
+lista = [v1, v3]
+lista.sort()
+a = lista[1] - lista[0]
+```
+수정 후 기대 결과는 다음과 같습니다.
+```text
+정렬된 값의 차이를 정상적으로 계산하여 출력합니다.
+```
+
+
+## 다른 해결 방법
+
+<Compare>
+<ComparePanel title="list.sort() 메서드" tone="good">
+기존 리스트를 직접 수정하므로 추가 메모리 사용이 없습니다. 단, 반환값이 None이므로 변수 할당에 주의해야 합니다.
+</ComparePanel>
+<ComparePanel title="sorted() 내장 함수" tone="good">
+정렬된 새 리스트를 반환하므로 변수에 바로 할당할 수 있습니다. 원본 리스트를 보존해야 할 때 적합합니다.
+</ComparePanel>
+</Compare>
+sorted() 함수를 사용하면 정렬 결과를 즉시 변수에 저장할 수 있어 코드의 가독성이 향상됩니다.
+```python
+lista = sorted([v1, v3])
+a = lista[1] - lista[0]
+```
+
+
+## 추가 참고사항
+
+참고 자료에서는 list라는 변수명이 내장 타입을 가리는(clobbering) 문제를 지적하고 있습니다. 이 경우 내장 함수를 호출할 때 의도치 않은 오류가 발생할 수 있으므로 다른 이름으로 변경해야 합니다. 또한 str() 함수는 이미 문자열인 객체에 적용해도 중복 변환만 발생하므로 생략하는 것이 좋습니다. **Python 2와 3의 print 문법 차이**도 확인하여 환경에 맞는 구문을 사용해야 합니다.
+
+
+## 출처
+
+- StackOverflow: [Python Math - TypeError: 'NoneType' object is not subscriptable](https://stackoverflow.com/questions/9320766/python-math-typeerror-nonetype-object-is-not-subscriptable) — 작성자: Fen(질문), DSM(답변) (CC BY-SA)
+- Tistory: [파이썬 openpyxl TypeError: 'NoneType' object is not subscriptable오류 해결하기](https://workauto.tistory.com/entry/%ED%8C%8C%EC%9D%B4%EC%8D%AC-openpyxl-TypeError-NoneType-object-is-not-subscriptable%EC%98%A4%EB%A5%98-%ED%95%B4%EA%B2%B0%ED%95%98%EA%B8%B0) — 작성자: 업무 자동화
+- Tistory: [Python 오류 해결: 'TypeError: 'NoneType' object is not subscriptable'](https://fixlog.tistory.com/348) — 작성자: Fixlog 노트

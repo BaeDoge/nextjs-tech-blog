@@ -1,0 +1,78 @@
+---
+title: "[Troubleshooting] Fixing Assignment Error from list.sort() Return Value"
+publishedAt: "2026-12-04"
+summary: "Explains how to resolve the TypeError that occurs when indexing a variable assigned the None return value of list.sort()."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+A TypeError occurs when you assign the return value of the list.sort() method to a variable and then attempt to index it. Running the following code in an environment matching the reference material reproduces the error:
+```python
+lista = [3, 1, 2]
+lista = lista.sort()
+a = lista[1] - lista[0]
+```
+Execution produces the following stack trace:
+<Terminal title="Execution Example">
+```text
+Traceback (most recent call last):
+  File "test.py", line 3, in <module>
+    a = lista[1] - lista[0]
+TypeError: 'NoneType' object is not subscriptable
+```
+</Terminal>
+
+## Cause
+
+<Callout type="warning" title="Root Cause">
+The list.sort() method sorts the list **in-place** and returns None. Assigning this return value to a variable substitutes the original list with a None object, causing a **not subscriptable** error when indexing later.
+</Callout>
+Python's built-in list sorting methods operate by directly modifying the existing object. Therefore, the `lista = lista.sort()` statement assigns None to lista instead of the sorted result. In this state, index access on None is disallowed, halting the program.
+
+## Solution
+
+<Steps>
+<Step title="Step 1: Call Method">
+Call the list.sort() method directly without variable assignment to sort the list.
+</Step>
+<Step title="Step 2: Use Sorted List">
+After sorting completes, index or use the existing variable in calculations.
+</Step>
+</Steps>
+The corrected code is as follows:
+```python
+lista = [v1, v3]
+lista.sort()
+a = lista[1] - lista[0]
+```
+The expected result after modification is:
+```text
+정렬된 값의 차이를 정상적으로 계산하여 출력합니다.
+```
+
+## Alternative Solutions
+
+<Compare>
+<ComparePanel title="list.sort() Method" tone="good">
+Directly modifies the existing list, so no additional memory is used. Note that the return value is None, so avoid assigning it to a variable.
+</ComparePanel>
+<ComparePanel title="sorted() Built-in Function" tone="good">
+Returns a new sorted list, allowing direct assignment to a variable. Suitable when preserving the original list is required.
+</ComparePanel>
+</Compare>
+Using the sorted() function allows immediate storage of the sorting result in a variable, improving code readability.
+```python
+lista = sorted([v1, v3])
+a = lista[1] - lista[0]
+```
+
+## Additional Notes
+
+The reference material points out that using `list` as a variable name shadows the built-in type. This can cause unintended errors when calling built-in functions, so you should rename it. Additionally, applying the str() function to an object that is already a string only causes redundant conversion, so it is best to omit it. Verify the **difference in print syntax between Python 2 and 3** and use the syntax appropriate for your environment.
+
+## Sources
+
+- StackOverflow: [Python Math - TypeError: 'NoneType' object is not subscriptable](https://stackoverflow.com/questions/9320766/python-math-typeerror-nonetype-object-is-not-subscriptable) — Author: Fen(question), DSM(answer) (CC BY-SA)
+- Tistory: [파이썬 openpyxl TypeError: 'NoneType' object is not subscriptable오류 해결하기](https://workauto.tistory.com/entry/%ED%8C%8C%EC%9D%B4%EC%8D%AC-openpyxl-TypeError-NoneType-object-is-not-subscriptable%EC%98%A4%EB%A5%98-%ED%95%B4%EA%B2%B0%ED%95%98%EA%B8%B0) — Author: 업무 자동화
+- Tistory: [Python 오류 해결: 'TypeError: 'NoneType' object is not subscriptable'](https://fixlog.tistory.com/348) — Author: Fixlog 노트
