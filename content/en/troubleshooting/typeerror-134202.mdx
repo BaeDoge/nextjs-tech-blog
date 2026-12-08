@@ -1,0 +1,68 @@
+---
+title: "[Troubleshooting] TypeError Caused by Built-in Function Name and Variable Name Collision"
+publishedAt: "2026-12-08"
+summary: "Resolves errors occurring when calling functions due to variables sharing names with built-in functions."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+`TypeError: 'int' object is not callable` or `'sum' object is not callable` errors occur.
+Errors occur when calling built-in functions, and the traceback starts at the function call line.
+
+```python
+# 예시: round 함수 호출 시 에러 발생
+round((a/b)*0.9*c)
+# TypeError: 'int' object is not callable
+
+# 예시: sum 함수 호출 시 에러 발생
+sum(list(map(int, str(x))))
+# TypeError: 'int' object is not callable
+```
+
+## Cause
+
+This happens because a variable with the same name as a built-in function (`round`, `sum`, `int`, etc.) has already been defined.
+Since Python references objects through names (`name`), reassigning a built-in function name as a variable name causes that name to no longer point to the function but to the variable.
+Therefore, when attempting to call using the **`이름()`** syntax, Python tries to call a variable (e.g., an integer object) instead of a function, resulting in an error.
+
+## Solution
+
+Change the variable name that collides with the built-in function to restore the built-in function's name.
+Change the variable name to something else and modify all code using that variable.
+
+```python
+# 수정 전 (오류 발생)
+# int = int(input("숫자를 입력하세요: "))
+# message = print("%s은 짝수 입니다." % int) if int % 2 == 0 else ("%s은 홀수 입니다." % int)
+
+# 수정 후 (변수명 변경)
+num = int(input("숫자를 입력하세요: "))
+message = "%s은 짝수 입니다." % num if num % 2 == 0 else "%s은 홀수 입니다." % num
+print(message)
+```
+
+## Alternative Solutions
+
+This method calls functions directly through the **`builtins`** module.
+Changing variable names is best, but this method can be used when changing variable names in existing code is difficult or in urgent situations.
+
+```python
+import builtins
+
+# builtins 모듈을 통해 내장 함수 직접 호출
+result = builtins.round(3.14)
+digit_sum = builtins.sum([1, 2, 3])
+```
+
+## Additional Notes
+
+- When naming variables, be careful not to use Python built-in function names like `int`, `sum`, `round`, `list`, `dict`, etc.
+- A similar error `TypeError: 'list' object is not callable` can occur when a `list` variable is assigned, preventing the built-in list creation function from being called.
+- When an error occurs, the first step is to check whether a variable with that name is assigned in the global or local scope.
+
+## Sources
+
+- StackOverflow: [TypeError: 'int' object is not callable](https://stackoverflow.com/questions/9767391/typeerror-int-object-is-not-callable) — Author: rob(question), David Heffernan(answer) (CC BY-SA)
+- Tistory: [\[Python\] 오류 코드 - TypeError: 'int' object is not callable](https://gill07.tistory.com/8) — Author: 비전문 전문가
+- Tistory: [\[Python\] TypeError: 'int' object is not callable](https://jjuha-dev.tistory.com/entry/Python-TypeError-int-object-is-not-callable) — Author: 하루한줄 코딩일기
