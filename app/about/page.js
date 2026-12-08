@@ -10,8 +10,9 @@ export default function AboutPage() {
       <span className="eyebrow">ABOUT BAEJOON</span>
       <h1>배우고, 이해하고, 기록합니다.</h1>
       <p className="legal-lead">
-        안녕하세요. baejoon을 운영하는 배승호입니다. 개발을 공부하며 배운 내용을 정리하고,
-        다른 사람에게도 도움이 될 수 있는 형태로 나누기 위해 이 공간을 만들었습니다.
+        안녕하세요. baejoon을 운영하는 배승호입니다. 실무에서는 금융 서비스 분야의 AI 기능을 개발하고
+        운영하고 있으며, 개인적으로 공부한 알고리즘과 소프트웨어 기술도 이곳에 기록합니다.
+        배운 내용을 정리해 다른 사람에게도 도움이 될 수 있는 형태로 나누고 싶어 이 공간을 만들었습니다.
       </p>
 
       <h2>왜 baejoon인가요?</h2>
