@@ -51,7 +51,7 @@ Use the frontmatter fields supported by the existing articles, including title, 
 
 ## Content and editorial approach
 
-The site is maintained as a practical engineering notebook. Articles may be prepared with AI-assisted research or drafting, but technical claims, external references, and code samples should be checked before publication.
+The site focuses on practical engineering knowledge. Articles explain the observed problem, the underlying cause, and reproducible solutions, with links to official documentation, research papers, and source repositories where relevant.
 
 ## Contributing
 
