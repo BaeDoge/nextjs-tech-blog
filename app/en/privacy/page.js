@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Privacy Policy',
-  description: 'How baejoon handles guestbook messages, article reactions, and service information.',
+  description: 'How baejoon handles guestbook messages and service information.',
   alternates: { canonical: '/en/privacy', languages: { ko: '/privacy', en: '/en/privacy' } },
 };
 
