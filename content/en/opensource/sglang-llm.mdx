@@ -1,0 +1,219 @@
+---
+title: "[Open Source Analysis] SGLang: LLM Serving Framework Architecture Analysis"
+publishedAt: "2026-12-08"
+summary: "SGLang is a Python-based open-source framework for LLM serving, with WASM gateway extension and custom routing as its core design."
+tag: "OpenSource"
+---
+
+## Project at a Glance and the Problem It Solves
+
+SGLang is a high-performance serving framework for LLMs (Large Language Models) and multimodal models. This project integrates inference engines for text generation, vision-language models (VLMs), and diffusion models. Its primary goal is to address the high throughput and flexible routing requirements of agentic workloads, large-scale serving, and RL (e.g., RLHF) rollouts.
+
+Beyond simple model serving, the project includes a custom routing language (SGLang) for complex prompt processing and multi-model routing. This allows developers to directly control internal model behavior or construct complex pipelines combining multiple models.
+
+## Key Concepts Needed to Understand It
+
+To understand how SGLang operates, two core concepts are essential.
+
+First, the **WASM-based model gateway**. SGLang leverages the WASM (WebAssembly) component model to enhance server scalability. This allows middleware code written externally to be safely injected into the host environment.
+
+Second, the **custom routing language**. SGLang provides its own routing language to control the model inference process. This enables developers to exert finer control over model behavior and efficiently handle complex agentic workloads.
+
+## Repository Structure and Actual Flow
+
+The SGLang repository structure is divided into a core serving engine and a gateway for WASM-based extensions.
+
+The core serving engine is written in Python, with its main functionality provided via the `sglang` package. This engine supports various hardware (NVIDIA GPUs, AMD GPUs, Apple Silicon, etc.) and handles loading model weights and performing inference.
+
+The WASM-based model gateway resides under `sgl-model-gateway` and provides an interface for middleware extensions. This structure allows extending features like authentication, logging, and rate limiting without modifying the server's core logic.
+
+## A Concrete Example of Its Design Choices
+
+The design choices of SGLang can be examined through example code for WASM middleware extensions.
+
+The `sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs` file demonstrates an API key authentication middleware. This code implements the WASM component model using the `wit_bindgen::generate!` macro and defines request handling logic by implementing the `OnRequestGuest` interface.
+
+```rust
+wit_bindgen::generate!({
+    path: "../../../src/wasm/interface",
+    world: "sgl-model_gateway",
+});
+
+use exports::sgl::model_gateway::{
+    middleware_on_request::Guest as OnRequestGuest,
+    middleware_on_response::Guest as OnResponseGuest,
+};
+use sgl::model_gateway::middleware_types::{Action, Request, Response};
+
+/// Expected API Key (in production, this should be passed as configuration)
+const EXPECTED_API_KEY: &str = "secret-api-key-12345";
+
+/// Main middleware implementation
+struct Middleware;
+
+// Helper function to find header value
+fn find_header_value(
+    headers: &[sgl::model_gateway::middleware_types::Header],
+    name: &str,
+) -> Option<String> {
+    headers
+        .iter()
+        .find(|h| h.name.eq_ignore_ascii_case(name))
+        .map(|h| h.value.clone())
+}
+
+// Implement on-request interface
+impl OnRequestGuest for Middleware {
+    fn on_request(req: Request) -> Action {
+        // API Key Authentication
+        // Check for API key in Authorization header for /api routes
+        if req.path.starts_with("/api") || req.path.starts_with("/v1") {
+            let api_key = find_header_value(&req.headers, "authorization")
+                .and_then(|h| {
+                    h.strip_prefix("Bearer ")
+                        .or_else(|| h.strip_prefix("ApiKey "))
+                        .map(|s| s.to_string())
+                })
+                .or_else(|| find_header_value(&req.headers, "x-api-key"));
+
+            // Reject if API key is missing or invalid
+            if api_key.as_deref() != Some(EXPECTED_API_KEY) {
+                return Action::Reject(401);
+            }
+        }
+
+        // Authentication passed, continue processing
+        Action::Continue
+    }
+}
+
+// Implement on-response interface (empty - not used for auth)
+impl OnResponseGuest for Middleware {
+    fn on_response(_resp: Response) -> Action {
+        Action::Continue
+    }
+}
+
+// Export the component
+export!(Middleware);
+```
+
+This example extracts and validates an API key from the `Authorization` or `x-api-key` header for requests where `req.path` starts with `/api` or `/v1`. If validation fails, it returns `Action::Reject(401)` to block the request, effectively demonstrating how WASM components control request flow.
+
+Additionally, the `sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs` file provides an example of request logging and status code conversion. This code adds custom headers like `x-request-id`, `x-wasm-processed`, and `x-processed-at` to requests, and converts a 500 response status to 503 to provide clearer error information to clients.
+
+```rust
+wit_bindgen::generate!({
+    path: "../../../src/wasm/interface",
+    world: "sgl-model_gateway",
+});
+
+use exports::sgl::model_gateway::{
+    middleware_on_request::Guest as OnRequestGuest,
+    middleware_on_response::Guest as OnResponseGuest,
+};
+use sgl::model_gateway::middleware_types::{Action, Header, ModifyAction, Request, Response};
+
+/// Main middleware implementation
+struct Middleware;
+
+// Helper function to create header
+fn create_header(name: &str, value: &str) -> Header {
+    Header {
+        name: name.to_string(),
+        value: value.to_string(),
+    }
+}
+
+// Implement on-request interface
+impl OnRequestGuest for Middleware {
+    fn on_request(req: Request) -> Action {
+        let mut modify_action = ModifyAction {
+            status: None,
+            headers_set: vec![],
+            headers_add: vec![],
+            headers_remove: vec![],
+            body_replace: None,
+        };
+
+        // Request Logging and Tracing
+        // Add tracing headers with request ID
+        modify_action
+            .headers_add
+            .push(create_header("x-request-id", &req.request_id));
+        modify_action
+            .headers_add
+            .push(create_header("x-wasm-processed", "true"));
+        modify_action.headers_add.push(create_header(
+            "x-processed-at",
+            &req.now_epoch_ms.to_string(),
+        ));
+
+        // Add custom header for API requests
+        if req.path.starts_with("/api") || req.path.starts_with("/v1") {
+            modify_action
+                .headers_add
+                .push(create_header("x-api-route", "true"));
+        }
+
+        Action::Modify(modify_action)
+    }
+}
+
+// Implement on-response interface
+impl OnResponseGuest for Middleware {
+    fn on_response(resp: Response) -> Action {
+        // Status code conversion: Convert 500 to 503 for better client handling
+        if resp.status == 500 {
+            let modify_action = ModifyAction {
+                status: Some(503),
+                headers_set: vec![],
+                headers_add: vec![],
+                headers_remove: vec![],
+                body_replace: None,
+            };
+            Action::Modify(modify_action)
+        } else {
+            // No modification needed
+            Action::Continue
+        }
+    }
+}
+
+// Export the component
+export!(Middleware);
+```
+
+This example extracts the request ID using the `req.request_id` field and the current time using the `req.now_epoch_ms` field, demonstrating how WASM components can modify request and response data.
+
+## Trade-offs Compared with Alternatives
+
+SGLang has learned from the design and reused code from projects like vLLM, LightLLM, Guidance, Outlines, and LMQL. This reflects its intent to integrate the strengths of existing projects into a more powerful serving framework.
+
+The main advantages of SGLang are the high flexibility and scalability provided by WASM-based extensions and the custom routing language. It also supports diverse hardware, increasing deployment flexibility.
+
+Potential drawbacks include a learning curve for WASM-based extensions and the potential for initial setup complexity due to the custom routing language. Additionally, optimizing for each supported platform may be necessary.
+
+## Security, Licensing, and Adoption Checks
+
+SGLang follows the Apache 2.0 license, a permissive license that allows commercial use, modification, and distribution.
+
+The WASM gateway examples demonstrate that security and monitoring-related middleware extensions, such as API key authentication, request logging, and status code conversion, are possible. However, the provided examples are basic and do not cover security or reliability validation for production environments. Therefore, additional security validation is required before actual adoption.
+
+## Limitations and Who Should Use It
+
+SGLang is well-suited for projects requiring complex agentic workloads, large-scale serving, and RL rollouts. It can be particularly useful for developers needing high flexibility and scalability through WASM extensions and custom routing languages.
+
+Conversely, if only basic LLM serving is needed, lighter frameworks like vLLM or LightLLM may be more appropriate. The learning curve for WASM-based extensions should also be considered.
+
+Before adopting SGLang, it is recommended to verify model compatibility and configuration methods through the official documentation and Cookbook.
+
+## Sources
+
+- GitHub: [sgl-project/sglang](https://github.com/sgl-project/sglang) — Author: sgl-project
+- GitHub: [sgl-project/sglang / LICENSE](https://github.com/sgl-project/sglang/blob/main/LICENSE) — Author: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs) — Author: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs) — Author: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs) — Author: sgl-project
+- GitHub: [sgl-project/sglang / docs/docs/references/faq.mdx](https://github.com/sgl-project/sglang/blob/main/docs/docs/references/faq.mdx) — Author: sgl-project
+- GitHub: [sgl-project/sglang / docs/docs/supported-models.mdx](https://github.com/sgl-project/sglang/blob/main/docs/docs/supported-models.mdx) — Author: sgl-project
