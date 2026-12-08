@@ -18,7 +18,7 @@ OpenMoonRay를 이해하기 위해서는 다음의 핵심 아키텍처 개념이
 1. **RDL2 (Renderer Description Language 2):** MoonRay의 핵심 데이터 구조입니다. 렌더링에 필요한 장면 데이터, 재질, 조명 정보를 정의하며, `rdl2dso` 경로를 통해 동적 라이브러리(DSO) 형태로 로드됩니다.
 2. **USD Hydra Render Delegate:** OpenMoonRay는 USD 생태계와 긴밀하게 통합되어 있습니다. `moonray/hydra/` 경로에 위치한 렌더 델리게이트는 USD 장면을 MoonRay가 이해할 수 있는 RDL2 객체로 변환하여 렌더링을 수행합니다.
 3. **Arras:** `arras/` 디렉토리에 위치한 분산 컴퓨팅 프레임워크입니다. 여러 노드에 걸쳐 렌더링 작업을 분산하고 관리하는 역할을 수행하며, 대규모 프로덕션 환경에서의 확장성을 담당합니다.
-4. **XPU (Hybrid GPU Rendering):** CPU의 유연성과 GPU의 병렬 처리 능력을 결합한 렌더링 모드입니다. `package.py`에서 확인할 수 있듯이 CUDA 및 OptiX와 같은 기술 스택을 활용하여 성능을 최적화합니다.
+4. **XPU (Hybrid GPU Rendering):** CPU의 유연성과 GPU의 병렬 처리 능력을 결합한 렌더링 모드입니다. CUDA 및 OptiX를 활용해 GPU에서 광선과 장면의 교차 계산을 가속합니다. 완전한 GPU 렌더러라기보다는 CPU와 GPU가 작업을 나누는 이기종 보조 프로세서 방식이며, GPU 메모리 부족이나 미지원 기능이 있으면 CPU 모드로 전환될 수 있습니다.
 
 ## 저장소 구조와 실제 동작 흐름
 
@@ -74,14 +74,6 @@ OpenMoonRay는 개인 프로젝트보다는 대규모 파이프라인을 구축�
     1. 자체적인 렌더링 파이프라인을 구축하려는 VFX 스튜디오.
     2. 프로덕션급 패스 트레이서의 아키텍처를 연구하고 싶은 그래픽스 연구자.
     3. USD 기반의 렌더링 워크플로우를 고도화하려는 기술 감독(TD).
-
----
-**출처:**
-- [OpenMoonRay GitHub Repository](https://github.com/OpenMoonRay/openmoonray)
-- [README.md](https://github.com/OpenMoonRay/openmoonray/blob/main/README.md)
-- [SECURITY.md](https://github.com/OpenMoonRay/openmoonray/blob/main/SECURITY.md)
-- [CONTRIBUTING.md](https://github.com/OpenMoonRay/openmoonray/blob/main/CONTRIBUTING.md)
-- [package.py](https://github.com/OpenMoonRay/openmoonray/blob/main/package.py)
 
 ## 출처
 
