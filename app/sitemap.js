@@ -14,7 +14,9 @@ export default function sitemap() {
 
   const categories = Object.keys(EN_CATEGORIES);
   const englishPosts = getAllPosts('en');
-  const englishStaticPages = ['/en/about', '/en/contact', '/en/privacy', '/en/lab'];
+  const englishStaticPages = ['/en/about', '/en/contact', '/en/privacy'];
+  // The lab currently has no Korean counterpart, so do not emit a broken ko hreflang URL.
+  const englishStandalonePages = ['/en/lab'];
 
   const staticPages = [
     { path: '/about', changeFrequency: 'monthly', priority: 0.4 },
@@ -68,6 +70,11 @@ export default function sitemap() {
         alternates: { languages: { ko: `${base}${koreanPath}`, en: `${base}${url}` } },
       };
     }),
+    ...englishStandalonePages.map((url) => ({
+      url: `${base}${url}`,
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    })),
     ...posts.map((post) => ({
       url: `${base}/${post.category}/${post.slug}`,
       lastModified: new Date(post.updatedAt || post.publishedAt),
