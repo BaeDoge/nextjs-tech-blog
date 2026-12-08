@@ -1,0 +1,88 @@
+---
+title: "[Open Source Analysis] Browser Automation and Control via Puppeteer"
+publishedAt: "2026-12-08"
+summary: "Puppeteer is a Node.js-based high-level automation library that controls Chrome and Firefox browsers through the DevTools Protocol or WebDriver BiDi."
+tag: "OpenSource"
+---
+
+## Project at a Glance and the Problem It Solves
+
+Puppeteer is an open-source project maintained by Google, providing a high-level API for programmatic browser control. It enables developers to navigate web pages, capture screenshots, generate PDFs, automate UI tests, and perform performance analysis without manually manipulating the browser.
+
+The core problem this project solves is the 'complexity of browser automation.' Historically, writing automation scripts was costly due to driver configurations and fragmented APIs specific to each browser. Puppeteer provides a unified interface to directly control Chrome and Firefox, allowing developers to build consistent web automation environments without needing deep knowledge of browser internals.
+
+## Key Concepts Needed to Understand It
+
+Understanding Puppeteer requires grasping three core concepts:
+
+1. **DevTools Protocol (CDP)**: The primary communication method Puppeteer uses to control Chrome. It is a low-level protocol for querying browser internal states and issuing commands, which Puppeteer abstracts into an easy-to-use JavaScript API.
+2. **Headless Mode**: Puppeteer runs browsers in a headless state by default, meaning without a UI. This is optimized for performing automation tasks with minimal resource consumption in server environments.
+3. **WebDriver BiDi**: A recently added standard protocol introduced to improve cross-browser compatibility. As seen in paths like `packages/puppeteer-core/src/bidi/core/core.ts`, Puppeteer supports both the legacy CDP and the standardized BiDi protocol, strengthening integration with various browsers like Firefox.
+
+## Repository Structure and Actual Flow
+
+The repository adopts a monorepo structure, with each package having clear responsibilities:
+
+* `packages/puppeteer`: The main package provided to users, containing all features including browser installation and execution.
+* `packages/puppeteer-core`: Contains only the core API, excluding browser installation logic. Use this when you want to manage the browser directly depending on your environment.
+* `packages/browsers`: An independent module handling browser downloading, installation, and path management. Examining `packages/browsers/src/main.ts` reveals utilities like `computeExecutablePath` for calculating browser execution paths and `detectBrowserPlatform` for platform detection.
+* `packages/puppeteer-core/src/api/`: Defines Puppeteer's core abstraction objects, such as browser, page, and element handle.
+
+When a user calls `puppeteer.launch()`, the internal flow checks for a compatible browser via `packages/browsers`, creates the browser process through the `packages/puppeteer-core` API, and then connects to a CDP/BiDi session to exchange commands.
+
+## A Concrete Example of Its Design Choices
+
+Puppeteer's API design focuses on 'asynchronous control' and 'declarative element lookup.' This can be verified through the example provided in the README:
+
+```ts
+// Element lookup and interaction example
+await page.locator('::-p-aria(Search)').fill('automate beyond recorder');
+await page.locator('.devsite-result-item-link').click();
+```
+
+In the code above, `locator` demonstrates Puppeteer's modern design direction. Previously, developers had to manually implement logic to wait for elements using `page.$()`, but the `locator` API internally handles waiting for element existence and interaction. This represents a crucial design evolution that significantly improves test code stability by reducing flakiness.
+
+## Trade-offs Compared with Alternatives
+
+It is frequently compared to other browser automation tools like Playwright and Selenium.
+
+* **Playwright**: Created primarily by Puppeteer's core developers, it features stronger integration of multi-browser support and auto-waiting capabilities. Puppeteer is highly optimized for the Chrome environment, leveraging a long-established ecosystem and stable CDP support as its strengths.
+* **Selenium**: Adheres to the WebDriver standard and supports a wide variety of languages (Java, Python, C#, etc.). While Puppeteer is specialized for Node.js environments, offering a much more intuitive experience for JavaScript/TypeScript developers, it has a narrower language scope.
+
+Puppeteer is the most suitable choice when you need the fastest and most precise control within the Chrome/Chromium ecosystem, or when integrating a lightweight automation tool in a Node.js environment.
+
+## Security, Licensing, and Adoption Checks
+
+* **Security**: As noted in `SECURITY.md`, Puppeteer is a powerful tool for controlling browsers, so you must avoid executing untrusted scripts. File system access and extension loading are intended features, and safely utilizing them is the responsibility of the calling code.
+* **Licensing**: It follows the Apache-2.0 license, offering broad freedom including commercial use.
+* **Adoption Considerations**: Browser auto-download may be blocked by package manager security policies. In such cases, you must manually install browsers via `npx puppeteer browsers install`, which should be considered during production environment deployment.
+
+## Limitations and Who Should Use It
+
+Puppeteer is recommended for the following users:
+* Web developers and QA engineers whose primary work involves Chrome/Chromium-based automation.
+* Teams looking to build browser-based scraping or test automation within a Node.js environment.
+
+Conversely, it may have limitations in the following scenarios:
+* Complex cross-browser testing environments requiring simultaneous support for multiple browsers (e.g., Safari).
+* Cases where automation scripts must be written in languages other than JavaScript/TypeScript.
+
+As a tool that sets standards for browser control, Puppeteer remains one of the most reliable options, particularly for automation tasks in Chrome environments.
+
+---
+**Key Sources:**
+- [Puppeteer GitHub Repository](https://github.com/puppeteer/puppeteer)
+- [README.md](https://github.com/puppeteer/puppeteer/blob/main/README.md)
+- [SECURITY.md](https://github.com/puppeteer/puppeteer/blob/main/SECURITY.md)
+- [packages/browsers/src/main.ts](https://github.com/puppeteer/puppeteer/blob/main/packages/browsers/src/main.ts)
+- [packages/puppeteer-core/src/api/api.ts](https://github.com/puppeteer/puppeteer/blob/main/packages/puppeteer-core/src/api/api.ts)
+
+## Sources
+
+- GitHub: [puppeteer/puppeteer](https://github.com/puppeteer/puppeteer) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / LICENSE](https://github.com/puppeteer/puppeteer/blob/main/LICENSE) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / SECURITY.md](https://github.com/puppeteer/puppeteer/blob/main/SECURITY.md) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / package.json](https://github.com/puppeteer/puppeteer/blob/main/package.json) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / packages/browsers/src/main.ts](https://github.com/puppeteer/puppeteer/blob/main/packages/browsers/src/main.ts) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / packages/puppeteer-core/src/api/api.ts](https://github.com/puppeteer/puppeteer/blob/main/packages/puppeteer-core/src/api/api.ts) — Author: puppeteer
+- GitHub: [puppeteer/puppeteer / packages/puppeteer-core/src/bidi/core/core.ts](https://github.com/puppeteer/puppeteer/blob/main/packages/puppeteer-core/src/bidi/core/core.ts) — Author: puppeteer
