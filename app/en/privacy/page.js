@@ -22,7 +22,6 @@ export default function EnglishPrivacyPage() {
       <h2>Information processed and purposes</h2>
       <ul>
         <li><strong>Guestbook:</strong> The message, submission time, bottle color, and a hashed value derived from the request IP address are stored to display messages and prevent spam or repeated submissions.</li>
-        <li><strong>Article reactions:</strong> A selected reaction is stored in the current browser's localStorage. This selection is not sent to the website server.</li>
         <li><strong>Service access information:</strong> Website hosting and database providers may process technical logs related to access, errors, and security.</li>
       </ul>
 
@@ -33,8 +32,8 @@ export default function EnglishPrivacyPage() {
       <h2>Service providers</h2>
       <p>The website is hosted by Vercel, and guestbook data is stored in a Supabase database. These providers may process technical information required to deliver, secure, and maintain their services under their respective policies and configurations.</p>
 
-      <h2>Cookies and browser storage</h2>
-      <p>Article reaction selections use the browser's localStorage. Clearing browser storage also clears the saved selection. The website does not currently display third-party advertisements.</p>
+      <h2>Advertising and analytics</h2>
+      <p>The website does not currently display third-party advertisements or run separate visitor-behavior analytics scripts.</p>
 
       <h2>Privacy requests</h2>
       <p>For requests concerning information submitted through the guestbook, including deletion requests, contact the operator by email. The operator will review the request and reply with the outcome.</p>
