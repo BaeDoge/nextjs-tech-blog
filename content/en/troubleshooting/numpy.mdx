@@ -1,0 +1,84 @@
+---
+title: "[Troubleshooting] numpy array conditional indexing error"
+publishedAt: "2026-12-03"
+summary: "This note explains how to resolve ValueError when using boolean operators on multi-element arrays by applying boolean indexing."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+When indexing a numpy array, using the `and` keyword to combine multiple conditions raises a `ValueError`.
+
+```python
+import numpy as np
+
+# Example array
+arr = np.array([1, 2, 3, 4, 5])
+
+# Code that causes error
+result = arr[(arr <= 3) and (arr >= 2)]
+```
+
+Error output:
+
+```
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+```
+
+![Symptom screenshot](/blogs/numpy-1.png)
+
+## Cause
+
+Python's built-in **`and`** keyword assumes both operands are scalar boolean values. Since numpy arrays contain multiple elements, determining a single true/false value for the entire array is ambiguous. To prevent this ambiguity, numpy rejects `and` operations and instead requires explicit methods for element-wise operations.
+
+## Solution
+
+Combine conditions using numpy's bitwise operator **`&`**, then apply boolean indexing.
+
+```python
+import numpy as np
+
+arr = np.array([1, 2, 3, 4, 5])
+
+# Fixed code: use & operator and () parentheses
+# Parenthesize conditions to avoid precedence errors
+condition = (arr <= 3) & (arr >= 2)
+result = arr[condition]
+
+print(result)  # Output: [2 3]
+```
+
+![Solution screenshot](/blogs/numpy-2.png)
+
+## Alternative Solutions
+
+You can logically combine conditions using the `np.logical_and` function.
+
+```python
+import numpy as np
+
+arr = np.array([1, 2, 3, 4, 5])
+
+# Using np.logical_and function
+condition = np.logical_and(arr <= 3, arr >= 2)
+result = arr[condition]
+
+print(result)  # Output: [2 3]
+```
+
+This method provides the same result as the bitwise `&` operator, but since it is a function call format, it may be preferred for readability.
+
+## Additional Notes
+
+- When using the `&` operator, `|` (OR) and `~` (NOT) apply the same way.
+- Example: `arr[(arr > 1) | (arr < -1)]`
+- If indexing with a list-form boolean value, numpy interprets it as index positions, so the expected filtering result will not be produced. You must use a boolean mask at the numpy array dimension level.
+- This error can also occur identically in pandas DataFrame/Series, not just numpy.
+
+## Sources
+
+- StackOverflow: [The truth value of an array with more than one element is ambigous when trying to index an array](https://stackoverflow.com/questions/12647471/the-truth-value-of-an-array-with-more-than-one-element-is-ambigous-when-trying-t) — Author: Rtrader(question), Pierre GM(answer) (CC BY-SA)
+- Tistory: [\[프로그래머스 Python Lv.0\] 문자열 변환, 두 수의 연산값 비교하기 등 5문제 풀이](https://lalamade.tistory.com/entry/%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%A8%B8%EC%8A%A4-Python-Lv0-%EB%AC%B8%EC%9E%90%EC%97%B4-%EB%B3%80%ED%99%98-%EB%91%90-%EC%88%98%EC%9D%98-%EC%97%B0%EC%82%B0%EA%B0%92-%EB%B9%84%EA%B5%90%ED%95%98%EA%B8%B0-%EB%93%B1-5%EB%AC%B8%EC%A0%9C-%ED%92%80%EC%9D%B4) — Author: LaLa's Data Lab
+- Tistory: [Python JSON 파일 관리: PLC 레지스터 설정 CRUD 구현과 Modbus TCP 동적 조회](https://th-study.tistory.com/605) — Author: 일상을 기록하는 블로그
+
+Images are taken from the sources above.
