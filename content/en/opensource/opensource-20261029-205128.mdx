@@ -1,0 +1,74 @@
+---
+title: "[Open Source Analysis] Programming Learning Resource Curation Project"
+publishedAt: "2026-12-08"
+summary: "A community-driven, open-source list project that categorizes and manages free programming books, courses, and podcasts by language for developers worldwide."
+tag: "OpenSource"
+---
+
+## Project at a Glance and the Problem It Solves
+
+`EbookFoundation/free-programming-books` is a large-scale curation project that consolidates and manages free resources for programming education in one place. It aims to systematically organize fragmented links to free programming books and courses, helping learners easily find high-quality educational materials. Since its launch in 2013, it has attracted numerous contributors, going beyond simple link listing by categorizing content across various languages and topics to improve accessibility.
+
+## Key Concepts Needed to Understand It
+
+The core concepts for understanding this project are 'community-driven curation' and 'Markdown-based structuring'.
+
+1. **Community Curation**: Instead of being managed by a single individual, the project operates through GitHub's Pull Request (PR) system, allowing contributors worldwide to add new resources or fix invalid links.
+2. **Markdown Structuring**: All resources are managed as Markdown (.md) files within directories like `books/`, `courses/`, and `casts/`. This allows contributors to easily update information using just a text editor, without requiring complex tools.
+3. **Multilingual Support**: By separating and managing files by language, the project is designed to enable learners from English-speaking regions as well as Korean, Chinese, Arabic, and other language communities to easily explore materials in their native languages.
+
+## Repository Structure and Actual Flow
+
+The repository is clearly divided into folders based on the nature of the resources and their languages.
+
+- `books/`: Manages programming book lists as language-specific Markdown files. For example, `books/free-programming-books-ko.md` contains a list of Korean programming books.
+- `courses/`: Categorizes free online course resources by language.
+- `casts/`: Manages podcast and screencast materials.
+- `scripts/`: Contains automation tools to maintain project quality.
+
+Users select their desired category (books, courses, podcasts) via the repository's README and click the Markdown file matching their language to view the link list. Contributors submit a PR by editing the relevant file when updates are needed, which is then reviewed by project maintainers and merged into the `main` branch.
+
+## A Concrete Example of Its Design Choices
+
+`scripts/rtl_ltr_linter.py` demonstrates how meticulously this project considers multilingual environments. This script detects readability issues that may arise when RTL (Right-To-Left languages like Arabic) and LTR (Left-To-Right languages like English) are mixed within Markdown files.
+
+```python
+def split_by_span(text, base_ctx):
+    """
+    Splits text into segments based on nested <span> tags with dir attributes.
+    """
+    # 실제 구현은 텍스트 내의 특정 태그를 기준으로 문맥을 분리하는 로직을 포함함
+    return segments
+```
+
+This design goes beyond simply listing links, showing an intent to resolve technical usability issues for users reading documents in various languages through automated scripts. The `split_by_span` function is designed to identify directional attributes within text, aiming to prevent visual glitches that can occur when languages are mixed.
+
+## Trade-offs Compared with Alternatives
+
+Compared to personal blogs or private wikis, this project has the following differences:
+
+- **Advantages**: Leveraging GitHub's version control system ensures transparent change history, and contributors worldwide verify link validity in real time. Additionally, using a platform-independent Markdown format results in very high data portability.
+- **Disadvantages**: Since it is not a centralized database, search functionality relies on external services or requires browsing the Markdown files directly. Furthermore, even with automated link validation, there are physical limits to managing tens of thousands of links in real time.
+
+## Security, Licensing, and Adoption Checks
+
+- **License**: This project follows the `CC-BY-4.0` license, which permits sharing and adaptation of the materials provided that proper attribution is given. Users must comply with these license terms.
+- **Adoption Considerations**: External links included in the project point to sites operated by third parties. Therefore, the security status or content freshness of linked sites is not guaranteed. When using this for learning purposes, users should individually verify the reliability of each site.
+
+## Limitations and Who Should Use It
+
+This project is useful for everyone from beginners starting their programming journey to experienced developers seeking in-depth learning of specific technologies. It is an optimal resource for learners looking to obtain high-quality information for free before purchasing paid courses.
+
+However, due to the vast number of links, it may include outdated materials that do not match the latest versions of certain technologies. Therefore, it is recommended to use this project as a 'reference' in your learning path while consulting the official documentation for the technology you are studying.
+
+**Sources**
+- [EbookFoundation/free-programming-books GitHub Repository](https://github.com/EbookFoundation/free-programming-books)
+- [README.md](https://github.com/EbookFoundation/free-programming-books/blob/main/README.md)
+- [LICENSE](https://github.com/EbookFoundation/free-programming-books/blob/main/LICENSE)
+- [scripts/rtl_ltr_linter.py](https://github.com/EbookFoundation/free-programming-books/blob/main/scripts/rtl_ltr_linter.py)
+
+## Sources
+
+- GitHub: [EbookFoundation/free-programming-books](https://github.com/EbookFoundation/free-programming-books) — Author: EbookFoundation
+- GitHub: [EbookFoundation/free-programming-books / LICENSE](https://github.com/EbookFoundation/free-programming-books/blob/main/LICENSE) — Author: EbookFoundation
+- GitHub: [EbookFoundation/free-programming-books / scripts/rtl_ltr_linter.py](https://github.com/EbookFoundation/free-programming-books/blob/main/scripts/rtl_ltr_linter.py) — Author: EbookFoundation
