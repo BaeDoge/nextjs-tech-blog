@@ -1,0 +1,71 @@
+---
+title: "[트러블슈팅] Python 딕셔너리 언패킹 ValueError 해결"
+publishedAt: "2026-10-23"
+summary: "딕셔너리 직접 반복 시 키만 반환되어 발생하는 unpacking 오류의 원인과 해결 코드를 정리합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+딕셔너리 객체를 `for k, m in dict:` 문법으로 반복할 때 `ValueError: too many values to unpack` 예외가 발생합니다. 제공된 코드에서 `self.materials` 딕셔너리의 키와 값을 동시에 언패킹하려다 에러를 발생시킵니다.
+```python
+class Transaction:
+    def __init__(self):
+        self.materials = {}
+
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for k, m in self.materials:  # 에러 발생 지점
+            ser_str += m.serialize()
+        return ser_str
+```
+
+
+## 원인
+
+파이썬에서 딕셔너리를 직접 반복하면 키(key)만 반환됩니다. 반환된 키 문자열을 `for k, m` 형태로 두 변수에 언패킹하려고 시도합니다. 키 문자열의 길이가 2가 아닌 경우, 문자열의 각 문자가 개별 요소로 취급되어 언패킹 개수와 불일치가 발생합니다.
+<Callout type="warning" title="핵심 원인">딕셔너리 직접 반복은 **키만 반환**하므로, 키와 값을 동시에 기대하는 언패킹 문법과 타입 및 개수가 맞지 않아 예외가 발생합니다.</Callout>
+
+
+## 해결 방법
+
+딕셔너리의 값을 직접 반복하여 `m` 변수에만 할당합니다. 키를 사용하지 않으므로 `values()` 메서드를 사용하여 값만 추출하는 것이 가장 명확합니다.
+```python
+class Transaction:
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for m in self.materials.values():
+            ser_str += m.serialize()
+        ser_str += 'transaction_end\n'
+        return ser_str
+```
+
+
+## 다른 해결 방법
+
+키와 값을 모두 필요로 한다면 `items()` 메서드를 사용하여 키-값 쌍을 반환받아야 합니다. 이 경우 언패킹이 정상적으로 동작하여 키와 값을 각각 변수에 할당할 수 있습니다.
+```python
+class Transaction:
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for k, m in self.materials.items():
+            ser_str += f"{k}: {m.serialize()}\n"
+        return ser_str
+```
+
+
+## 추가 참고사항
+
+딕셔너리 언패킹 외에도 반환값 개수와 할당 변수 개수 불일치 시 동일한 에러가 발생할 수 있습니다. 예를 들어 2개의 값을 반환하는 함수에서 3개의 변수에 할당하면 `ValueError: too many values to unpack`가 발생합니다.
+<Compare>
+<ComparePanel title="변수 개수 초과" tone="bad">반환값보다 많은 변수에 할당 시 에러 발생</ComparePanel>
+<ComparePanel title="와일드카드 처리" tone="good">`x, y, *_ = iterable`로 나머지 값 무시 가능</ComparePanel>
+</Compare>
+또한, 하나의 정수 값을 여러 변수에 할당하려 할 때는 `TypeError: cannot unpack non-iterable int object`가 발생할 수 있습니다. 이 경우 **튜플 형식으로 값을 감싸주어야** 합니다.
+
+
+## 출처
+
+- StackOverflow: [Python ValueError: too many values to unpack](https://stackoverflow.com/questions/7053551/python-valueerror-too-many-values-to-unpack) — 작성자: Nik(질문), johnsyweb(답변) (CC BY-SA)
+- Velog: [[파이썬 에러]ValueError: too many values to unpack (expected 2)](https://velog.io/@ahs2002/파이썬-에러)
+- Velog: [[Python] TypeError: cannot unpack non-iterable int object 에러 해결하기](https://velog.io/@coffeebaraa/Python-TypeError-cannot-unpack-non-iterable-int-object-에러-해결하기)

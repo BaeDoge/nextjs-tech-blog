@@ -1,0 +1,66 @@
+---
+title: "[Troubleshooting] Resolving Python Dictionary Unpacking ValueError"
+publishedAt: "2026-12-08"
+summary: "Explains the cause of unpacking errors when directly iterating over a dictionary and provides resolution code."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Iterating over a dictionary object using the `for k, m in dict:` syntax raises a `ValueError: too many values to unpack` exception. In the provided code, attempting to unpack both keys and values from the `self.materials` dictionary triggers this error.
+```python
+class Transaction:
+    def __init__(self):
+        self.materials = {}
+
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for k, m in self.materials:  # 에러 발생 지점
+            ser_str += m.serialize()
+        return ser_str
+```
+
+## Cause
+
+Directly iterating over a dictionary in Python returns only the keys. The code attempts to unpack the returned key string into two variables using `for k, m`. If the key string is not exactly two characters long, each character is treated as an individual element, causing a mismatch with the expected unpacking count.
+<Callout type="warning" title="Core Cause">Directly iterating over a dictionary **returns only keys**, causing a type and count mismatch with unpacking syntax that expects both keys and values.</Callout>
+
+## Solution
+
+Iterate directly over the dictionary values and assign them only to the `m` variable. Since the keys are unused, using the `values()` method to extract only the values is the clearest approach.
+```python
+class Transaction:
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for m in self.materials.values():
+            ser_str += m.serialize()
+        ser_str += 'transaction_end\n'
+        return ser_str
+```
+
+## Alternative Solutions
+
+If both keys and values are required, use the `items()` method to retrieve key-value pairs. In this case, unpacking works correctly, allowing you to assign the key and value to separate variables.
+```python
+class Transaction:
+    def serialize(self):
+        ser_str = 'transaction_start\n'
+        for k, m in self.materials.items():
+            ser_str += f"{k}: {m.serialize()}\n"
+        return ser_str
+```
+
+## Additional Notes
+
+Beyond dictionary unpacking, the same error can occur whenever there is a mismatch between the number of returned values and assigned variables. For example, assigning the output of a function that returns two values to three variables will trigger a `ValueError: too many values to unpack`.
+<Compare>
+<ComparePanel title="Exceeding Variable Count" tone="bad">Error occurs when assigning to more variables than returned values</ComparePanel>
+<ComparePanel title="Wildcard Handling" tone="good">Remaining values can be ignored using `x, y, *_ = iterable`</ComparePanel>
+</Compare>
+Additionally, attempting to assign a single integer value to multiple variables may raise a `TypeError: cannot unpack non-iterable int object`. In this case, **you must wrap the value in a tuple**.
+
+## Sources
+
+- StackOverflow: [Python ValueError: too many values to unpack](https://stackoverflow.com/questions/7053551/python-valueerror-too-many-values-to-unpack) — Author: Nik(question), johnsyweb(answer) (CC BY-SA)
+- Velog: [\[파이썬 에러\]ValueError: too many values to unpack (expected 2)](https://velog.io/@ahs2002/%ED%8C%8C%EC%9D%B4%EC%8D%AC-%EC%97%90%EB%9F%AC)
+- Velog: [\[Python\] TypeError: cannot unpack non-iterable int object 에러 해결하기](https://velog.io/@coffeebaraa/Python-TypeError-cannot-unpack-non-iterable-int-object-%EC%97%90%EB%9F%AC-%ED%95%B4%EA%B2%B0%ED%95%98%EA%B8%B0)
