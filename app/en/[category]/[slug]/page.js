@@ -40,7 +40,32 @@ export async function generateMetadata({ params }) {
 
 function ArticleJsonLd({ post }) {
   const url = `${getSiteUrl()}/en/${post.category}/${post.slug}`;
-  const data = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.title, description: post.summary, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: 'en', mainEntityOfPage: url, author: { '@type': 'Person', name: 'Seungho Bae', url: `${getSiteUrl()}/en/about` }, publisher: { '@type': 'Organization', name: 'baejoon' } };
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.summary,
+        image: `${getSiteUrl()}${post.coverImage}`,
+        articleSection: post.categoryLabel,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        inLanguage: 'en',
+        mainEntityOfPage: url,
+        author: { '@type': 'Person', name: 'Seungho Bae', url: `${getSiteUrl()}/en/about` },
+        publisher: { '@type': 'Organization', name: 'baejoon', url: getSiteUrl() },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${getSiteUrl()}/en` },
+          { '@type': 'ListItem', position: 2, name: EN_CATEGORIES[post.category].label, item: `${getSiteUrl()}/en/category/${post.category}` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
+  };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
 }
 
@@ -66,7 +91,7 @@ export default async function EnglishArticlePage({ params }) {
     <div className="article-breadcrumb"><Link href="/en">Home</Link><span>/</span><Link href={`/en/category/${category}`}>{EN_CATEGORIES[category].label}</Link><span>/</span><span>{post.title}</span></div>
     <header className="article-header">
       <span className="post-category">{post.categoryLabel}</span><h1>{post.title}</h1><p className="article-summary">{post.summary}</p>
-      <div className="article-byline"><span className="author-avatar">b</span><span><b>baejoon</b><small>Engineering notes and learning journal</small></span><span className="byline-spacer" /><time dateTime={post.publishedAt}>{post.publishedAt}</time><span>·</span><span>{post.readingMinutes} min read</span></div>
+      <div className="article-byline"><span className="author-avatar">S</span><span><b>Seungho Bae</b><small>Developer and editor of baejoon</small></span><span className="byline-spacer" /><time dateTime={post.publishedAt}>{post.publishedAt}</time><span>·</span><span>{post.readingMinutes} min read</span></div>
     </header>
     <AdSlot className="ad-article-top" />
     <div className={`article-layout ${hasCodePlayground ? '' : 'article-layout--single'}`}>
