@@ -2,8 +2,10 @@ import PythonPlayground from '@/components/PythonPlayground';
 export const metadata = {
   title: 'Python Playground',
   description: 'Write and run Python snippets directly in your browser.',
-  // This page has no Korean counterpart; do not emit a broken ko hreflang URL.
-  alternates: { canonical: '/en/lab' },
+  alternates: {
+    canonical: '/en/lab',
+    languages: { ko: '/lab', en: '/en/lab' },
+  },
 };
 export default function EnglishLabPage() {
   return <section className="lab-page"><div className="lab-hero"><span className="eyebrow">BROWSER PYTHON PLAYGROUND</span>
