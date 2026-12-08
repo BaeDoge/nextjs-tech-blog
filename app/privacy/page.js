@@ -1,6 +1,6 @@
 export const metadata = {
   title: '개인정보 처리방침',
-  description: 'baejoon의 방명록, 게시글 반응 및 서비스 이용 정보 처리 안내',
+  description: 'baejoon의 방명록 및 서비스 이용 정보 처리 안내',
   alternates: { canonical: '/privacy', languages: { ko: '/privacy', en: '/en/privacy' } },
 };
 
