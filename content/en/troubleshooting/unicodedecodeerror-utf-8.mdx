@@ -1,0 +1,68 @@
+---
+title: "[Troubleshooting] UnicodeDecodeError utf-8 decoding failure"
+publishedAt: "2026-12-03"
+summary: "This note explains how to resolve utf-8 decoding errors that occur when reading a binary file in text mode."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+In a Python 3.5.2 environment, an error occurs while reading an image file (`.jpg`) as a text file.
+The error occurred because the first byte of the file (0xff) does not conform to utf-8 encoding rules.
+
+```python
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+```
+
+Reproduction code:
+
+```python
+# part of tools/process.py
+contents = open(path).read()
+```
+
+## Cause
+
+The `open()` function opens files in text mode (`'r'`) by default, and to do this it attempts to decode the byte sequence into a string.
+It generally uses UTF-8 encoding, so the first byte of binary data such as a JPEG image, `0xff`, is not a valid UTF-8 start byte.
+Therefore, Python raises a `UnicodeDecodeError` during the decoding step that converts it into a string.
+
+## Solution
+
+Since the file contents must be read as a byte object (`bytes`) rather than a string, change the mode parameter of the `open()` function to `'rb'` (binary read mode).
+
+Before:
+
+```python
+contents = open(path).read()
+```
+
+After:
+
+```python
+with open(path, 'rb') as f:
+    contents = f.read()
+```
+
+## Alternative Solutions
+
+This can occur when the file's encoding is not UTF-8, or when the file is a text file but no encoding is specified.
+In this case, you can resolve it by specifying the appropriate encoding through the `encoding` parameter of the `open()` function.
+
+Example:
+
+```python
+with open(path, 'r', encoding='euc-kr') as f:
+    contents = f.read()
+```
+
+However, the `0xff` byte error shown in the symptom indicates that the image is a binary file, so using binary mode is a more fundamental solution than the approach above.
+
+## Additional Notes
+
+When a `UnicodeDecodeError` occurs while reading a text file, check the file's encoding or set the `encoding` parameter.
+Since the default behavior of the `open()` function may differ depending on the environment or OS, it is recommended to specify `encoding` when handling text files and to use `'rb'` mode when handling binary files.
+
+## Sources
+
+- StackOverflow: [Error UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte](https://stackoverflow.com/questions/42339876/error-unicodedecodeerror-utf-8-codec-cant-decode-byte-0xff-in-position-0-in) — Author: pie(question), Alfe(answer) (CC BY-SA)
