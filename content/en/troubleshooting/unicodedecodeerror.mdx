@@ -1,0 +1,68 @@
+---
+title: "[Troubleshooting] Resolving UnicodeDecodeError Encoding Issues"
+publishedAt: "2026-12-08"
+summary: "Specify encoding or use binary mode when UTF-8 decoding fails during file reading."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+When reading a file with the `open()` function, a `UnicodeDecodeError` occurs if the file contains bytes that do not conform to the UTF-8 standard.
+
+```python
+for line in open('u.item'):
+    # Read each line
+```
+
+```
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 2892: invalid continuation byte
+```
+
+## Cause
+
+The **`open()`** function in Python 3 reads files using the system's default encoding (usually UTF-8). If the target file is saved in a different encoding (e.g., ISO-8859-1, Windows-1252), the UTF-8 decoder cannot interpret the bytes and raises an error. For example, in Windows-1252, the `0xe9` byte represents the character `é`, but it is not a valid continuation byte in UTF-8, causing the error.
+
+## Solution
+
+Resolve the issue by explicitly specifying the file's actual encoding. If the file is written in `ISO-8859-1`, add the **`encoding`** parameter to specify it.
+
+```python
+for line in open('u.item', encoding='ISO-8859-1'):
+    # Read each line
+```
+
+## Alternative Solutions
+
+If the exact encoding is unknown or you want to ignore decoding errors while reading, use the `errors='ignore'` option. Alternatively, to completely bypass encoding issues and read the file as binary data, use the `'rb'` mode.
+
+```python
+# 디코딩 오류 무시
+for line in open('u.item', encoding='utf8', errors='ignore'):
+    pass
+
+# 바이너리 모드 읽기
+for line in open('u.item', 'rb'):
+    pass
+```
+
+## Additional Notes
+
+To check a file's encoding, you can use the `file` command in a Linux environment.
+
+```bash
+file --mime-encoding <filename>
+```
+
+You may also frequently encounter encoding issues when reading CSV files with the `pandas` library. In such cases, specifying `encoding='latin-1'` or `encoding='ISO-8859-1'` is effective.
+
+```python
+import pandas as pd
+
+pd.read_csv('u.item', sep='|', names=m_cols, encoding='latin-1')
+```
+
+## Sources
+
+- StackOverflow: ["for line in..." results in UnicodeDecodeError: 'utf-8' codec can't decode byte](https://stackoverflow.com/questions/19699367/for-line-in-results-in-unicodedecodeerror-utf-8-codec-cant-decode-byte) — Author: SujitS(question), SujitS(answer) (CC BY-SA)
+- Tistory: [줄을 서야 한다." 결과 UnicodeDecodeError: 'utf-8' 코덱이 바이트를 디코딩할 수 없습니다.](https://bestcode.tistory.com/866) — Author: bestcode
+- Tistory: [【Python】 파이썬 주요 트러블슈팅 \[41-60\]](https://nate9389.tistory.com/2292) — Author: 정빈이의 공부방
