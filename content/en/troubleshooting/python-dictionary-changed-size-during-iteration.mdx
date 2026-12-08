@@ -1,0 +1,94 @@
+---
+title: "[Troubleshooting] Python dictionary changed size during iteration"
+publishedAt: "2026-12-03"
+summary: "Summarizes how to fix the RuntimeError that occurs when deleting or adding keys while iterating over a dictionary."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Deleting a key from a dictionary or adding a new key inside a `for` loop that iterates over the dictionary raises a `RuntimeError`. This happens because in Python 3 the `dict` object itself is mutable, so if its structure changes during iteration, consistency can be broken.
+
+The error occurs with the following code.
+
+```python
+a = {1: 'a', 2: 'b', 3: 'c'}
+
+for i in a:
+    if i == 2:
+        a.pop(i)
+```
+
+Example error output:
+
+```
+Traceback (most recent call last):
+  File "dump.py", line 3, in <module>
+    for i in a:
+RuntimeError: dictionary changed size during iteration
+```
+
+![Symptom screenshot](/blogs/python-dictionary-changed-size-during-iteration-1.jpg)
+
+## Cause
+
+In Python, a dictionary is a mutable data structure. A `for` loop iterates based on the dictionary's key view, and if the dictionary's size (number of entries) changes during this process, the interpreter raises an exception and halts iteration. This commonly occurs when keys are added or removed via `del`, `pop`, assigning a new key, and so on.
+
+When using `defaultdict` and the like, accessing a nonexistent key triggers automatic creation, which changes the size and can therefore raise the same error.
+
+## Solution
+
+Copy the dictionary's key list into a list beforehand, then iterate based on that copied list. Even if the original dictionary's size changes, the list used as the basis for iteration is unaffected.
+
+Before:
+
+```python
+for key in obj.keys():
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+After:
+
+```python
+# keys()의 결과를 list로 감싸 복사본 생성
+for key in list(obj.keys()):
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+Alternatively, you can convert the dictionary object directly to a list more concisely.
+
+```python
+for key in list(obj):
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+## Alternative Solutions
+
+You can record the keys that need to be changed during iteration in a separate list, then delete or modify those keys after iteration finishes. This approach is suitable for complex logic that must keep the dictionary size stable even during iteration.
+
+```python
+a = {1: 'a', 2: 'b', 3: 'c'}
+keys_to_delete = []
+
+for i in a:
+    if i == 2:
+        keys_to_delete.append(i)
+
+for key in keys_to_delete:
+    del a[key]
+```
+
+## Additional Notes
+
+Be aware that `dict.items()` and `dict.values()` can raise the same error when keys change. The dictionary copy approach (`list(obj)`) is the most widely used defensive programming technique for simple deletions during iteration. If you encounter similar errors such as `KeyError` or `StopIteration`, you should also examine whether the data structure is being modified.
+
+## Sources
+
+- StackOverflow: [python RuntimeError: dictionary changed size during iteration](https://stackoverflow.com/questions/10107676/python-runtimeerror-dictionary-changed-size-during-iteration) — Author: guilin 桂林(question), Scott Hunter(answer) (CC BY-SA)
+- Tistory: [\[Python\] dictionary changed size during iteration](https://inspireman.tistory.com/98) — Author: PC-Diary
+- Tistory: [RuntimeError: dictionary changed size during iteration 해결](https://inpages.tistory.com/186) — Author: page hit
+
+Images are taken from the sources above.

@@ -1,0 +1,94 @@
+---
+title: "[트러블슈팅] Python dictionary changed size during iteration"
+publishedAt: "2026-10-23"
+summary: "딕셔너리 순회 중 키 삭제 또는 추가 시 발생하는 RuntimeError 해결 방법을 정리합니다."
+tag: "Troubleshooting"
+---
+
+## 현상
+
+딕셔너리를 순회하는 `for` 문 내부에서 딕셔너리의 키를 삭제하거나 새 키를 추가하면 `RuntimeError`가 발생합니다. 이는 Python 3에서 `dict` 객체 자체가 변경 가능한 상태이므로, 순회 중 구조가 변하면 일관성이 깨질 수 있기 때문입니다.
+
+다음과 같은 코드에서 에러가 발생합니다.
+
+```python
+a = {1: 'a', 2: 'b', 3: 'c'}
+
+for i in a:
+    if i == 2:
+        a.pop(i)
+```
+
+에러 출력 예시:
+
+```
+Traceback (most recent call last):
+  File "dump.py", line 3, in <module>
+    for i in a:
+RuntimeError: dictionary changed size during iteration
+```
+
+![현상 스크린샷](/blogs/python-dictionary-changed-size-during-iteration-1.jpg)
+
+## 원인
+
+Python에서 딕셔너리는 가변(mutable) 자료구조입니다. `for` 문은 딕셔너리의 키 뷰를 기반으로 순회하며, 이 과정에서 딕셔너리의 크기(엔트리 수)가 변경되면 인터프리터가 예외를 발생시켜 순회를 중단합니다. 이는 `del`, `pop`, 새 키 할당 등으로 키가 추가되거나 삭제될 때 공통적으로 발생합니다.
+
+`defaultdict` 등을 사용할 때 존재하지 않는 키에 접근하여 자동 생성이 일어나면 크기가 변경되므로 동일하게 에러가 발생할 수 있습니다.
+
+## 해결 방법
+
+딕셔너리의 키 목록을 미리 복사하여 리스트로 만든 후, 복사된 리스트를 기준으로 순회해야 합니다. 원본 딕셔너리의 크기가 변해도 순회의 기준이 되는 리스트는 영향을 받지 않습니다.
+
+수정 전:
+
+```python
+for key in obj.keys():
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+수정 후:
+
+```python
+# keys()의 결과를 list로 감싸 복사본 생성
+for key in list(obj.keys()):
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+또는 더 간결하게 딕셔너리 객체를 직접 리스트로 변환할 수도 있습니다.
+
+```python
+for key in list(obj):
+    # 딕셔너리 변경 작업 수행
+    del obj[key]
+```
+
+## 다른 해결 방법
+
+순회 중에 변경해야 할 키들을 별도 리스트에 기록한 후, 순회가 끝난 후에 해당 키들을 삭제하거나 수정하는 방식이 있습니다. 이 방법은 딕셔너리 크기를 순회 중에도 안정적으로 유지해야 하는 복잡한 로직에 적합합니다.
+
+```python
+a = {1: 'a', 2: 'b', 3: 'c'}
+keys_to_delete = []
+
+for i in a:
+    if i == 2:
+        keys_to_delete.append(i)
+
+for key in keys_to_delete:
+    del a[key]
+```
+
+## 추가 참고사항
+
+`dict.items()`나 `dict.values()` 역시 키의 변경이 있을 때 동일한 에러를 발생시킬 수 있으므로 주의해야 합니다. 딕셔너리 복사 방식(`list(obj)`)은 순회 중 단순 삭제에 가장 널리 쓰이는 방어적 프로그래밍 기법입니다. 유사한 에러로 `KeyError`나 `StopIteration`이 있을 경우, 자료구조의 변경 여부를 함께 검토해야 합니다.
+
+## 출처
+
+- StackOverflow: [python RuntimeError: dictionary changed size during iteration](https://stackoverflow.com/questions/10107676/python-runtimeerror-dictionary-changed-size-during-iteration) — 작성자: guilin 桂林(질문), Scott Hunter(답변) (CC BY-SA)
+- Tistory: [[Python] dictionary changed size during iteration](https://inspireman.tistory.com/98) — 작성자: PC-Diary
+- Tistory: [RuntimeError: dictionary changed size during iteration 해결](https://inpages.tistory.com/186) — 작성자: page hit
+
+본문 이미지는 위 출처에서 가져왔습니다.
