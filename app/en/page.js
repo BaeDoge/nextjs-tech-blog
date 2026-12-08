@@ -16,6 +16,7 @@ export const metadata = {
 
 export default function EnglishHomePage() {
   const posts = getAllPosts('en');
+  const searchPosts = posts.map(({ content, ...post }) => post);
   const featured = posts[0];
   return <>
     <section className="hero">
@@ -23,7 +24,7 @@ export default function EnglishHomePage() {
         <div className="eyebrow"><span className="status-dot" /> LEARN · BUILD · SHARE</div>
         <h1>Keep<br /><span>learning together.</span></h1>
         <p>Practical notes from solving coding problems, debugging software, reading research, and exploring open source.</p>
-        <div className="hero-search"><SearchBox posts={posts} /></div>
+        <div className="hero-search"><SearchBox posts={searchPosts} /></div>
         <div className="hero-stats">
           <span><b>{posts.length.toString().padStart(2, '0')}</b> translated articles</span>
           <span><b>{Object.keys(EN_CATEGORIES).length.toString().padStart(2, '0')}</b> topics</span>
