@@ -10,8 +10,9 @@ export default function EnglishAboutPage() {
       <span className="eyebrow">ABOUT BAEJOON</span>
       <h1>Learn, understand, and share.</h1>
       <p className="legal-lead">
-        Hello, I am Seungho Bae, the person behind baejoon. I created this space to keep useful
-        notes from learning software development and to share them in a form that others can learn from.
+        Hello, I am Seungho Bae, the person behind baejoon. I work on building and operating AI
+        features for financial services, and use this space to document what I learn about algorithms
+        and software engineering. I created it to organize useful lessons and share them with others.
       </p>
 
       <h2>Why the name baejoon?</h2>
