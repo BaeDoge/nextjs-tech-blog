@@ -17,6 +17,7 @@ export const metadata = {
 
 export default function HomePage() {
   const posts = getAllPosts();
+  const searchPosts = posts.map(({ content, ...post }) => post);
   const featured = posts[0];
 
   return <>
@@ -25,7 +26,7 @@ export default function HomePage() {
         <div className="eyebrow"><span className="status-dot"/> 함께 배우고 성장하는 개발 기록</div>
         <h1>함께<br/><span>공부합시다.</span></h1>
         <p>알고리즘부터 논문과 오픈소스까지, 개발하며 배운 내용을 기록합니다.</p>
-        <div className="hero-search"><SearchBox posts={posts} /></div>
+        <div className="hero-search"><SearchBox posts={searchPosts} /></div>
         <div className="hero-stats"><span><b>{posts.length.toString().padStart(2, '0')}</b>개의 글</span><span><b>{Object.keys(CATEGORIES).length.toString().padStart(2, '0')}</b>개 카테고리</span><span>함께 공부하는 중</span></div>
       </div>
       <div className="hero-visual" aria-hidden="true"><div className="code-window"><div className="window-top"><i/><i/><i/><span>study.py</span></div><pre><span className="code-purple">def</span> <span className="code-blue">learn</span>(problem):<br/>    <span className="code-muted"># 한 단계씩 이해하기</span><br/>    idea = <span className="code-yellow">think</span>(problem)<br/>    answer = <span className="code-green">practice</span>(idea)<br/><br/>    <span className="code-purple">return</span> answer<br/><br/><span className="code-muted"># learn · share · grow</span></pre><div className="code-status"><span/> LEARNING TOGETHER</div></div><div className="visual-orbit orbit-one"/><div className="visual-orbit orbit-two"/></div>
