@@ -1,0 +1,80 @@
+---
+title: "[Troubleshooting] Resolving UnboundLocalError When Assigning Global Variables"
+publishedAt: "2026-12-08"
+summary: "This note explains the cause of and solution for the UnboundLocalError that occurs when performing assignment operations on global variables inside a function."
+tag: "Troubleshooting"
+---
+
+## Symptom
+
+Referencing a global variable declared outside a function works without issues. However, attempting to perform an assignment operation (`=`, `+=`, etc.) inside the function triggers an error.
+
+```python
+test1 = 0
+def test_func():
+    test1 += 1
+test_func()
+```
+
+The exact error message is printed as follows:
+
+```
+UnboundLocalError: local variable 'test1' referenced before assignment
+```
+
+![Symptom screenshot](/blogs/unboundlocalerror-1.png)
+
+## Cause
+
+According to Python's scoping rules, if any assignment statement exists for a variable inside a function, that variable is treated as a **local variable** rather than a **global variable**.
+
+The `+=` operator is a compound operation that references the variable's current value for calculation and then assigns the result back to the variable.
+
+Therefore, the `test1 += 1` statement inside the function is treated as defining `test1` as a local variable, causing an error when it attempts to reference it before assignment.
+
+## Solution
+
+You must explicitly indicate that the variable being modified inside the function is a global variable. To do this, use the `global` keyword.
+
+```python
+test1 = 0
+
+def test_func():
+    global test1 
+    test1 += 1
+
+test_func()
+```
+
+![Solution screenshot](/blogs/unboundlocalerror-2.png)
+
+## Alternative Solutions
+
+Instead of directly modifying the global variable outside the function, you can implement a pure function approach that accepts an argument and returns a new value.
+
+```python
+test1 = 0
+
+def test_func(value):
+    return value + 1
+
+test1 = test_func(test1)
+```
+
+This approach reduces side effects by clarifying data flow rather than mutating state.
+
+## Additional Notes
+
+When only reading a variable inside a function, you can reference the global variable normally without using the `global` keyword.
+
+For nested functions, use the `nonlocal` keyword instead of `global` to modify a local variable from an enclosing function.
+
+Unlike `global`, `nonlocal` targets variables in the nearest enclosing scope rather than global variables.
+
+## Sources
+
+- StackOverflow: [Local (?) variable referenced before assignment](https://stackoverflow.com/questions/11904981/local-variable-referenced-before-assignment) — Author: foxneSs(question), Florin Stingaciu(answer) (CC BY-SA)
+- Tistory: [\[Python\] UnboundLocalError:  local variable referenced before assignment](https://gin-girin-grim.tistory.com/2) — Author: 긴기린그림과 데이터
+- Tistory: [\[python\] 할당 전에 참조되는 지역 변수](https://parkkingcar.tistory.com/5) — Author: parkkingcar
+
+Images are taken from the sources above.
