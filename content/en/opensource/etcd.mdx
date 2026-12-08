@@ -1,0 +1,88 @@
+---
+title: "[Open Source Analysis] etcd: Preserving Reliability in Distributed Systems"
+publishedAt: "2026-12-08"
+summary: "etcd is a highly available key-value store based on the Raft consensus algorithm that consistently stores and manages core data for distributed systems."
+tag: "OpenSource"
+---
+
+## Project at a Glance and the Problem It Solves
+
+`etcd` is a distributed key-value store designed to safely store the most critical data in distributed systems. Rather than being a simple data store, this project focuses on resolving data inconsistency issues that can arise in distributed environments. Launched in 2013, it is now a core CNCF (Cloud Native Computing Foundation) project, widely recognized as the backend for storing Kubernetes state information.
+
+The project offers both an executable server application and a Go library. Users can deploy `etcd` servers directly to operate a cluster, or integrate distributed consensus capabilities into their own applications using the provided client libraries.
+
+## Key Concepts Needed to Understand It
+
+Understanding `etcd` requires mastering these three concepts:
+
+1. **Raft Consensus Algorithm**: The core engine of `etcd`. It maintains data consistency across multiple nodes sharing a single state, even during network failures or node crashes. It is implemented via the `go.etcd.io/raft/v3` package.
+2. **gRPC API**: Client-server communication is built on gRPC. Operations such as key-value reads, writes, and Watches are performed through interfaces defined in `api/etcdserverpb/rpc.proto`.
+3. **MVCC (Multi-Version Concurrency Control)**: `etcd` manages key change histories by version. This enables efficient retrieval of data at specific points in time and provides a real-time Watch feature to track data changes.
+
+## Repository Structure and Actual Flow
+
+The repository is clearly separated by role:
+
+* `api/`: Contains gRPC definition files (`.proto`) and generated Go code. It serves as the contract for external applications to communicate with `etcd`.
+* `server/`: Houses the core logic of the `etcd` server. `server/main.go` is the entry point, while actual server execution is handled through the `etcdmain` package.
+* `etcdctl/`: A CLI tool that allows users to control the server from the command line. It invokes the `ctlv3` package via `etcdctl/main.go`.
+* `cache/`: A recently added component containing logic to cache data in memory for performance improvements. `cache/cache.go` explicitly notes a constraint that it is incompatible with gRPC proxies.
+
+The operational flow works as follows: when a client sends a request via `etcdctl` or a library, the server's gRPC endpoint receives it, reaches consensus with other cluster nodes through the Raft algorithm, and finally records the data in the `bbolt` storage engine.
+
+## A Concrete Example of Its Design Choices
+
+The caching logic implemented in `cache/cache.go` illustrates the trade-offs `etcd` makes for performance optimization.
+
+```go
+// Note: gRPC proxy is not supported. Cache relies on RequestProgress RPCs,
+// which the gRPC proxy does not forward.
+func New(client *clientv3.Client, prefix string, opts ...Option) (*Cache, error) {
+    // ... 설정 검증 및 초기화
+}
+```
+
+This code clearly documents that constraints may arise depending on infrastructure setup (such as gRPC proxy usage) when implementing specific features. It demonstrates `etcd`'s design philosophy of proactively warning about potential side effects in complex distributed network topologies, going beyond simple feature implementation.
+
+## Trade-offs Compared with Alternatives
+
+`etcd` is frequently compared to `ZooKeeper` and `Consul`.
+
+* **etcd vs ZooKeeper**: `etcd` uses gRPC and HTTP/2 by default, making it better suited for modern API environments. In contrast, `ZooKeeper` boasts long-proven stability based on Java, but its API usability is often considered relatively complex.
+* **etcd vs Consul**: `Consul` is specialized for microservices architectures with built-in service discovery and health checking. `etcd` focuses more intently on its core function of "reliable data storage."
+
+The biggest advantage of `etcd` is its tight integration with Kubernetes and the intuitive implementation of the Raft algorithm. Its drawbacks include somewhat complex cluster configuration and operation, and its optimization for storing "core data" like metadata rather than large-scale datasets.
+
+## Security, Licensing, and Adoption Checks
+
+* **License**: Follows the `Apache-2.0` license, allowing free commercial use and modification.
+* **Security**: Manages security threats via `THREAT_MODEL.md`. TLS configuration for client authentication is mandatory, and permission management is supported through `api/authpb`.
+* **Adoption Considerations**: As noted in `README.md`, the `main` branch may be unstable. Always select a stable version from the `release` page. Additionally, since `etcd` is highly sensitive to disk I/O performance, using high-performance SSDs is recommended for production environments.
+
+## Limitations and Who Should Use It
+
+`etcd` is not intended for storing terabytes of data like a general-purpose database. Performance can degrade significantly as data size increases.
+
+* **Recommended For**: Developers building systems that require guaranteed consistency, such as operating Kubernetes clusters, or managing distributed locks, service discovery, and configuration metadata.
+* **Not Suitable For**: Simple cache stores, large-scale log storage, or relational databases requiring complex queries.
+
+This project will serve as an excellent learning resource and a powerful tool for engineers who understand distributed system complexity and prioritize data reliability above all else.
+
+---
+**Sources:**
+- [etcd GitHub Repository](https://github.com/etcd-io/etcd)
+- [etcd README.md](https://github.com/etcd-io/etcd/blob/main/README.md)
+- [etcd LICENSE](https://github.com/etcd-io/etcd/blob/main/LICENSE)
+- [etcd cache/cache.go](https://github.com/etcd-io/etcd/blob/main/cache/cache.go)
+- [etcd go.mod](https://github.com/etcd-io/etcd/blob/main/go.mod)
+
+## Sources
+
+- GitHub: [etcd-io/etcd](https://github.com/etcd-io/etcd) — Author: etcd-io
+- GitHub: [etcd-io/etcd / LICENSE](https://github.com/etcd-io/etcd/blob/main/LICENSE) — Author: etcd-io
+- GitHub: [etcd-io/etcd / Dockerfile](https://github.com/etcd-io/etcd/blob/main/Dockerfile) — Author: etcd-io
+- GitHub: [etcd-io/etcd / go.mod](https://github.com/etcd-io/etcd/blob/main/go.mod) — Author: etcd-io
+- GitHub: [etcd-io/etcd / CONTRIBUTING.md](https://github.com/etcd-io/etcd/blob/main/CONTRIBUTING.md) — Author: etcd-io
+- GitHub: [etcd-io/etcd / cache/cache.go](https://github.com/etcd-io/etcd/blob/main/cache/cache.go) — Author: etcd-io
+- GitHub: [etcd-io/etcd / server/main.go](https://github.com/etcd-io/etcd/blob/main/server/main.go) — Author: etcd-io
+- GitHub: [etcd-io/etcd / etcdctl/main.go](https://github.com/etcd-io/etcd/blob/main/etcdctl/main.go) — Author: etcd-io
