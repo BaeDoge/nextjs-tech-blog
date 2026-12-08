@@ -20,6 +20,7 @@ export default function sitemap() {
     { path: '/about', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.3 },
     { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/lab', changeFrequency: 'monthly', priority: 0.5 },
   ];
 
   return [
