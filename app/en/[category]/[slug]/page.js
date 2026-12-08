@@ -40,7 +40,7 @@ export async function generateMetadata({ params }) {
 
 function ArticleJsonLd({ post }) {
   const url = `${getSiteUrl()}/en/${post.category}/${post.slug}`;
-  const data = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.title, description: post.summary, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: 'en', mainEntityOfPage: url, author: { '@type': 'Organization', name: 'baejoon' }, publisher: { '@type': 'Organization', name: 'baejoon' } };
+  const data = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: post.title, description: post.summary, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: 'en', mainEntityOfPage: url, author: { '@type': 'Person', name: 'Seungho Bae', url: `${getSiteUrl()}/en/about` }, publisher: { '@type': 'Organization', name: 'baejoon' } };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
 }
 
