@@ -31,6 +31,7 @@ export default async function EnglishCategoryPage({ params }) {
   const posts = getAllPosts('en').filter((post) => post.category === category);
   return <>
     <section className="page-heading"><span className="eyebrow">CATEGORY / {category.toUpperCase()}</span><h1>{item.label}</h1><p>{item.description}</p><span className="result-count">{posts.length} translated {posts.length === 1 ? 'article' : 'articles'}</span></section>
+    {category === 'troubleshooting' && <div className="error-hub-promo"><div><strong>Looking for a specific error?</strong><p>Browse error messages and troubleshooting notes by type.</p></div><Link href="/en/errors" className="button-secondary">Browse error guides ↗</Link></div>}
     <AdSlot />
     <div className="archive-list">{posts.map((post) => <Link href={`/en/${post.category}/${post.slug}`} className="archive-card" key={post.slug}>
       <div className="archive-meta"><span className="post-category">{post.tag}</span><span>{post.publishedAt} · {post.readingMinutes} min read</span></div>
