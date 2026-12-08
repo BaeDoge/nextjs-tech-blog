@@ -1,0 +1,151 @@
+---
+title: "[Open Source Analysis] Redis 8 Structure and License Changes"
+publishedAt: "2026-12-08"
+summary: "Analyzes the triple licensing policy, separated `deps/` and `modules/` structure, and the actual operation of extended data processing engines like vector search in Redis 8.0 and later."
+tag: "OpenSource"
+---
+
+## Project at a Glance and the Problem It Solves
+
+**Project Type:** In-memory data structure server, caching engine, document and vector query engine (actual executable binaries and libraries)
+
+Redis serves as core infrastructure for real-time data-driven applications, offering more than simple key-value storage by providing various data structures (String, Hash, List, Set, Sorted Set, etc.) and advanced processing engines like JSON and vector search. This project addresses the need for high throughput and low latency in caching, session storage, message brokering, and recently, as a vector database for AI applications.
+
+The `redis/redis` repository integrates the core Redis server engine, dependency libraries for building it, and a module development environment for dynamic loading. Starting from version 8.0, the licensing model has changed, showcasing the modernization of its build system and architecture.
+
+## Key Concepts Needed to Understand It
+
+Understanding Redis's operation and repository structure requires focusing on three key concepts:
+
+1. **Dependency Libraries (`deps/`) vs. Dynamic Modules (`modules/`)**
+The `deps/` directory at the repository root contains essential dependency libraries statically linked or included to build the core Redis engine. This includes memory allocators (`jemalloc`), the Lua scripting engine (`lua`), and static analysis libraries (`croaring`, `hdr_histogram`). In contrast, the `modules/` directory provides APIs and example code that can be dynamically loaded (`dlopen`) at runtime to extend server functionality. They fundamentally differ in how they are bound at build time versus runtime.
+
+2. **Triple Licensing Model**
+Starting with Redis 8.0, Redis adopted a triple licensing model, choosing one of `RSALv2`, `SSPLv1`, or `AGPLv3` instead of the previous BSD 3-Clause license ([LICENSE.txt](https://github.com/redis/redis/blob/unstable/LICENSE.txt)). This is part of Redis Ltd.'s strategy to separate enterprise features (clustering, security, etc.) from open-source licensing, meaning new contribution code must be contributed under this license ([CONTRIBUTING.md](https://github.com/redis/redis/blob/unstable/CONTRIBUTING.md)).
+
+3. **Extensible Data Processing Engines**
+Beyond simple key-value storage, Redis embeds or provides dedicated engines for JSON document processing, time-series data, and vector search as modules. This is determined by build-time module configuration alongside `redis.conf` settings and activated via configuration files like `redis-full.conf` ([README.md](https://github.com/redis/redis/blob/unstable/README.md)).
+
+## Repository Structure and Actual Flow
+
+Analyzing the repository tree clarifies Redis's build and execution structure.
+
+*   **`src/`**: Contains core source code for the Redis server (`redis-server`), CLI (`redis-cli`), performance testing tools (`redis-benchmark`), etc.
+*   **`deps/`**: Includes dependency libraries required for building.
+    *   `deps/jemalloc/`: Memory allocator source. Redis uses `jemalloc` by default on Linux, which has less fragmentation issues than `libc malloc` ([README.md](https://github.com/redis/redis/blob/unstable/README.md)).
+    *   `deps/lua/`: Lua scripting engine. Redis supports script execution and complex data processing using Lua.
+    *   `deps/croaring/`: Roaring Bitmap implementation. Used to improve set operation performance.
+    *   `deps/hiredis/`: **Note:** The provided file tree does not include `deps/hiredis`. While `hiredis` is the official Redis client library, it is not included in the core repository's `deps/` directory and is managed as a separate repository or system package. Therefore, it is accurate to view `deps/` as containing only libraries required for the core server build.
+*   **`modules/`**: APIs and examples for dynamic module development. This includes the `vector-sets` example for vector search.
+*   **`.github/workflows/`**: CI/CD pipeline definitions. Includes `ci.yml`, `codecov.yml`, etc., to automate builds and tests.
+
+**Execution Flow:**
+1.  **Build:** Running the `make` command compiles dependency libraries in `deps/` and links `src/` code to generate the `redis-server` binary. For Redis 8.10 and above, tools like LLVM 21, CMake 3.25–3.31.6, and Rust 1.94 are required ([README.md](https://github.com/redis/redis/blob/unstable/README.md)).
+2.  **Run:** Start the server with `redis-server redis.conf` (or `redis-full.conf`). Engines like JSON and vector search are activated based on the configuration file.
+3.  **Module Load:** Extend functionality by dynamically loading `.so` files built from the `modules/` directory using the `MODULE LOAD` command.
+
+## A Concrete Example of Its Design Choices
+
+One of Redis's design choices involves the **integration of the Lua scripting engine** and **example vector search modules**.
+
+**1. Integration of the Lua Scripting Engine**
+Redis includes the Lua 5.4 engine in `deps/lua/`, enabling script execution directly within the server. This allows complex logic to be processed on the server without client-server round trips.
+
+The `lua_pcall` function in `deps/lua/src/lapi.c` demonstrates protected calls for executing Lua scripts.
+
+```c
+LUA_API int lua_pcall (lua_State *L, int nargs, int nresults, int errfunc) {
+  struct CallS c;
+  int status;
+  // ... (omitted)
+  status = luaD_pcall(L, f_call, &c, savestack(L, L->top), 0);
+  // ... (omitted)
+  return status;
+}
+```
+
+This code handles stack management and protected calls (`luaD_pcall`) for Lua function invocations. It indicates that Redis is designed to prevent server crashes if exceptions occur during Lua script execution. Additionally, functions like `lua_isreadonlytable` show that Redis can control the read-only attribute of Lua tables, a design choice ensuring safe interaction between Redis data structures and Lua.
+
+**2. CLI Tool for Vector Search Modules**
+`modules/vector-sets/examples/cli-tool/README.md` provides an example CLI tool for the vector search module. This tool resembles `redis-cli` but accepts arguments in the `!"foo bar"` format to invoke Ollama, generate embeddings, and query Redis.
+
+```
+markdown
+Example:
+
+    redis> KEYS *
+    1) food_items
+    2) glove_embeddings_bin
+    ...
+
+    redis> vsim food_items !"barilla"
+    1) Pasta&Noodles,Spirelli,100g,367 cal,1541 kJ
+    2) Pasta&Noodles,Farfalle,100g,358 cal,1504 kJ
+    ...
+```
+
+This example shows that Redis can integrate with external embedding services (Ollama) for vector search. The `vsim` command performs vector similarity search, using arguments like `!"barilla"` to convert text into embeddings for searching. This demonstrates Redis's support for flexible extensions for AI applications.
+
+## Trade-offs Compared with Alternatives
+
+Compare Redis with **Memcached**, a major in-memory data store alternative.
+
+| Feature | Redis | Memcached |
+| :--- | :--- | :--- |
+| **Data Structures** | Diverse: String, Hash, List, Set, Sorted Set, JSON, Vector, etc. | String (Key-Value) only |
+| **Persistence** | Supports disk storage via RDB, AOF, etc. | No persistence (memory only) |
+| **Scalability** | Supports clustering and sharding (includes Enterprise features) | Supports simple sharding |
+| **License** | RSALv2/SSPLv1/AGPLv3 (8.0+) | BSD 3-Clause |
+| **Use Cases** | Diverse: caching, session storage, message broker, vector search, etc. | Specialized for simple caching |
+
+**Advantages:**
+*   **Diverse Data Structures:** Redis provides various data structures, enabling complex data processing.
+*   **Persistence:** Prevents data loss through disk storage.
+*   **Scalability:** Enables large-scale data processing via clustering.
+
+**Disadvantages:**
+*   **License Complexity:** The triple license since 8.0 requires careful compliance for enterprise use.
+*   **Single-Threaded Model (Default):** Operates on a single thread by default, which may limit handling high-concurrency requests. (Note: Multi-threaded I/O was introduced in Redis 7.0.)
+
+## Security, Licensing, and Adoption Checks
+
+**1. License**
+Starting with Redis 8.0, you must choose one of `RSALv2`, `SSPLv1`, or `AGPLv3` ([LICENSE.txt](https://github.com/redis/redis/blob/unstable/LICENSE.txt)). Existing code (7.2 and below) follows BSD 3-Clause. New contribution code must be contributed under the triple license ([CONTRIBUTING.md](https://github.com/redis/redis/blob/unstable/CONTRIBUTING.md)), requiring careful license selection for enterprise use.
+
+**2. Security**
+`SECURITY.md` recommends using the latest version and states that security vulnerabilities should be reported via the Redis Vulnerability Disclosure Program ([SECURITY.md](https://github.com/redis/redis/blob/unstable/SECURITY.md)). According to the support version table, 8.10.x, 8.8.x, 8.6.x, 8.4.x, and 8.2.x are supported, while 8.0.x is not. Support status for 7.4.x and 7.2.x cannot be confirmed from the provided excerpts.
+
+**3. TLS**
+A `TLS.md` file exists to mention TLS support, but specific configuration methods or supported protocol versions are not confirmed in the provided source. TLS settings should be reviewed for production environments, and directly checking `TLS.md` is recommended.
+
+**4. Adoption Checks**
+*   **License Compliance:** Must use one of the triple licenses, so verify alignment with corporate policies.
+*   **Security Configuration:** Configure TLS, authentication, and permissions according to production environment requirements.
+*   **Performance Tuning:** Tune memory usage, persistence settings, and clustering configuration to match application requirements.
+
+## Limitations and Who Should Use It
+
+**Limitations:**
+*   **Memory Usage:** As an in-memory store, performance degradation or errors may occur if data size exceeds memory capacity.
+*   **License Complexity:** The triple license since 8.0 may cause confusion regarding compliance between the open-source community and enterprises.
+*   **Single-Threaded Model (Default):** Operates on a single thread by default, which may limit handling high-concurrency requests.
+
+**Recommended For:**
+*   **Developers of Real-Time Data-Driven Applications:** When developing applications requiring high throughput and low latency.
+*   **Teams Needing Caching Solutions:** Redis can be utilized for session storage and API response caching.
+*   **AI Application Developers Needing Vector Search:** Add search functionality to AI applications using Redis's vector search module.
+*   **Teams Requiring Diverse Data Structures:** When complex data processing is needed using structures like String, Hash, List, Set, etc.
+
+**Not Recommended For:**
+*   **Cases Requiring Large-Scale Permanent Storage:** As an in-memory store, Redis is not suitable for large-scale permanent storage.
+*   **Enterprises with Licensing Constraints:** If the triple licensing model does not align with corporate policies.
+
+## Sources
+
+- GitHub: [redis/redis](https://github.com/redis/redis) — Author: redis
+- GitHub: [redis/redis / LICENSE.txt](https://github.com/redis/redis/blob/unstable/LICENSE.txt) — Author: redis
+- GitHub: [redis/redis / SECURITY.md](https://github.com/redis/redis/blob/unstable/SECURITY.md) — Author: redis
+- GitHub: [redis/redis / CONTRIBUTING.md](https://github.com/redis/redis/blob/unstable/CONTRIBUTING.md) — Author: redis
+- GitHub: [redis/redis / deps/lua/src/lapi.c](https://github.com/redis/redis/blob/unstable/deps/lua/src/lapi.c) — Author: redis
+- GitHub: [redis/redis / deps/jemalloc/src/ecache.c](https://github.com/redis/redis/blob/unstable/deps/jemalloc/src/ecache.c) — Author: redis
+- GitHub: [redis/redis / modules/vector-sets/examples/cli-tool/README.md](https://github.com/redis/redis/blob/unstable/modules/vector-sets/examples/cli-tool/README.md) — Author: redis
