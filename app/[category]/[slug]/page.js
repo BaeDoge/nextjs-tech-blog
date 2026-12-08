@@ -52,12 +52,30 @@ export async function generateMetadata({ params }) {
 function ArticleJsonLd({ post }) {
   const url = `${getSiteUrl()}/${post.category}/${post.slug}`;
   const data = {
-    '@context': 'https://schema.org', '@type': 'TechArticle',
-    headline: post.title, description: post.summary, inLanguage: 'ko',
-    datePublished: post.publishedAt, dateModified: post.updatedAt,
-    mainEntityOfPage: url,
-    author: { '@type': 'Person', name: '배승호', url: `${getSiteUrl()}/about` },
-    publisher: { '@type': 'Organization', name: 'baejoon' },
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.summary,
+        image: `${getSiteUrl()}${post.coverImage}`,
+        articleSection: post.categoryLabel,
+        inLanguage: 'ko',
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        mainEntityOfPage: url,
+        author: { '@type': 'Person', name: '배승호', url: `${getSiteUrl()}/about` },
+        publisher: { '@type': 'Organization', name: 'baejoon', url: getSiteUrl() },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: '홈', item: getSiteUrl() },
+          { '@type': 'ListItem', position: 2, name: CATEGORIES[post.category].label, item: `${getSiteUrl()}/category/${post.category}` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
 }
