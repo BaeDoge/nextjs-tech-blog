@@ -56,7 +56,7 @@ function ArticleJsonLd({ post }) {
     headline: post.title, description: post.summary, inLanguage: 'ko',
     datePublished: post.publishedAt, dateModified: post.updatedAt,
     mainEntityOfPage: url,
-    author: { '@type': 'Organization', name: 'baejoon' },
+    author: { '@type': 'Person', name: '배승호', url: `${getSiteUrl()}/about` },
     publisher: { '@type': 'Organization', name: 'baejoon' },
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
@@ -82,8 +82,8 @@ export default async function ArticlePage({ params }) {
         <h1>{post.title}</h1>
         <p className="article-summary">{post.summary}</p>
         <div className="article-byline">
-          <span className="author-avatar">함</span>
-          <span><b>baejoon</b><small>주니어 개발자 성장일기</small></span>
+          <span className="author-avatar">배</span>
+          <span><b>배승호</b><small>개발과 기술을 함께 공부하는 기록</small></span>
           <span className="byline-spacer" />
           <time dateTime={post.publishedAt}>{post.publishedAt}</time><span>·</span><span>{post.readingMinutes}분 읽기</span>
         </div>
