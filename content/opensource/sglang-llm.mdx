@@ -1,35 +1,35 @@
 ---
 title: "[오픈소스 분석] SGLang: LLM 서빙 프레임워크 구조 분석"
 publishedAt: "2026-10-30"
-summary: "SGLang는 LLM 서빙을 위한 Python 기반 오픈소스 프레임워크로, WASM 게이트웨이 확장과 커스텀 라우팅을 핵심 설계로 삼고 있다."
+summary: "SGLang의 LLM 서빙 구조를 분석하고, v0.5.22의 WASM 게이트웨이 예제와 v1.0.0의 sgl-router 전환을 구분해 정리합니다."
 tag: "OpenSource"
 ---
 
 ## 한눈에 보는 프로젝트와 해결하려는 문제
 
-SGLang는 LLM(Large Language Model)과 멀티모달 모델을 위한 고성능 서빙 프레임워크입니다. 이 프로젝트는 텍스트 생성, 비전-텍스트(VLM), 그리고 디퓨전 모델(Diffusion Models)을 위한 추론 엔진을 통합하여 제공합니다. 주요 목표는 에이전트(Agentic) 워크로드, 대규모 서빙, 그리고 RL(RLHF 등) 롤아웃에서 요구하는 높은 처리량과 유연한 라우팅을 해결하는 것입니다.
+SGLang는 대규모 언어 모델과 비전-언어·디퓨전 모델을 위한 오픈소스 추론 및 서빙 프레임워크입니다. 에이전트 워크로드, 대규모 모델 서빙, 강화학습 롤아웃 등에서 높은 처리량과 효율적인 자원 활용을 지원하는 것이 주요 목적입니다. 이 글의 초기 코드 분석은 WASM 게이트웨이 예제가 실제로 포함되어 있던 `v0.5.22` 태그를 기준으로 합니다.
 
-이 프로젝트는 단순한 모델 서빙을 넘어, 복잡한 프롬프트 처리와 다중 모델 간 라우팅을 위한 커스텀 라우팅 언어(SGLang)를 내장하고 있습니다. 이를 통해 개발자는 모델의 내부 동작을 직접 제어하거나, 여러 모델을 조합하는 복잡한 파이프라인을 구성할 수 있습니다.
+여기서 구분해야 할 점은 SGLang의 이름에 포함된 언어 개념과 네트워크 요청 라우팅입니다. SGLang은 프롬프트와 생성 과정을 프로그램 방식으로 구성하는 프레임워크이며, 여러 추론 엔진 사이에서 요청을 배분하는 네트워크 라우터와 같은 의미가 아닙니다. 요청 라우팅과 워커 관리는 해당 버전의 별도 게이트웨이 구성 요소가 담당했습니다.
 
 ## 이해에 필요한 핵심 개념
 
 SGLang의 동작을 이해하기 위해 두 가지 핵심 개념을 살펴볼 수 있습니다.
 
-첫째, **WASM 기반 모델 게이트웨이**입니다. SGLang는 서버의 확장성을 위해 WASM(WebAssembly) 컴포넌트 모델을 활용합니다. 이를 통해 외부에서 작성된 미들웨어 코드를 호스트 환경에 안전하게 삽입할 수 있습니다.
+첫째, **v0.5.22의 WASM 미들웨어 예제**입니다. 이는 핵심 추론 엔진의 기능이라기보다 같은 태그에 포함된 별도 `sgl-model-gateway` 프로젝트의 확장 예제입니다. WebAssembly Component Model을 이용해 인증, 로깅, 요청 제한 같은 미들웨어를 게이트웨이 요청 흐름에 연결하는 구조를 보여줍니다.
 
-둘째, **커스텀 라우팅 언어**입니다. SGLang는 모델의 추론 과정을 제어하기 위해 자체적인 라우팅 언어를 제공합니다. 이는 개발자가 모델의 동작을 더 세밀하게 제어할 수 있게 해주며, 복잡한 에이전트 워크로드를 효율적으로 처리할 수 있도록 돕습니다.
+둘째, **추론 요청과 라우팅 계층의 역할 분리**입니다. SGLang의 프로그램형 생성 기능은 모델 출력과 프롬프트 흐름을 구성하는 데 사용되며, 게이트웨이는 여러 워커 중 어디로 요청을 보낼지 결정합니다. 두 기능을 하나의 “라우팅 언어”로 설명하면 추론 로직과 네트워크 라우팅을 혼동하게 됩니다.
 
 ## 저장소 구조와 실제 동작 흐름
 
-SGLang의 저장소 구조는 핵심 서빙 엔진과 WASM 기반 확장을 위한 게이트웨이로 나뉩니다.
+`v0.5.22` 태그의 저장소에는 Python 기반 서빙 엔진과 별도 `sgl-model-gateway` 프로젝트가 함께 포함되어 있었습니다. 아래 구조와 WASM 예제는 이 특정 버전의 파일 트리를 기준으로 읽어야 하며, 이후 릴리스의 현재 구조와 동일하다고 가정하면 안 됩니다.
 
 핵심 서빙 엔진은 Python으로 작성되어 있으며, 주요 기능은 `sglang` 패키지로 제공됩니다. 이 엔진은 다양한 하드웨어(NVIDIA GPU, AMD GPU, Apple Silicon 등)를 지원하며, 모델의 가중치를 로드하고 추론을 수행하는 역할을 합니다.
 
-WASM 기반 모델 게이트웨이는 `sgl-model-gateway` 하위에 위치하며, 미들웨어 확장을 위한 인터페이스를 제공합니다. 이 구조는 서버의 핵심 로직을 건드리지 않고도 인증, 로깅, 속도 제한(Rate Limiting) 등의 기능을 확장할 수 있게 해줍니다.
+`sgl-model-gateway`는 `v0.5.22`에서 별도 게이트웨이 구성 요소로 제공되었고, `examples/wasm/` 아래에는 인증·로깅·속도 제한 데모가 포함되어 있었습니다. 이 예제는 해당 버전의 게이트웨이에 미들웨어를 붙이는 방법을 보여주는 것이며, 현재 SGLang 라우터의 확장 인터페이스라고 해석해서는 안 됩니다.
 
 ## 구체적인 예제로 보는 설계 선택
 
-WASM 미들웨어 확장을 위한 예제 코드를 통해 SGLang의 설계 선택을 살펴볼 수 있습니다.
+`v0.5.22`의 `sgl-model-gateway` 저장소에 포함된 WASM 미들웨어 예제로 당시 게이트웨이의 확장 방식을 살펴볼 수 있습니다.
 
 `sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs` 파일은 API 키 인증 미들웨어의 예제를 보여줍니다. 이 코드는 `wit_bindgen::generate!` 매크로를 사용하여 WASM 컴포넌트 모델을 구현하며, `OnRequestGuest` 인터페이스를 구현하여 요청 처리 로직을 정의합니다.
 
@@ -188,11 +188,11 @@ export!(Middleware);
 
 ## 대안과 비교했을 때의 장단점
 
-SGLang는 vLLM, LightLLM, Guidance, Outlines, LMQL 등의 프로젝트에서 디자인을 학습하고 코드를 재사용했습니다. 이는 SGLang가 기존 프로젝트들의 장점을 통합하여 더 강력한 서빙 프레임워크를 제공하려는 의도를 보여줍니다.
+SGLang는 다양한 추론 및 생성 관련 오픈소스 생태계와 함께 발전해 왔습니다. 다만 개별 프로젝트의 코드 재사용 여부나 영향 관계는 저장소의 명시적인 근거가 있는 경우에만 단정해야 하므로, 이 글에서는 확인 가능한 구성 요소와 실제 예제의 동작을 중심으로 설명합니다.
 
-SGLang의 주요 장점은 WASM 기반 확장과 커스텀 라우팅 언어를 통해 높은 유연성과 확장성을 제공한다는 점입니다. 또한, 다양한 하드웨어를 지원하여 배포의 유연성을 높였습니다.
+`v0.5.22`의 게이트웨이 예제는 요청 인증·로깅·속도 제한을 컴포넌트로 분리하는 확장 방식을 보여줍니다. 다만 WASM 예제의 존재만으로 운영 환경의 보안성이나 성능 우위를 입증할 수는 없습니다. 실제 처리량과 하드웨어 호환성은 배포 설정과 모델·장치 조합에 따라 별도로 확인해야 합니다.
 
-단점으로는, WASM 기반 확장을 위한 학습 곡선이 있을 수 있으며, 커스텀 라우팅 언어의 사용이 초기 설정을 복잡하게 할 수 있다는 점이 있습니다. 또한, 다양한 하드웨어 지원을 위해 각 플랫폼에 대한 최적화가 필요할 수 있습니다.
+단점으로는, WASM 기반 확장을 위한 학습 곡선이 있을 수 있으며, 해당 버전의 게이트웨이 구성과 WASM 빌드 도구를 이해해야 한다는 점이 있습니다. 또한, 다양한 하드웨어 지원을 위해 각 플랫폼에 대한 최적화가 필요할 수 있습니다.
 
 ## 보안·라이선스·도입 시 확인할 점
 
@@ -202,18 +202,29 @@ WASM 게이트웨이 예제를 통해 API 키 인증, 요청 로깅, 상태 코�
 
 ## 한계와 추천 대상
 
-SGLang는 복잡한 에이전트 워크로드, 대규모 서빙, RL 롤아웃이 필요한 프로젝트에 적합합니다. WASM 기반 확장과 커스텀 라우팅 언어를 통해 높은 유연성과 확장성을 요구하는 개발자에게 유용할 수 있습니다.
+SGLang은 에이전트 워크로드, 대규모 서빙, RL 롤아웃 등 추론 서버의 처리량과 자원 활용이 중요한 환경에서 검토할 수 있습니다. 다만 게이트웨이·라우터 구성은 릴리스마다 달라질 수 있으므로, 실제 도입 시에는 사용하려는 태그의 설치 문서와 라우팅 구성을 기준으로 판단해야 합니다.
 
-반면, 단순한 LLM 서빙만 필요한 경우, vLLM이나 LightLLM과 같은 더 가벼운 프레임워크가 적합할 수 있습니다. 또한, WASM 기반 확장을 위한 학습 곡선을 고려해야 합니다.
+단순한 단일 모델 서빙만 필요하다면 실제 트래픽, 필요한 API, 지원 하드웨어와 운영 난이도를 기준으로 vLLM 등 다른 서빙 프레임워크와 비교하는 것이 좋습니다. 이때 과거 버전의 WASM 예제를 현재의 필수 운영 기능으로 간주하지 않아야 합니다.
 
 SGLang를 도입하기 전에, 공식 문서와 Cookbook을 통해 모델 호환성과 설정 방법을 확인하는 것이 좋습니다.
+
+## 2026-12-20 기준 업데이트: 게이트웨이에서 sgl-router로
+
+2026년 12월 4일 공개된 **SGLang v1.0.0** 릴리스에서는 기존 `sgl-model-gateway`를 **`sgl-router`**로 대체했다고 안내합니다. 따라서 이 글에서 설명한 `sgl-model-gateway/examples/wasm/` 경로와 WASM 미들웨어 예제는 `v0.5.22` 당시의 구현으로 이해해야 합니다. 현재 라우터에 같은 WASM 실행 인터페이스가 있다고 가정해서는 안 됩니다.
+
+현재 `sgl-router`는 SGLang 엔진 앞단에서 요청을 분배하는 별도 라우터입니다. 공식 README는 엔진 부하, KV-cache prefix 일치, 세션 affinity를 활용한 엔진 선택과 prefill/decode 분리, bucket 구성, 정적 URL 또는 Kubernetes EndpointSlice 기반 서비스 디스커버리를 설명합니다. 즉, 현재의 라우팅 기능은 “커스텀 라우팅 언어”가 아니라 라우터의 정책과 배포 설정으로 구성됩니다.
+
+- 릴리스: [SGLang v1.0.0 (2026-12-04)](https://github.com/sgl-project/sglang/releases/tag/v1.0.0)
+- 현재 라우터 개요: [sgl-router README](https://github.com/sgl-project/sglang/blob/main/sgl-router/README.md)
+- 현재 라우터 아키텍처: [sgl-router ARCHITECTURE.md](https://github.com/sgl-project/sglang/blob/main/sgl-router/ARCHITECTURE.md)
 
 ## 출처
 
 - GitHub: [sgl-project/sglang](https://github.com/sgl-project/sglang) — 작성자: sgl-project
-- GitHub: [sgl-project/sglang / LICENSE](https://github.com/sgl-project/sglang/blob/main/LICENSE) — 작성자: sgl-project
-- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs) — 작성자: sgl-project
-- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs) — 작성자: sgl-project
-- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs](https://github.com/sgl-project/sglang/blob/main/sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs) — 작성자: sgl-project
+- GitHub: [sgl-project/sglang v0.5.22 / LICENSE](https://github.com/sgl-project/sglang/blob/v0.5.22/LICENSE) — 작성자: sgl-project
+- GitHub: [sgl-project/sglang v0.5.22 / sgl-model-gateway README](https://github.com/sgl-project/sglang/blob/v0.5.22/sgl-model-gateway/README.md) — 작성자: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs](https://github.com/sgl-project/sglang/blob/v0.5.22/sgl-model-gateway/examples/wasm/wasm-guest-auth/src/lib.rs) — 작성자: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs](https://github.com/sgl-project/sglang/blob/v0.5.22/sgl-model-gateway/examples/wasm/wasm-guest-logging/src/lib.rs) — 작성자: sgl-project
+- GitHub: [sgl-project/sglang / sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs](https://github.com/sgl-project/sglang/blob/v0.5.22/sgl-model-gateway/examples/wasm/wasm-guest-ratelimit/src/lib.rs) — 작성자: sgl-project
 - GitHub: [sgl-project/sglang / docs/docs/references/faq.mdx](https://github.com/sgl-project/sglang/blob/main/docs/docs/references/faq.mdx) — 작성자: sgl-project
 - GitHub: [sgl-project/sglang / docs/docs/supported-models.mdx](https://github.com/sgl-project/sglang/blob/main/docs/docs/supported-models.mdx) — 작성자: sgl-project
