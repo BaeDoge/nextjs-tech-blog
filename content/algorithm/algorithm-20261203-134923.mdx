@@ -4,6 +4,131 @@ publishedAt: "2026-12-03"
 summary: "이진 트리의 각 노드에서 좌우 자식 포인터를 교환하여 전체 트리를 대칭 구조로 변환하는 방법을 다룹니다."
 tag: "Algorithm"
 ---
+{/* ALGORITHM_TESTS
+{
+  "solutions": [
+    {
+      "section": "풀이",
+      "block_index": 0,
+      "entrypoint": "invertTree",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                2,
+                7,
+                1,
+                3,
+                6,
+                9
+              ]
+            }
+          ],
+          "expected": [
+            4,
+            7,
+            2,
+            9,
+            6,
+            3,
+            1
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                3
+              ]
+            }
+          ],
+          "expected": [
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "section": "다른 풀이 방법",
+      "block_index": 0,
+      "entrypoint": "invertTreeBFS",
+      "cases": [
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                4,
+                2,
+                7,
+                1,
+                3,
+                6,
+                9
+              ]
+            }
+          ],
+          "expected": [
+            4,
+            7,
+            2,
+            9,
+            6,
+            3,
+            1
+          ],
+          "source_example": true
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": [
+                2,
+                1,
+                3
+              ]
+            }
+          ],
+          "expected": [
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__type__": "TreeNode",
+              "level_order": []
+            }
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ]
+}
+*/}
+
 
 ## 문제
 
